@@ -4,13 +4,16 @@ name: 毎日のブログ記事を生成（GitHub Actions 版）
 # 両方を同時に有効にしない（二重投稿になる）。
 #
 # 毎日1本を必ず出す仕組みではない。毎朝、生成を試み、品質チェック（機械の検査＋読み直し）に通ったときだけ
-# content/blog に保存して push する。通らなかった日は何も保存せず、緑のまま終わる。
+# content/blog に保存して push する。通らなかった日は何も保存しない（緑のまま終わるが、理由を警告と実行の概要に出す）。
 #
 # 必要な Secrets: ANTHROPIC_API_KEY
 # 任意の Secrets: ANTHROPIC_MODEL（記事を書くモデル。既定は claude-sonnet-5-5）
 #                  ANTHROPIC_REVIEW_MODEL（公開前の読み直しに使うモデル。既定は claude-opus-5-5）
 # 費用の目安は README の「自動ブログ」を参照（1回の実行で、書き直しと読み直しを合わせて数回モデルを呼ぶ）。
-# ANTHROPIC_API_KEY が未登録の間は、警告を出して何もせずに終わる（失敗にはしない）。
+# 次の2つは、人が手を入れるまで毎日続くので、失敗にして GitHub からのメールで知らせる
+# （2026-11-10〜12-01 は、題材切れのまま毎日「成功」で終わり、記事が止まったことに気づけなかった）。
+#   - ANTHROPIC_API_KEY が未登録
+#   - 書ける題材が尽きた（lib/blog-generator/topics.ts に足すか、このワークフローを止める）。残り3本以下で警告
 
 on:
   schedule:
@@ -48,31 +51,27 @@ jobs:
           persist-credentials: true
           fetch-depth: 0
 
-      # シークレットが無いときは失敗にせず、警告を出して終わる
-      # （Vercel Cron の側で動かしているリポジトリで、毎朝このワークフローが赤くならないように）
+      # シークレットが無いときは失敗にして知らせる（このリポジトリの自動投稿は、この GitHub Actions 版で動かしている。
+      # Vercel Cron 版は CRON_SECRET が無いので 401 で何もしない）
       - name: APIキーの確認
-        id: key
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::warning::シークレット ANTHROPIC_API_KEY が未設定のため、記事の生成をスキップしました。GitHub Actions で自動投稿するには、Settings → Secrets and variables → Actions に登録してください。"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "::error title=ブログを書けません::シークレット ANTHROPIC_API_KEY が未設定のため、記事を書いていません。Settings → Secrets and variables → Actions に登録してください。"
+            echo "### 毎日のブログ：ANTHROPIC_API_KEY が未設定のため、書いていません（失敗）" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
 
       - uses: actions/setup-node@v4
-        if: steps.key.outputs.ready == 'true'
         with:
           node-version: "22"
           cache: npm
 
       - run: npm ci
-        if: steps.key.outputs.ready == 'true'
 
+      # 書ける題材が尽きた日は、ここで失敗する（下の点検と push は動かない）
       - name: 記事を生成
-        if: steps.key.outputs.ready == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_MODEL: ${{ inputs.model || secrets.ANTHROPIC_MODEL }}
@@ -82,17 +81,21 @@ jobs:
 
       # 保存する前に、公開済みの全記事を同じ品質ゲートで点検する（問題のある記事が1本でもあれば push しない）
       - name: 公開前の点検
-        if: ${{ steps.key.outputs.ready == 'true' && !inputs.dry_run }}
+        if: ${{ !inputs.dry_run }}
         run: npm run blog:audit
 
+      # コミットの作者と committer は、リポジトリの持ち主の GitHub の noreply アドレスにする。
+      # Vercel のチームは、コミットの作者がチームのメンバーでないとデプロイを止めることがある
+      # （同じチームの白岩Works で、actions@users.noreply.github.com の作者のコミットが "Deployment was blocked" になった）。
+      # 前の bot@users.noreply.github.com は、GitHub のユーザー「bot」に結びつくので、同じように止められうる
       - name: コミットして push
-        if: ${{ steps.key.outputs.ready == 'true' && !inputs.dry_run }}
+        if: ${{ !inputs.dry_run }}
         run: |
           git config user.name "solar-shift-blog-bot"
-          git config user.email "bot@users.noreply.github.com"
+          git config user.email "283897447+xazre3-pudVaz-bicnem@users.noreply.github.com"
           git add content/blog
           if git diff --cached --quiet; then
-            echo "新しい記事はありません（品質基準を満たす記事ができなかった日は、ここで終わります）。"
+            echo "新しい記事はありません（公開しなかった理由は、「記事を生成」の警告と実行の概要にあります）。"
             exit 0
           fi
           git commit -m "blog: 記事を追加"

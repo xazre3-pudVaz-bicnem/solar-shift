@@ -58,6 +58,11 @@ const MAX_ATTEMPTS = 5;
 export interface GenerateResult {
   status: "generated" | "skipped";
   reason?: string;
+  /**
+   * 公開しなかった理由の種類（skipped のとき）。
+   * no-topic は、人が手を入れる（題材を足すか、自動投稿を止める）まで毎日同じになる。呼び出し側はこれを失敗として知らせる
+   */
+  code?: "no-topic" | "quality" | "timeout" | "review-incomplete" | "refusal";
   topic?: Topic;
   filename?: string;
   slug?: string;
@@ -104,11 +109,16 @@ export function updateCandidates(existing: ExistingPost[]): { topic: Topic; post
   return out;
 }
 
-export function pickTopic(existing: ExistingPost[]): Topic | null {
+/** まだ書いていない題材（既存の記事と検索意図・題名が近いもの、固定ページとカニバリするものを除く） */
+export function unusedTopics(existing: ExistingPost[]): Topic[] {
   const usedIntents = existing.map((p) => p.intent).filter(Boolean);
-  const unused = topics.filter(
+  return topics.filter(
     (t) => !usedIntents.some((u) => similarity(u, t.intent) > 0.7) && !existing.some((p) => similarity(p.title, t.title) > 0.55) && !findCannibalPage(t.intent),
   );
+}
+
+export function pickTopic(existing: ExistingPost[]): Topic | null {
+  const unused = unusedTopics(existing);
   if (unused.length === 0) return null;
   const local = unused.filter((t) => t.local);
   const base = local.length > 0 ? local : unused;
@@ -510,7 +520,7 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
   for (const c of updateCandidates(existing)) log(`題材「${c.topic.title}」は、既存記事「${c.post.title}」と検索意図が近いため書きません（既存記事の更新候補）`);
 
   const topic = pickTopic(existing);
-  if (!topic) return { status: "skipped", reason: "未使用のトピックがありません（topics.ts に追加してください）", attempts: 0, model };
+  if (!topic) return { status: "skipped", code: "no-topic", reason: "未使用のトピックがありません（topics.ts に追加してください）", attempts: 0, model };
   log(`トピック: ${topic.title}（${topic.intent}）`);
 
   const facts = loadFacts();
@@ -530,6 +540,7 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
   const remaining = () => (opts.deadlineAt === undefined ? Number.POSITIVE_INFINITY : opts.deadlineAt - Date.now());
   const outOfTime = (attempts: number): GenerateResult => ({
     status: "skipped",
+    code: "timeout",
     reason: "制限時間内に品質チェックを終えられませんでした（この回は公開しません）",
     topic,
     errors: lastErrors,
@@ -553,7 +564,7 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
       const writeInput = response.usage.input_tokens + (response.usage.cache_creation_input_tokens ?? 0) + (response.usage.cache_read_input_tokens ?? 0);
       log(`試行${attempt}（${model}）: 入力 ${writeInput.toLocaleString("en-US")} / 出力 ${response.usage.output_tokens.toLocaleString("en-US")} トークン・${Math.round((Date.now() - writeStartedAt) / 1000)}秒`);
       if (response.stop_reason === "refusal") {
-        return { status: "skipped", reason: "モデルが生成を拒否しました", topic, attempts: attempt, model };
+        return { status: "skipped", code: "refusal", reason: "モデルが生成を拒否しました", topic, attempts: attempt, model };
       }
       text = response.content
         .filter((b): b is Anthropic.TextBlock => b.type === "text")
@@ -625,7 +636,7 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
         log(`読み直し: 終えられませんでした（${review.errors[0]}${spent}）`);
         lastErrors = review.errors;
         if (review.timedOut) return outOfTime(attempt);
-        return { status: "skipped", reason: "公開前の読み直しを終えられませんでした（この回は公開しません）", topic, errors: review.errors, attempts: attempt, model };
+        return { status: "skipped", code: "review-incomplete", reason: "公開前の読み直しを終えられませんでした（この回は公開しません）", topic, errors: review.errors, attempts: attempt, model };
       }
       if (!review.ok) {
         errors = review.errors;
@@ -663,5 +674,5 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
     messages.push({ role: "assistant", content: text }, { role: "user", content: `${request}\n${errors.map((e) => `- ${e}`).join("\n")}` });
   }
 
-  return { status: "skipped", reason: "品質ゲートを通過できませんでした（この回は公開しません）", topic, errors: lastErrors, attempts: MAX_ATTEMPTS, model, draft: lastDraft };
+  return { status: "skipped", code: "quality", reason: "品質ゲートを通過できませんでした（この回は公開しません）", topic, errors: lastErrors, attempts: MAX_ATTEMPTS, model, draft: lastDraft };
 }

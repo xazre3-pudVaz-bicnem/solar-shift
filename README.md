@@ -233,6 +233,8 @@ scripts/             generate-blog-post.ts / blog-audit.ts / blog-selftest.ts / 
 `.github/workflows/daily-blog.yml`。毎日 01:20 UTC（10:20 JST）。Secrets に `ANTHROPIC_API_KEY` を登録する（任意で `ANTHROPIC_MODEL` / `ANTHROPIC_REVIEW_MODEL`）。
 保存の前に `npm run blog:audit` で全記事を点検し、問題が1本でもあれば push しない。執筆と読み直しで複数回モデルを呼ぶため、実行時間に余裕のあるこちらを勧める（1回の執筆は20〜70秒、読み直しは30〜50秒。生成は持ち時間の11分で自分から終える。ジョブの上限は15分）。
 手動実行（Run workflow）では、`dry_run`（保存しない）のほか、`model` / `review_model` でモデルを指定して試せる。
+品質ゲート・読み直し・時間切れで公開しなかった日は、実行は成功のまま、警告と実行の概要（Summary）に理由を出す。**`ANTHROPIC_API_KEY` が無い日と、書ける題材が尽きた日は失敗にする**（GitHub からメールが届く。人が手を入れるまで毎日続くため。2026-11-10〜12-01 は題材切れのまま毎日「成功」で終わり、記事が止まったことに気づけなかった）。題材の残りが3本以下になると警告を出す。題材が尽きたら、`lib/blog-generator/topics.ts` に足す（先に事実シートへ出典つきの根拠を足す）か、このワークフローを止める。
+bot のコミットの作者は、リポジトリの持ち主の GitHub の noreply アドレス（Vercel のチームが、メンバーでない作者のデプロイを止めることがあるため）。
 
 ### Vercel Cron で動かす（代替）
 
