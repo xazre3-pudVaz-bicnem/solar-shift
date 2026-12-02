@@ -53,6 +53,7 @@ export const sources = {
   tokyoKohoMandate: src("tokyo-koho-mandate", "tokyo", "広報東京都2025年3月号「太陽光パネルの設置を義務付ける制度が2025年4月から始まります」", "https://www.koho.metro.tokyo.lg.jp/2025/03/02.html", "2026-10-05"),
 
   tokyoZeroEmiPress: src("tokyo-zero-emi-press-2026", "tokyo", "東京都「令和8年度 東京ゼロエミ住宅の新築に対する助成事業 申請受付開始のお知らせ」（2026年3月30日）", "https://www.metro.tokyo.lg.jp/information/press/2026/03/2026033010", "2026-11-16"),
+  tokyoRenewablePlanGuideline: src("tokyo-renewable-plan-guideline-3", "tokyo", "東京都都市整備局「東京都建築物再生可能エネルギー利用促進計画策定指針 第3版」（令和8年4月）", "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/saieneshishin_2", "2026-12-02"),
 
   // ───────── 東京都（クール・ネット東京）
   tokyoSolarPage: src("tokyo-solar-page", "tokyo", "クール・ネット東京「令和8年度 家庭における太陽光発電導入促進事業」", "https://www.tokyo-co2down.jp/subsidy/fam_solar/r8/", "2026-11-04"),
@@ -63,6 +64,12 @@ export const sources = {
 
   tokyoInitialCostZero: src("tokyo-initial-cost-zero", "tokyo", "クール・ネット東京「住宅用太陽光発電初期費用ゼロ促進の増強事業」", "https://www.tokyo-co2down.jp/subsidy/initial-cost0-zokyo/", "2026-10-05"),
   tokyoBatteryGrantRules: src("tokyo-battery-grant-rules", "tokyo", "クール・ネット東京（東京都環境公社）「家庭における蓄電池導入促進事業助成金交付要綱」", "https://tokyo-co2down.g.kuroco-img.app/files/user/files/subsidy/family_tikudenchi/r8/r8battery_kofuyoko_20260605.pdf", "2026-10-02"),
+
+  // 2026-12-02 に足した（ブログの題材の根拠。事実シートの同じ日の節）
+  tokyoPaymentFaq: src("tokyo-payment-faq-2026", "tokyo", "クール・ネット東京「金融機関発行の証明書等に関するFAQ」", "https://tokyo-co2down.g.kuroco-img.app/files/user/files/subsidy/fam_solar/r8/faq_payment_v1_1-6.pdf", "2026-12-02"),
+  tokyoV2hPage: src("tokyo-v2h-page", "tokyo", "クール・ネット東京「令和8年度 戸建住宅におけるV2H普及促進事業」", "https://www.tokyo-co2down.jp/subsidy/v2h-r8/", "2026-12-02"),
+  tokyoV2hOutline: src("tokyo-v2h-outline", "tokyo", "東京都「戸建住宅におけるV2H普及促進事業実施要綱」", "https://tokyo-co2down.g.kuroco-img.app/files/user/files/subsidy/v2h-r7/01_v2h_jisshi_20250519.pdf", "2026-12-02"),
+  tokyoV2hGrantRules: src("tokyo-v2h-grant-rules", "tokyo", "クール・ネット東京（東京都環境公社）「戸建住宅におけるV2H普及促進事業助成金交付要綱」（令和8年5月22日改正）", "https://tokyo-co2down.g.kuroco-img.app/files/user/files/subsidy/v2h-r8/r8v2h_kohu_20260520.pdf", "2026-12-02"),
 
   // ───────── 東京消防庁
   tfdBatteryFireCode: src("tfd-battery-fire-code", "tokyo", "東京消防庁「火災予防条例の一部を改正する条例（令和5年10月13日・東京都条例第87号）の概要」", "https://www.tfd.metro.tokyo.lg.jp/content/000026239.pdf", "2026-10-26"),
@@ -94,6 +101,14 @@ export const sources = {
   metiProcurementOpinion: src("meti-procurement-opinion-2026", "national", "調達価格等算定委員会「令和8年度以降の調達価格等に関する意見」", "https://www.meti.go.jp/shingikai/santeii/pdf/20260205_1.pdf", "2026-10-02"),
   caaDoorToDoorSales: src("caa-door-to-door-sales", "national", "消費者庁「特定商取引法ガイド 訪問販売」", "https://www.no-trouble.caa.go.jp/what/doortodoorsales/", "2026-10-02"),
   caaHotline188: src("caa-hotline-188", "national", "消費者庁「消費者ホットライン」", "https://www.caa.go.jp/policies/policy/local_cooperation/local_consumer_administration/hotline/", "2026-10-02"),
+  caaTelemarketing: src("caa-telemarketing", "national", "消費者庁「特定商取引法ガイド 電話勧誘販売」", "https://www.no-trouble.caa.go.jp/what/telemarketing/", "2026-12-02"),
+  kokusenInspectionSales: src("kokusen-inspection-sales-2025", "national", "国民生活センター「太陽光発電システムの点検商法が急増！」（2025年6月4日）", "https://www.kokusen.go.jp/news/data/n-20250604_1.html", "2026-12-02"),
+  kokusenInspectionSalesReport: src("kokusen-inspection-sales-2025-pdf", "national", "国民生活センター 報道発表資料「太陽光発電システムの点検商法が急増！」（PDF）", "https://www.kokusen.go.jp/pdf/n-20250604_1.pdf", "2026-12-02"),
+  kokusenBatterySales: src("kokusen-battery-sales-2021", "national", "国民生活センター「家庭用蓄電池の勧誘トラブルにご注意！」（2021年6月3日）", "https://www.kokusen.go.jp/news/data/n-20210603_2.html", "2026-12-02"),
+  kokusenBatteryCost: src("kokusen-battery-cost-2023", "national", "国民生活センター 見守り新鮮情報 第456号「先々の負担も考慮して！ 家庭用蓄電池の契約」（2023年7月11日）", "https://www.kokusen.go.jp/mimamori/mj_mailmag/mj-shinsen456.html", "2026-12-02"),
+  mlitReformInsurance: src("mlit-reform-insurance", "national", "国土交通省「リフォームかし保険について」（住宅瑕疵担保履行法および住まいの安心総合支援サイト）", "https://www.mlit.go.jp/jutakukentiku/jutaku-kentiku.files/kashitanpocorner/consumer/reform_insurance.html", "2026-12-02"),
+  mlitNewHouseInsurance: src("mlit-new-house-insurance", "national", "国土交通省「住宅瑕疵担保責任保険について」（住宅瑕疵担保履行法および住まいの安心総合支援サイト）", "https://www.mlit.go.jp/jutakukentiku/jutaku-kentiku.files/kashitanpocorner/consumer/newly_house_warranty_insurance.html", "2026-12-02"),
+  fitPortalChangeTable: src("fit-portal-change-table", "national", "再生可能エネルギー電子申請「変更内容ごとの変更手続の整理表」（2026年4月1日更新）", "https://www.fit-portal.go.jp/servlet/servlet.FileDownload?file=01528000003sFpvAAE", "2026-12-02"),
 
   // ───────── 周辺の区
   adachiSolarBattery: src("adachi-solar-battery", "municipality", "足立区「太陽光発電システム及び蓄電池設置費補助金（設置後申請）」", "https://www.city.adachi.tokyo.jp/kankyo/kurashi/kankyo/taiyoukouhatuden.html", "2026-10-02"),
@@ -120,6 +135,7 @@ export const sources = {
   jpeaCost: src("jpea-faq-cost", "industry", "太陽光発電協会（JPEA）よくある質問「設置費用はいくらかかりますか？」", "https://www.jpea.gr.jp/faq/589/", "2026-10-02"),
   jpeaOrientation: src("jpea-faq-orientation", "industry", "太陽光発電協会（JPEA）よくある質問「設置方位や設置角度の影響はありますか？」", "https://www.jpea.gr.jp/faq/590/", "2026-10-02"),
   jpeaDirt: src("jpea-faq-dirt", "industry", "太陽光発電協会（JPEA）よくある質問「太陽電池モジュールの汚れによる発電量への影響はありますか？」", "https://www.jpea.gr.jp/faq/593/", "2026-10-02"),
+  jpeaInspectionQa: src("jpea-inspection-qa-2025", "industry", "太陽光発電協会（JPEA）「住宅用太陽光発電設備の点検について」（令和7年6月4日）", "https://www.jpea.gr.jp/wp-content/uploads/20250604_jpea_tenken.pdf", "2026-12-02"),
 } as const satisfies Record<string, VerifiedSource>;
 
 export type SourceKey = keyof typeof sources;

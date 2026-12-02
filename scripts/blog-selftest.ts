@@ -11,16 +11,22 @@
  *   blog-bad.json        … 架空の経験・事例・費用、根拠のない数値や一般論を詰めた記事。全部の種類で落ちること
  *   blog-review-ok.json  … 読み直しの結果（すべて事実シートで確認できた）。合格になること
  *   blog-review-ng.json  … 読み直しの結果（確認できない主張が1つある）。不合格になること
+ *
+ * あわせて、題材の台帳（lib/blog-generator/topics.ts）のうち、まだ記事の無い題材が、事実シートの範囲で書けて
+ * 固定ページ・既存の記事と取り合わないことも確かめる（題材を足したら、これを回す）。
  */
 import fs from "node:fs";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { validate, type GeneratedArticle } from "../lib/blog-generator/validate";
-import { buildFactIndex } from "../lib/blog-generator/claims";
-import { loadFacts, allowedSourceUrls } from "../lib/blog-generator/facts";
-import { allowedInternalPaths, reviewArticle, toMarkdown, sourceNameFor, OPERATOR_SOURCE, QUALITY_GATE_VERSION } from "../lib/blog-generator/generate";
+import { validate, extractYenAmounts, similarity, type GeneratedArticle } from "../lib/blog-generator/validate";
+import { buildFactIndex, extractNumTokens, isNeutralQuantity } from "../lib/blog-generator/claims";
+import { loadFacts, allowedSourceUrls, allowedYenAmounts } from "../lib/blog-generator/facts";
+import { allowedInternalPaths, reviewArticle, toMarkdown, sourceNameFor, unusedTopics, OPERATOR_SOURCE, QUALITY_GATE_VERSION } from "../lib/blog-generator/generate";
 import { readExistingPosts } from "../lib/blog-generator/existing";
 import { scoreQuality, qualityErrors, formatQuality, QUALITY_THRESHOLD, QUALITY_WEIGHTS } from "../lib/blog-generator/score";
+import { topics } from "../lib/blog-generator/topics";
+import { findCannibalPage } from "../lib/seo-map";
+import { blogCategories } from "../data/blog-categories";
 import { guides } from "../data/guides";
 import matter from "gray-matter";
 
@@ -247,6 +253,39 @@ async function main() {
   const fm = matter(md).data as { claims?: { claim: string; source: string; sourceType: string; verified: boolean }[]; pillar?: string; quality?: { gate: number } };
   check("frontmatter に主張と出典が残る", Array.isArray(fm.claims) && fm.claims.length > 0 && fm.claims.every((c) => c.claim && c.source && c.sourceType && c.verified === true));
   check("frontmatter に親ページと検査の版が残る", fm.pillar === "/subsidy/katsushika" && fm.quality?.gate === QUALITY_GATE_VERSION);
+
+  // ── 題材の台帳：まだ記事の無い題材が「書ける題材」になっているか（API を呼ぶ前に分かる不備を、ここで落とす）
+  //    題名・切り口に事実シートに無い数値があると、モデルはその数値を書いて品質ゲートに落ち続ける。
+  //    既存の記事・ガイドと検索意図が近い題材は、選ばれないか（unusedTopics）、選ばれても取り合いの点で毎回落ちる
+  {
+    const published = readExistingPosts();
+    const pending = topics.filter((t) => !published.some((p) => p.slug === t.slug));
+    const usable = new Set(unusedTopics(published).map((t) => t.slug));
+    const yen = allowedYenAmounts();
+    const problems: string[] = [];
+    for (const t of pending) {
+      const text = `${t.title}\n${t.angle}`;
+      if (!usable.has(t.slug)) problems.push(`${t.slug}: 既存の記事・固定ページと近いため選ばれない`);
+      const hit = findCannibalPage(t.intent);
+      if (hit) problems.push(`${t.slug}: ${hit.reason}`);
+      for (const tok of extractNumTokens(text)) {
+        if (tok.kind === "quantity" && isNeutralQuantity(tok.key)) continue;
+        if (tok.kind === "date" && factIndex.neutral.has(tok.key)) continue;
+        if (!factIndex.tokens.has(tok.key)) problems.push(`${t.slug}: 事実シートに無い数値「${tok.raw.trim()}」`);
+      }
+      for (const y of extractYenAmounts(text)) if (!yen.has(y.value)) problems.push(`${t.slug}: 記事に書けない金額「${y.raw}」`);
+      if (/[\d０-９.]+\s*(%|％)/.test(text)) problems.push(`${t.slug}: ％の数値（記事では書けない）`);
+      const pillars = blogCategories.find((c) => c.slug === t.category)?.pillarLinks;
+      if (!pillars) problems.push(`${t.slug}: カテゴリ「${t.category}」が無い`);
+      else if (!pillars.some((l) => t.links.includes(l))) problems.push(`${t.slug}: links にカテゴリの親ページ（${pillars.join(" / ")}）が無い`);
+      const near = Math.max(0, ...published.map((p) => (p.intent ? similarity(t.intent, p.intent) : 0)), ...guides.map((g) => similarity(t.intent, g.intent)));
+      if (near >= 0.6) problems.push(`${t.slug}: 既存の記事・ガイドと検索意図が近い（${near.toFixed(2)}）`);
+    }
+    const slugs = topics.map((t) => t.slug);
+    const dup = slugs.filter((s, i) => slugs.indexOf(s) !== i);
+    if (dup.length > 0) problems.push(`slug の重複: ${dup.join(", ")}`);
+    check(`題材の台帳：まだ記事の無い題材（${pending.length} 本）が、事実シートの範囲で書け、固定ページ・既存の記事と取り合わない`, problems.length === 0, problems.slice(0, 8).join(" / "));
+  }
 
   console.log(failed === 0 ? "\nALL PASSED" : `\n${failed} FAILED`);
   process.exit(failed === 0 ? 0 : 1);
