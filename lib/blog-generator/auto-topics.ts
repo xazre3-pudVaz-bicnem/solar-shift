@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { topics as curatedTopics, type Topic } from "./topics";
-import { allowedInternalPaths, buildSystemPrompt, unusedTopics, todayJst, DEFAULT_MODEL } from "./generate";
+import { allowedInternalPaths, buildSystemPrompt, unusedTopics, todayJst, cacheNote } from "./generate";
 import { BANNED, similarity, shingleOverlap, type ExistingPost } from "./validate";
 import { buildFactIndex, type FactIndex } from "./claims";
 import { loadFacts, allowedYenAmounts } from "./facts";
@@ -16,7 +16,8 @@ import { TOPICS_LOCK_PATH, TOPICS_STATE_PATH, type BlobOps } from "../blog-blob"
 /**
  * 題材が尽きないようにする（2026-12-07 から。依頼者の方針「人が題材を足さなくても、すべて完全に自動で投稿されるように」）。
  *
- *   1. 考える   … 記事を書くのと同じモデル・同じ指示（事実シートつきの buildSystemPrompt）で、題材の候補を16件、JSON で出させる。
+ *   1. 考える   … 題材を考えるモデル（既定 claude-haiku-5-5。記事を書くモデルとは別。下の DEFAULT_TOPICS_MODEL）に、
+ *                  記事を書くのと同じ指示（事実シートつきの buildSystemPrompt）で、題材の候補を16件、JSON で出させる。
  *                  渡すもの：事実シート・人が書いた題材と自動の題材・既存の記事（題名・slug・検索語）・最近落ちた題材・
  *                  キーワードの受け持ち表（固定ページが受け持つ検索語）・カテゴリと親ページ・リンクしてよいパス・今日の日付と季節
  *   2. 確かめる … 機械の検査（validateCandidates）。落ちた候補は理由つきで実行の記録に残す（保存しない）
@@ -26,7 +27,8 @@ import { TOPICS_LOCK_PATH, TOPICS_STATE_PATH, type BlobOps } from "../blog-blob"
  *   3. 足す     … Vercel Blob の blog/state/topics-auto.json に足す（消さない）。書き換えるのは鍵 blog/locks/topics.json を持っている間だけ
  *                  （無いときだけ作る・15分より古い鍵は ETag で引き継ぐ・どの結果でも消す。その日の鍵と同じ決まり：store.ts の takeBlobLock）
  *
- * いつ：毎朝の題材の回（/api/cron/generate-post?slot=topics）で、書ける題材が30本を切っていたら足す（呼び出しは2回まで）。
+ * いつ：毎朝の題材の回（/api/cron/generate-post?slot=topics）で、書ける題材が30本を切っていたら足す（呼び出しは2回まで。
+ *       ほかに、出力の上限に達したときだけ、候補を半分にした呼び直しが1回ある）。
  *       30本以上なら API を呼ばずに skipped。記事の回で題材が1本も無いときも、その場で1回だけ足す（route.ts）。
  * 自動の題材も、人が書いた題材と同じ検査（機械の検査・事実の突き合わせ・読み直し・公開前の全記事の点検）を通った記事だけが公開される。
  */
@@ -45,19 +47,37 @@ export const TITLE_NEAR = 0.5;
 export const ANGLE_NEAR = 0.45;
 /** 切り口が既存の記事の本文と近いとみなす基準（8文字シングル）。人が書いた題材の切り口と、ほかの記事の本文の最大が 0.603 */
 export const ANGLE_BODY_NEAR = 0.65;
-/** 題材の候補の出力の上限（思考も出力に数えられる）。大きいのでストリーミングで受け取る */
-const TOPICS_MAX_TOKENS = 32000;
 /**
- * 題材を考える呼び出しの effort（考える量）。Claude 5 系は既定で考え、その量も出力の上限に数えられる。
- * 2026-12-07 の最初の本番の実行で、既定（Sonnet 5.5 は high）のままだと、1回目は出力 26,384 トークン（上限の8割）、
- * 2回目は考えるだけで上限 32,000 に達して候補が1件も出なかった → medium にする（候補は機械の検査で選ぶので、深く考えさせる必要が薄い）。
- * 記事を書く・読み直す呼び出しの設定は変えない
+ * 題材を考えるモデルの既定（2026-12-07 夜から。依頼者の方針「費用が無駄にかさんでいるところは安く。なるべく質を落とさずに」）。
+ * それまでは記事を書くモデル（claude-sonnet-5-5）を共用していた（本番の2回の実行で約 1.18 ドル）。候補は機械の検査（validateCandidates）で
+ * 選び、記事は今までどおり書くモデルと読み直し（claude-opus-5-5）で確かめるので、題材を考える呼び出しだけを軽いモデルにする。
+ * ANTHROPIC_TOPICS_MODEL で変えられる（記事を書くモデルの ANTHROPIC_MODEL とは別）
  */
-export const TOPICS_EFFORT = "medium" as const;
-/** effort を渡してよいモデル（Claude 5 系。ほかのモデルに変えたときは渡さず、モデルの既定のまま） */
+export const DEFAULT_TOPICS_MODEL = "claude-haiku-5-5";
+export const topicsModel = () => (process.env.ANTHROPIC_TOPICS_MODEL ?? "").trim() || DEFAULT_TOPICS_MODEL;
+/** 題材の候補の出力の上限（思考も出力に数えられる）。大きいのでストリーミングで受け取る */
+export const TOPICS_MAX_TOKENS = 64000;
+/**
+ * 題材を考える呼び出しの effort（考える量）。Haiku 5.5 の既定は medium。軽いモデルにするかわりに、考える量は high にする（依頼者の方針）。
+ * 思考も出力の上限に数えられる。上限に達したら（stop_reason: max_tokens）その回の出力は使わず、候補の数を半分にして1回だけ呼び直す
+ * （ほかのサイトで、Haiku 5.5・high・候補20件が 64,000 のうち 63,600 トークンまで使った）。
+ * 2026-12-07 の Sonnet 5.5 のときは、high のままだと考えるだけで上限 32,000 に達したので medium にしていた（下の TOPICS_PREVIOUS）
+ */
+export const TOPICS_EFFORT = "high" as const;
+/** thinking（adaptive）と effort を渡してよいモデル（Claude 5 系。ほかのモデルに変えたときは渡さず、モデルの既定のまま） */
 export const supportsEffort = (model: string) => /^claude-(sonnet|opus|haiku)-5/.test(model);
-/** 1回の呼び出しの上限（これを過ぎたら打ち切る） */
-const CALL_TIMEOUT_MS = 300_000;
+/**
+ * 安全網：新しいモデルへの要求が断られたとき（HTTP 400 invalid_request_error・404 not_found_error）に、その段を1回だけ送り直す、
+ * 前のモデルと前の要求の形（2026-12-07 に本番で動いていたもの：claude-sonnet-5-5・出力の上限 32,000・effort medium・thinking の指定なし）。
+ * 送り直したら、実行の記録に modelFallback を残す。429・5xx・時間切れ・拒否（refusal）・検査で落ちたときは送り直さない
+ */
+export const TOPICS_PREVIOUS = { model: "claude-sonnet-5-5", maxTokens: 32000, effort: "medium" } as const;
+/**
+ * 1回の呼び出しの上限（これを過ぎたら打ち切る。実際は、実行の残り時間とのどちらか短い方）。
+ * Haiku 5.5・effort high は毎秒約225トークン（ほかのサイトの実測：3.6万トークンで160秒）なので、上限 64,000 まで出すと約290秒かかる。
+ * 300秒では、上限に達する（max_tokens → 候補を半分にして呼び直す）前に打ち切ってしまうことがあるので、420秒にする（題材の回の予算は600秒）
+ */
+const CALL_TIMEOUT_MS = 420_000;
 /** 残り時間がこれより短ければ、呼び出さない */
 const MIN_CALL_MS = 90_000;
 /** URL に使えない slug（/blog/category/…・/blog/page/… と重なる） */
@@ -67,46 +87,119 @@ const FORBIDDEN_SECTION = /施工事例|数値を書かないこと|絶対に書
 
 export type RejectedTopic = { title?: string; slug?: string; reasons: string[] };
 
+/** 使ったトークン数。input は入力の合計（キャッシュに書き込んだ分・読んだ分を含む）。費用の見当のため、キャッシュの内訳も残す */
+export type TopicUsage = { input: number; output: number; cacheCreation?: number; cacheRead?: number };
+/** 安全網で、前のモデル・前の要求の形で送り直したこと（実行の記録の modelFallback） */
+export type ModelFallback = { step: string; from: string; to: string; status: number; message: string };
+
 export interface TopicCallResult {
   text: string;
   stopReason: string | null;
-  usage?: { input: number; output: number };
+  /** 拒否（refusal）されたときの分類（stop_details.category） */
+  stopCategory?: string | null;
+  /** 実際に答えたモデル */
+  model?: string;
+  usage?: TopicUsage;
+  modelFallback?: ModelFallback;
 }
-/** 題材を考えるモデルの呼び出し（本物は anthropicTopicCall。試験では作り物を渡す） */
-export type TopicCall = (req: { system: string; user: string; model: string; maxTokens: number; timeoutMs: number }) => Promise<TopicCallResult>;
+/** 題材を考えるモデルの呼び出し（本物は anthropicTopicCall。試験では作り物を渡す）。step は記録の modelFallback.step に入る名前 */
+export type TopicCall = (req: { system: string; user: string; model: string; maxTokens: number; timeoutMs: number; step?: string }) => Promise<TopicCallResult>;
 
-/** 記事を書くのと同じクライアント・モデル（effort だけ TOPICS_EFFORT）。ストリーミングで受け取り、時間が来たら打ち切る */
-export function anthropicTopicCall(apiKey?: string): TopicCall {
-  const client = new Anthropic({ apiKey: apiKey ?? process.env.ANTHROPIC_API_KEY });
-  return async ({ system, user, model, maxTokens, timeoutMs }) => {
-    // 事実シートを含む system は、記事を書く呼び出しと同じ文なので、キャッシュさせる（記事の回の中で足したときに、続く執筆が安くなる）
-    const stream = client.messages.stream({
-      model,
-      max_tokens: maxTokens,
-      ...(supportsEffort(model) ? { output_config: { effort: TOPICS_EFFORT } } : {}),
-      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-      messages: [{ role: "user", content: user }],
-    });
+/**
+ * 題材の呼び出しで送る要求の中身（試験で、送る内容をそのまま確かめるために外に出す）。
+ * - 新しい形（Claude 5 系）：thinking は adaptive、effort は TOPICS_EFFORT（high）
+ * - previousShape：安全網で送り直す前の形（effort だけ medium。thinking の指定なし）
+ * temperature・top_p・top_k・budget_tokens・assistant の先出し（prefill）・fallbacks は送らない。messages は user の1件だけ。
+ * 事実シートを含む system はキャッシュさせる（同じ実行の中の2回目の呼び出し＝候補を半分にした呼び直し・2回目の呼び出しが、読み込みで安くなる）
+ */
+export function topicRequest(p: { model: string; maxTokens: number; system: string; user: string; previousShape?: boolean }): Anthropic.MessageStreamParams {
+  const shape = p.previousShape
+    ? { output_config: { effort: TOPICS_PREVIOUS.effort } }
+    : supportsEffort(p.model)
+      ? { thinking: { type: "adaptive" as const }, output_config: { effort: TOPICS_EFFORT } }
+      : {};
+  return {
+    model: p.model,
+    max_tokens: p.maxTokens,
+    ...shape,
+    system: [{ type: "text", text: p.system, cache_control: { type: "ephemeral" } }],
+    messages: [{ role: "user", content: p.user }],
+  };
+}
+
+/** 要求そのものが断られた（400 invalid_request_error・404 not_found_error）か。安全網で送り直すのは、この2つだけ */
+export function rejectedRequest(e: unknown): { status: number; message: string } | null {
+  if (!(e instanceof Anthropic.APIError)) return null;
+  const status = typeof e.status === "number" ? e.status : 0;
+  const type = e.type ?? (e.error as { error?: { type?: string } } | undefined)?.error?.type ?? null;
+  if ((status === 400 && type === "invalid_request_error") || (status === 404 && type === "not_found_error")) return { status, message: String(e.message).slice(0, 300) };
+  return null;
+}
+
+/**
+ * 題材を考える呼び出し（題材のモデル。記事を書く呼び出しとは別の設定）。ストリーミングで受け取り、時間が来たら打ち切る。
+ * 返答は、ブロックの種類で読む（思考のブロックが先に来ても、text のブロックだけをつなぐ）。
+ * 安全網：新しいモデルへの要求が断られたら（rejectedRequest）、その段を1回だけ TOPICS_PREVIOUS の形で送り直し、結果に modelFallback を付ける。
+ * 一度送り直したら、同じ実行の残りの呼び出しも前の形で送る（同じ 400 を繰り返さない）
+ */
+export function anthropicTopicCall(opts: { apiKey?: string; client?: Anthropic } = {}): TopicCall {
+  const client = opts.client ?? new Anthropic({ apiKey: opts.apiKey ?? process.env.ANTHROPIC_API_KEY });
+  let fellBack: ModelFallback | undefined;
+  const send = async (body: Anthropic.MessageStreamParams, timeoutMs: number): Promise<Anthropic.Message> => {
+    const stream = client.messages.stream(body);
     const timer = setTimeout(() => stream.abort(), Math.max(0, timeoutMs));
     try {
-      const msg = await stream.finalMessage();
-      return {
-        text: msg.content
-          .filter((b): b is Anthropic.TextBlock => b.type === "text")
-          .map((b) => b.text)
-          .join(""),
-        stopReason: msg.stop_reason,
-        usage: {
-          input: msg.usage.input_tokens + (msg.usage.cache_creation_input_tokens ?? 0) + (msg.usage.cache_read_input_tokens ?? 0),
-          output: msg.usage.output_tokens,
-        },
-      };
+      return await stream.finalMessage();
     } catch (e) {
       if (e instanceof Anthropic.APIUserAbortError) throw new Error(`題材を考える呼び出しが ${Math.round(timeoutMs / 1000)} 秒で終わらなかったため、打ち切りました`);
       throw e;
     } finally {
       clearTimeout(timer);
     }
+  };
+  const previous = (system: string, user: string) => topicRequest({ model: TOPICS_PREVIOUS.model, maxTokens: TOPICS_PREVIOUS.maxTokens, system, user, previousShape: true });
+
+  return async ({ system, user, model, maxTokens, timeoutMs, step = "topics" }) => {
+    const deadline = Date.now() + timeoutMs;
+    const canFallBack = model !== TOPICS_PREVIOUS.model;
+    let used = model;
+    let msg: Anthropic.Message;
+    if (fellBack && canFallBack) {
+      used = TOPICS_PREVIOUS.model;
+      msg = await send(previous(system, user), deadline - Date.now());
+    } else {
+      try {
+        msg = await send(topicRequest({ model, maxTokens, system, user }), timeoutMs);
+      } catch (e) {
+        const rejected = canFallBack ? rejectedRequest(e) : null;
+        if (!rejected) throw e;
+        fellBack = { step, from: model, to: TOPICS_PREVIOUS.model, status: rejected.status, message: rejected.message };
+        used = TOPICS_PREVIOUS.model;
+        try {
+          msg = await send(previous(system, user), deadline - Date.now());
+        } catch (e2) {
+          // 送り直しも失敗した：送り直したことは記録に残す
+          throw Object.assign(e2 instanceof Error ? e2 : new Error(String(e2)), { modelFallback: fellBack });
+        }
+      }
+    }
+    const u = msg.usage;
+    return {
+      text: msg.content
+        .filter((b): b is Anthropic.TextBlock => b.type === "text")
+        .map((b) => b.text)
+        .join(""),
+      stopReason: msg.stop_reason,
+      stopCategory: msg.stop_details?.category ?? null,
+      model: used,
+      usage: {
+        input: u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0),
+        output: u.output_tokens,
+        cacheCreation: u.cache_creation_input_tokens ?? 0,
+        cacheRead: u.cache_read_input_tokens ?? 0,
+      },
+      ...(fellBack ? { modelFallback: fellBack } : {}),
+    };
   };
 }
 
@@ -379,10 +472,27 @@ export interface ReplenishResult {
   after: number;
   added: { slug: string; title: string; category: string }[];
   rejected: RejectedTopic[];
-  calls: { seconds: number; stopReason?: string | null; usage?: { input: number; output: number }; candidates?: number; accepted?: number; error?: string }[];
+  /** 呼び出しごと：実際に答えたモデル・頼んだ候補の数（asked）・止まった理由・トークン数・返ってきた候補の数・合格の数・失敗の理由 */
+  calls: { seconds: number; model?: string; asked?: number; stopReason?: string | null; stopCategory?: string | null; usage?: TopicUsage; candidates?: number; accepted?: number; error?: string }[];
+  /** 題材を考えるモデル（設定。安全網で送り直したときは modelFallback.to が答えた） */
   model: string;
   /** 自動の題材の総数（足したあと） */
   autoTotal: number;
+  /** 安全網：新しいモデルへの要求が断られ、前のモデル・前の要求の形で送り直したとき */
+  modelFallback?: ModelFallback;
+}
+
+/** 呼び出しごとのトークン数の合計（実行の記録の usageTotal。キャッシュの書き込み・読み込みの内訳も） */
+export function sumTopicUsage(calls: ReplenishResult["calls"]): Required<TopicUsage> {
+  return calls.reduce(
+    (s, c) => ({
+      input: s.input + (c.usage?.input ?? 0),
+      output: s.output + (c.usage?.output ?? 0),
+      cacheCreation: s.cacheCreation + (c.usage?.cacheCreation ?? 0),
+      cacheRead: s.cacheRead + (c.usage?.cacheRead ?? 0),
+    }),
+    { input: 0, output: 0, cacheCreation: 0, cacheRead: 0 },
+  );
 }
 
 export interface ReplenishOptions {
@@ -399,6 +509,7 @@ export interface ReplenishOptions {
   deadlineAt: number;
   /** 試験用：作り物の呼び出し */
   call?: TopicCall;
+  /** 題材を考えるモデル（既定は topicsModel()＝ANTHROPIC_TOPICS_MODEL、無ければ claude-haiku-5-5） */
   model?: string;
   /** 試験用：事実シート（既定は docs/VERIFIED_FACTS.md） */
   facts?: string;
@@ -407,7 +518,7 @@ export interface ReplenishOptions {
 
 export async function replenishTopics(opts: ReplenishOptions): Promise<ReplenishResult> {
   const log = opts.log ?? (() => {});
-  const model = (opts.model ?? process.env.ANTHROPIC_MODEL ?? "").trim() || DEFAULT_MODEL;
+  const model = (opts.model ?? "").trim() || topicsModel();
   const target = opts.target ?? MIN_UNUSED_TOPICS;
   const result: ReplenishResult = { status: "skipped", reason: "", before: 0, after: 0, added: [], rejected: [], calls: [], model, autoTotal: 0 };
 
@@ -431,50 +542,86 @@ export async function replenishTopics(opts: ReplenishOptions): Promise<Replenish
     const today = todayJst();
     const added: Topic[] = [];
     let longest = 0;
+    /** 1回の呼び出しで頼む候補の数（出力の上限に達したら半分にする） */
+    let count = CANDIDATES_PER_CALL;
+    /** 通常の呼び出しの回数（maxCalls まで） */
+    let regular = 0;
+    /** 出力の上限に達したときの、候補を半分にした呼び直し（1回だけ。maxCalls には数えない） */
+    let halved = false;
+    let retryNow = false;
 
-    for (let i = 0; i < opts.maxCalls; i += 1) {
+    while (retryNow || regular < opts.maxCalls) {
+      const isRetry = retryNow;
+      retryNow = false;
       const remaining = opts.deadlineAt - Date.now();
       if (remaining < MIN_CALL_MS) {
         log(`題材：残り時間が足りないため、呼び出しません（残り ${Math.round(remaining / 1000)} 秒）`);
         break;
       }
-      if (i > 0 && Date.now() + 1.3 * longest + 30_000 > opts.deadlineAt) {
+      if (!isRetry && regular > 0 && Date.now() + 1.3 * longest + 30_000 > opts.deadlineAt) {
         log("題材：もう1回呼び出す時間が無いため、ここで終えます");
         break;
       }
-      const user = buildTopicPrompt({ existing: opts.existing, auto: [...state.topics, ...added], recentFailed: opts.recentFailed ?? [], today, count: CANDIDATES_PER_CALL, allowedPaths });
+      if (!isRetry) regular += 1;
+      const n = result.calls.length + 1;
+      const user = buildTopicPrompt({ existing: opts.existing, auto: [...state.topics, ...added], recentFailed: opts.recentFailed ?? [], today, count, allowedPaths });
       const startedAt = Date.now();
       let res: TopicCallResult;
       try {
-        res = await call({ system, user, model, maxTokens: TOPICS_MAX_TOKENS, timeoutMs: Math.min(CALL_TIMEOUT_MS, remaining - 5_000) });
+        res = await call({ system, user, model, maxTokens: TOPICS_MAX_TOKENS, timeoutMs: Math.min(CALL_TIMEOUT_MS, remaining - 5_000), step: `topics-call-${n}` });
       } catch (e) {
+        const fallback = (e as { modelFallback?: ModelFallback } | null)?.modelFallback;
+        if (fallback) result.modelFallback ??= fallback;
         const error = String((e as Error)?.message ?? e).slice(0, 300);
-        result.calls.push({ seconds: Math.round((Date.now() - startedAt) / 1000), error });
-        log(`題材：呼び出し${i + 1}が失敗しました（${error}）`);
+        result.calls.push({ seconds: Math.round((Date.now() - startedAt) / 1000), ...(fallback ? { model: fallback.to } : {}), asked: count, error });
+        log(`題材：呼び出し${n}が失敗しました（${error}）`);
         longest = Math.max(longest, Date.now() - startedAt);
         continue;
       }
       const seconds = Math.round((Date.now() - startedAt) / 1000);
       longest = Math.max(longest, Date.now() - startedAt);
+      if (res.modelFallback && !result.modelFallback) {
+        result.modelFallback = res.modelFallback;
+        log(`題材：${res.modelFallback.from} が要求を受け付けなかったため（${res.modelFallback.status}）、前の ${res.modelFallback.to} で送り直しました（${res.modelFallback.message.slice(0, 160)}）`);
+      }
+      const entry = { seconds, model: res.model ?? model, asked: count, stopReason: res.stopReason, usage: res.usage };
+      const spent = res.usage ? `・入力 ${res.usage.input.toLocaleString("en-US")}${cacheNote(res.usage.cacheCreation, res.usage.cacheRead)} / 出力 ${res.usage.output.toLocaleString("en-US")} トークン` : "";
+      // 答えを最後まで書き終えた返答（end_turn）だけを使う。拒否・出力の上限・途中で止まった返答は、その呼び出しを失敗にする（候補を読まない・保存しない）
       if (res.stopReason === "refusal") {
-        result.calls.push({ seconds, stopReason: res.stopReason, usage: res.usage, error: "モデルが題材の提案を拒否しました" });
-        log("題材：モデルが提案を拒否しました");
+        result.calls.push({ ...entry, stopCategory: res.stopCategory ?? null, error: `モデルが題材の提案を拒否しました（${res.stopCategory ?? "分類なし"}）` });
+        log(`題材：呼び出し${n}：モデルが提案を拒否しました（${res.stopCategory ?? "分類なし"}${spent}）`);
         break;
+      }
+      if (res.stopReason === "max_tokens") {
+        result.calls.push({ ...entry, error: `出力の上限に達したため、この呼び出しの候補は使いません（候補 ${count} 件を頼んだ）` });
+        log(`題材：呼び出し${n}（${entry.model}・${seconds}秒${spent}）：出力の上限に達しました（候補 ${count} 件）`);
+        if (!halved) {
+          halved = true;
+          count = Math.max(1, Math.ceil(count / 2));
+          retryNow = true;
+          log(`題材：候補を ${count} 件にして、1回だけ呼び直します`);
+        }
+        continue;
+      }
+      if (res.stopReason !== "end_turn") {
+        result.calls.push({ ...entry, error: `返答が途中で止まりました（${res.stopReason ?? "理由なし"}）` });
+        log(`題材：呼び出し${n}：返答が途中で止まりました（${res.stopReason ?? "理由なし"}）`);
+        continue;
       }
       let candidates: unknown[];
       try {
         candidates = parseCandidates(res.text);
       } catch (e) {
-        const error = `JSONの解析に失敗: ${String((e as Error)?.message ?? e).slice(0, 200)}${res.stopReason === "max_tokens" ? "（出力の上限に達した）" : ""}`;
-        result.calls.push({ seconds, stopReason: res.stopReason, usage: res.usage, error });
-        log(`題材：呼び出し${i + 1}：${error}`);
+        const error = `JSONの解析に失敗: ${String((e as Error)?.message ?? e).slice(0, 200)}`;
+        result.calls.push({ ...entry, error });
+        log(`題材：呼び出し${n}：${error}`);
         continue;
       }
       const v = validateCandidates(candidates, { existing: opts.existing, auto: [...state.topics, ...added], quotable, factIndex, yen, allowedPaths, now: new Date().toISOString() });
       added.push(...v.accepted);
       result.rejected.push(...v.rejected);
-      result.calls.push({ seconds, stopReason: res.stopReason, usage: res.usage, candidates: candidates.length, accepted: v.accepted.length });
-      log(`題材：呼び出し${i + 1}（${model}・${seconds}秒${res.usage ? `・入力 ${res.usage.input.toLocaleString("en-US")} / 出力 ${res.usage.output.toLocaleString("en-US")} トークン` : ""}）：候補 ${candidates.length} 件 → 合格 ${v.accepted.length} 件`);
+      result.calls.push({ ...entry, candidates: candidates.length, accepted: v.accepted.length });
+      log(`題材：呼び出し${n}（${entry.model}・${seconds}秒${spent}）：候補 ${candidates.length} 件 → 合格 ${v.accepted.length} 件`);
       if (unusedTopics(opts.existing, [...state.topics, ...added]).length >= target) break;
     }
 

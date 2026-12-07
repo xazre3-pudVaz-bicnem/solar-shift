@@ -6,7 +6,7 @@ import { auditAll, loadAuditPosts } from "@/lib/blog-generator/audit";
 import { BlobStore } from "@/lib/blog-generator/store";
 import { verifyPublishedPage, type PageCheck } from "@/lib/blog-generator/verify";
 import { pingIndexNow } from "@/lib/blog-generator/indexnow";
-import { readAutoTopics, replenishTopics, MIN_UNUSED_TOPICS, type ReplenishResult } from "@/lib/blog-generator/auto-topics";
+import { readAutoTopics, replenishTopics, sumTopicUsage, topicsModel, MIN_UNUSED_TOPICS, type ModelFallback, type ReplenishResult } from "@/lib/blog-generator/auto-topics";
 import type { Topic } from "@/lib/blog-generator/topics";
 import { BLOB_TAG, isBlobConfigured, runPath, vercelBlobOps, type RunStatus } from "@/lib/blog-blob";
 import { MIN_POSTS_TO_INDEX_CATEGORY } from "@/lib/blog";
@@ -16,8 +16,8 @@ import { SITE_URL, IS_PUBLIC } from "@/lib/seo";
  * 毎日のブログの自動投稿（Vercel Cron：vercel.json の crons）。**2026-12-07 から本番**
  * （GitHub のアカウントの制限で Actions と Vercel への push の通知が止まったため、Vercel の中で完結させる。依頼者の方針）。
  *
- *   題材 08:40（日本時間）GET /api/cron/generate-post?slot=topics  … 書ける題材が30本を切っていたら、Claude に題材を考えさせ、
- *                                                                    機械の検査に通ったものを足す（lib/blog-generator/auto-topics.ts。呼び出しは2回まで）。
+ *   題材 08:40（日本時間）GET /api/cron/generate-post?slot=topics  … 書ける題材が30本を切っていたら、Claude（題材のモデル。既定 claude-haiku-5-5）に
+ *                                                                    題材を考えさせ、機械の検査に通ったものを足す（lib/blog-generator/auto-topics.ts。呼び出しは2回まで）。
  *                                                                    30本以上なら API を呼ばずに skipped
  *   毎朝 10:20            GET /api/cron/generate-post              … 書く → 機械の検査・読み直し → 全記事の点検 → 通れば Vercel Blob に保存 → サイトを描き直す（ISR）
  *   予備 15:20            GET /api/cron/generate-post?slot=backup  … その日の記事が無ければ書く（その日に落ちた題材は選ばない）。
@@ -124,8 +124,8 @@ type RunResult = {
   failedTopics?: string[];
   /** この実行で落ちた試行（題材ごと） */
   failedAttempts?: FailedAttempt[];
-  /** この実行の中で題材を足したとき */
-  topicsAdded?: { status: string; reason: string; added: number };
+  /** この実行の中で題材を足したとき（安全網で前のモデルに送り直したときは modelFallback も） */
+  topicsAdded?: { status: string; reason: string; added: number; modelFallback?: ModelFallback };
 };
 
 const jstTime = (d: Date) => new Date(d.getTime() + 9 * 3600 * 1000).toISOString().slice(11, 19).replaceAll(":", "");
@@ -155,7 +155,8 @@ async function recordRun(slot: string, startedAt: number, result: RunResult, log
 async function recordTopicsRun(trigger: string, startedAt: number, result: ReplenishResult, logs: string[]) {
   if (!isBlobConfigured()) return;
   const now = new Date();
-  const usage = result.calls.reduce((s, c) => ({ input: s.input + (c.usage?.input ?? 0), output: s.output + (c.usage?.output ?? 0) }), { input: 0, output: 0 });
+  // input は入力の合計（キャッシュの書き込み cacheCreation・読み込み cacheRead を含む）
+  const usage = sumTopicUsage(result.calls);
   const body = { at: now.toISOString(), slot: "topics", trigger, seconds: Math.round((Date.now() - startedAt) / 1000), ...result, usageTotal: usage, logs };
   await vercelBlobOps()
     .create(runPath(todayJst(), jstTime(now), "topics", result.status), JSON.stringify(body, null, 2), "application/json")
@@ -175,7 +176,7 @@ async function runTopics(startedAt: number, logs: string[]): Promise<ReplenishRe
     logs.push(m);
     console.log(JSON.stringify({ evt: "blog.topics", msg: m }));
   };
-  const model = (process.env.ANTHROPIC_MODEL ?? "").trim() || DEFAULT_MODEL;
+  const model = topicsModel();
   const empty: ReplenishResult = { status: "failed", reason: "", before: 0, after: 0, added: [], rejected: [], calls: [], model, autoTotal: 0 };
   if (!isBlobConfigured()) return { ...empty, reason: "BLOB_READ_WRITE_TOKEN が未設定です（Vercel Blob のストアをプロジェクトにつなぐ）" };
   const ops = vercelBlobOps();
@@ -297,9 +298,9 @@ async function run(url: URL, slot: string, startedAt: number, logs: string[]): P
             topicLogs.push(m);
             log(m);
           },
-        }).catch((e): ReplenishResult => ({ status: "failed", reason: `エラー：${String((e as Error)?.message ?? e).slice(0, 300)}`, before: left, after: left, added: [], rejected: [], calls: [], model: DEFAULT_MODEL, autoTotal: auto.length }));
+        }).catch((e): ReplenishResult => ({ status: "failed", reason: `エラー：${String((e as Error)?.message ?? e).slice(0, 300)}`, before: left, after: left, added: [], rejected: [], calls: [], model: topicsModel(), autoTotal: auto.length }));
         await recordTopicsRun(`inline:${slot}`, topicsStartedAt, added, topicLogs);
-        topicsAdded = { status: added.status, reason: added.reason, added: added.added.length };
+        topicsAdded = { status: added.status, reason: added.reason, added: added.added.length, ...(added.modelFallback ? { modelFallback: added.modelFallback } : {}) };
         auto = await readAutoTopics(ops, log);
         left = unusedTopics(existing, auto).length;
         topic = pickTopic(existing, avoid, auto);

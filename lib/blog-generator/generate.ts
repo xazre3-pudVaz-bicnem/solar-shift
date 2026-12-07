@@ -74,6 +74,16 @@ export interface GenerateResult {
   draft?: string;
 }
 
+/**
+ * 入力のうち、キャッシュに書き込んだ／キャッシュから読んだトークン数の書き方（ログ＝実行の記録に残す。費用の見当をつけるため）。
+ * 事実シートを含む system は、書く・読み直す・題材を考える呼び出しのどれもキャッシュさせている（同じ実行の2回目からは読み込みで安い）
+ */
+export function cacheNote(write?: number | null, read?: number | null): string {
+  const w = write ?? 0;
+  const r = read ?? 0;
+  return w > 0 || r > 0 ? `（うちキャッシュ 書き込み ${w.toLocaleString("en-US")}・読み込み ${r.toLocaleString("en-US")}）` : "";
+}
+
 /** 日本時間の今日（YYYY-MM-DD） */
 export function todayJst(): string {
   return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -291,8 +301,8 @@ export interface ReviewResult {
   incomplete?: boolean;
   /** 制限時間が来て、読み直しを途中で打ち切った */
   timedOut?: boolean;
-  /** 読み直しで使ったトークン数（ログに出して、上限と費用の見当をつける。fixture のときは無い） */
-  usage?: { input: number; output: number };
+  /** 読み直しで使ったトークン数（ログに出して、上限と費用の見当をつける。fixture のときは無い）。input は合計、キャッシュの内訳も残す */
+  usage?: { input: number; output: number; cacheCreation?: number; cacheRead?: number };
 }
 
 /**
@@ -421,6 +431,8 @@ export async function reviewArticle(opts: {
     usage = {
       input: response.usage.input_tokens + (response.usage.cache_creation_input_tokens ?? 0) + (response.usage.cache_read_input_tokens ?? 0),
       output: response.usage.output_tokens,
+      cacheCreation: response.usage.cache_creation_input_tokens ?? 0,
+      cacheRead: response.usage.cache_read_input_tokens ?? 0,
     };
     if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") {
       return unfinished(`読み直しを完了できませんでした（${response.stop_reason}）`);
@@ -618,7 +630,7 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
         clearTimeout(timer);
       }
       const writeInput = response.usage.input_tokens + (response.usage.cache_creation_input_tokens ?? 0) + (response.usage.cache_read_input_tokens ?? 0);
-      log(`試行${attempt}（${model}）: 入力 ${writeInput.toLocaleString("en-US")} / 出力 ${response.usage.output_tokens.toLocaleString("en-US")} トークン・${Math.round((Date.now() - writeStartedAt) / 1000)}秒`);
+      log(`試行${attempt}（${model}）: 入力 ${writeInput.toLocaleString("en-US")}${cacheNote(response.usage.cache_creation_input_tokens, response.usage.cache_read_input_tokens)} / 出力 ${response.usage.output_tokens.toLocaleString("en-US")} トークン・${Math.round((Date.now() - writeStartedAt) / 1000)}秒`);
       if (response.stop_reason === "refusal") {
         return { status: "skipped", code: "refusal", reason: "モデルが生成を拒否しました", topic, attempts: attempt, model };
       }
@@ -686,7 +698,9 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
         review = await runReview(reviewModel);
       }
       reviewer = live ? reviewModel : "fixture";
-      const spent = review.usage ? `・入力 ${review.usage.input.toLocaleString("en-US")} / 出力 ${review.usage.output.toLocaleString("en-US")} トークン・${Math.round((Date.now() - startedAt) / 1000)}秒` : "";
+      const spent = review.usage
+        ? `・入力 ${review.usage.input.toLocaleString("en-US")}${cacheNote(review.usage.cacheCreation, review.usage.cacheRead)} / 出力 ${review.usage.output.toLocaleString("en-US")} トークン・${Math.round((Date.now() - startedAt) / 1000)}秒`
+        : "";
       // それでも終えられなければ、この回は公開しない（下位のモデルの読み直しで代えることはしない。読み直せていない記事は出さない）
       if (live && review.incomplete) {
         log(`読み直し: 終えられませんでした（${review.errors[0]}${spent}）`);

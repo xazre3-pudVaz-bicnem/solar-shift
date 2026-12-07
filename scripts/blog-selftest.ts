@@ -21,7 +21,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { validate, type GeneratedArticle } from "../lib/blog-generator/validate";
 import { buildFactIndex } from "../lib/blog-generator/claims";
 import { loadFacts, allowedSourceUrls, allowedYenAmounts } from "../lib/blog-generator/facts";
-import { allowedInternalPaths, reviewArticle, toMarkdown, sourceNameFor, unusedTopics, OPERATOR_SOURCE, QUALITY_GATE_VERSION } from "../lib/blog-generator/generate";
+import { allowedInternalPaths, cacheNote, reviewArticle, toMarkdown, sourceNameFor, unusedTopics, OPERATOR_SOURCE, QUALITY_GATE_VERSION } from "../lib/blog-generator/generate";
 import { readExistingPosts } from "../lib/blog-generator/existing";
 import { scoreQuality, qualityErrors, formatQuality, QUALITY_THRESHOLD, QUALITY_WEIGHTS } from "../lib/blog-generator/score";
 import { topics } from "../lib/blog-generator/topics";
@@ -174,7 +174,17 @@ async function main() {
 
   // 実際の呼び出しの代わりに、決まった返答を返すクライアントで確かめる
   const usage = { input_tokens: 120, cache_creation_input_tokens: 0, cache_read_input_tokens: 21000, output_tokens: 16000 };
-  const replying = (message: unknown) => ({ messages: { stream: () => ({ abort() {}, finalMessage: async () => message }) } }) as unknown as Anthropic;
+  /** 読み直しで送った要求（中身が変わっていないことを確かめる） */
+  const reviewSent: Record<string, unknown>[] = [];
+  const replying = (message: unknown) =>
+    ({
+      messages: {
+        stream: (body: Record<string, unknown>) => {
+          reviewSent.push(body);
+          return { abort() {}, finalMessage: async () => message };
+        },
+      },
+    }) as unknown as Anthropic;
   const cut = await reviewArticle({ client: replying({ stop_reason: "max_tokens", content: [], usage }), model: "stub", facts, index: factIndex, article: good });
   check("読み直し：出力が上限に達したら「終えられなかった」として返す", !cut.ok && cut.incomplete === true && !cut.timedOut && cut.usage?.output === 16000, JSON.stringify(cut));
   const full = await reviewArticle({
@@ -185,6 +195,25 @@ async function main() {
     article: good,
   });
   check("読み直し：返答を最後まで受け取れたら、使ったトークン数も返す", full.ok && !full.incomplete && full.usage?.input === 21120, JSON.stringify(full.usage));
+  check("読み直し：キャッシュの書き込み・読み込みの内訳も返す（費用の見当。ログに出す）", full.usage?.cacheRead === 21000 && full.usage.cacheCreation === 0, JSON.stringify(full.usage));
+  const rb: Record<string, unknown> = reviewSent[reviewSent.length - 1] ?? {};
+  const rbSystem = rb.system as { cache_control?: { type?: string } }[] | undefined;
+  const rbMessages = rb.messages as { role?: string }[] | undefined;
+  check(
+    "読み直しの要求は変えていない（2026-12-07 夜：題材のモデルだけを替えた）：モデル・max_tokens 16,000・thinking と effort の指定なし・system にキャッシュの印・user の1件",
+    rb.model === "stub" &&
+      rb.max_tokens === 16000 &&
+      Object.keys(rb).sort().join(",") === "max_tokens,messages,model,system" &&
+      rbSystem?.[0]?.cache_control?.type === "ephemeral" &&
+      rbMessages?.length === 1 &&
+      rbMessages[0].role === "user",
+    Object.keys(rb).sort().join(","),
+  );
+  check(
+    "ログのキャッシュの書き方（cacheNote）：書き込み・読み込みがあれば内訳、無ければ何も足さない",
+    cacheNote(57000, 0) === "（うちキャッシュ 書き込み 57,000・読み込み 0）" && cacheNote(0, 21000) === "（うちキャッシュ 書き込み 0・読み込み 21,000）" && cacheNote(0, 0) === "" && cacheNote(undefined, null) === "",
+    cacheNote(57000, 0),
+  );
   // 終わらない読み直しは、制限時間で打ち切る
   const hanging = {
     messages: {
