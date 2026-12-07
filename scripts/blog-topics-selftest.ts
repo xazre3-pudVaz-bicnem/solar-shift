@@ -16,7 +16,7 @@
  */
 import { memoryBlobOps, parseRunPath, runPath, TOPICS_LOCK_PATH, TOPICS_STATE_PATH } from "../lib/blog-blob";
 import { BlobStore, LOCK_STALE_MS } from "../lib/blog-generator/store";
-import { generateArticle, pickTopic, unusedTopics } from "../lib/blog-generator/generate";
+import { allowedInternalPaths, generateArticle, pickTopic, unusedTopics } from "../lib/blog-generator/generate";
 import {
   readAutoTopicsState,
   replenishTopics,
@@ -30,7 +30,6 @@ import {
 import { topics } from "../lib/blog-generator/topics";
 import { loadFacts, allowedYenAmounts } from "../lib/blog-generator/facts";
 import { buildFactIndex } from "../lib/blog-generator/claims";
-import { allowedInternalPaths } from "../lib/blog-generator/generate";
 import type { ExistingPost } from "../lib/blog-generator/validate";
 
 let failed = 0;
@@ -102,7 +101,7 @@ function mockCall(text: string | (() => string) = JSON.stringify({ topics: CANDI
   const fn = (async () => {
     fn.count += 1;
     return { text: typeof text === "function" ? text() : text, stopReason: "end_turn", usage: { input: 1000, output: 500 } };
-  }) as TopicCall & { count: number };
+  }) as unknown as TopicCall & { count: number };
   fn.count = 0;
   return fn;
 }
