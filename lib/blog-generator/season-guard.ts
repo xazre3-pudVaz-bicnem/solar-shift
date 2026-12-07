@@ -212,7 +212,7 @@ export function inSeason(months: readonly number[], dateJst: string, leadDays = 
  * 今日作る題材が記事になりそうな月。既定は今日から 75 日（約30本の未使用＋補充分を毎日1本使う間）。
  * 未使用の数が分かるなら from＝今日選べる未使用の数×投稿の間隔（日）、to＝from＋45 にすると近くなる
  */
-export function useWindowMonths(dateJst: string, win: { from?: number; to?: number } = {}): number[] {
+export function windowMonths(dateJst: string, win: { from?: number; to?: number } = {}): number[] {
   const from = Math.max(0, win.from ?? 0);
   const to = Math.max(from, win.to ?? Math.max(75, from + 45));
   const out: number[] = [];
@@ -226,7 +226,7 @@ export function useWindowMonths(dateJst: string, win: { from?: number; to?: numb
 /** 候補の季節が、記事になりそうな月に合うか（合わなければ候補を落とす）。months が空なら合う */
 export function fitsUseWindow(months: readonly number[], dateJst: string, win: { from?: number; to?: number } = {}): boolean {
   if (!months.length) return true;
-  const w = useWindowMonths(dateJst, win);
+  const w = windowMonths(dateJst, win);
   return months.some((m) => w.includes(m));
 }
 
@@ -236,7 +236,7 @@ const SEASON_NAME: Readonly<Record<number, string>> = {
 
 /** 題材のプロンプトに入れる一文（日本語） */
 export function seasonPromptLine(dateJst: string, win: { from?: number; to?: number } = {}): string {
-  const ms = useWindowMonths(dateJst, win);
+  const ms = windowMonths(dateJst, win);
   const fit = [...new Set(ms.map((m) => SEASON_NAME[m]))];
   const other = ["春", "梅雨", "夏", "秋", "冬"].filter((s) => !fit.includes(s));
   return (

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { topics as curatedTopics, type Topic } from "./topics";
 import { allowedInternalPaths, buildSystemPrompt, selectableTopics, topicSeason, todayJst, cacheNote } from "./generate";
-import { fitsUseWindow, useWindowMonths, seasonPromptLine } from "./season-guard";
+import { fitsUseWindow, windowMonths, seasonPromptLine } from "./season-guard";
 import { BANNED, similarity, shingleOverlap, type ExistingPost } from "./validate";
 import { buildFactIndex, type FactIndex } from "./claims";
 import { loadFacts, allowedYenAmounts } from "./facts";
@@ -465,7 +465,7 @@ export function validateCandidates(candidates: unknown[], ctx: CandidateContext)
     if (ctx.today) {
       const s = topicSeason({ title, intent });
       if (!fitsUseWindow(s.months, ctx.today, ctx.win)) {
-        const w = useWindowMonths(ctx.today, ctx.win);
+        const w = windowMonths(ctx.today, ctx.win);
         reasons.push(`季節が合わない（${s.words.join("・")}：${s.months.join("・")}月。この題材は${w[0]}月〜${w[w.length - 1]}月ごろに記事になる）`);
       }
     }
