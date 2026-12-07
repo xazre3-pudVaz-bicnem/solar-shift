@@ -299,7 +299,8 @@ for (const k of Object.keys(KEY_PAGES)) if (!byRoute.has(k)) errors.push(`${k}: 
 
 const sitemap = new Map<string, string>();
 if (isPublicBuild) {
-  const file = [path.join(APP, "sitemap.xml.body"), path.join(APP, "sitemap.xml")].find((c) => fs.existsSync(c) && fs.statSync(c).isFile());
+  // 2026-12-07 から sitemap.xml は要求のたびに作る（app/sitemap.ts）→ ビルドの結果には無い。scripts/sitemap-snapshot.ts が書いた同じ中身を読む
+  const file = [path.join(ROOT, ".next", "sitemap.generated.xml"), path.join(APP, "sitemap.xml.body"), path.join(APP, "sitemap.xml")].find((c) => fs.existsSync(c) && fs.statSync(c).isFile());
   if (!file) {
     errors.push("sitemap.xml のビルド結果が見つかりません");
   } else {

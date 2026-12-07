@@ -178,7 +178,8 @@ for (const e of SEO_MAP) {
 
 // ── 7. sitemap.xml
 {
-  const candidates = [path.join(APP, "sitemap.xml.body"), path.join(APP, "sitemap.xml")];
+  // 2026-12-07 から sitemap.xml は要求のたびに作る（app/sitemap.ts）→ ビルドの結果には無い。scripts/sitemap-snapshot.ts が書いた同じ中身を読む
+  const candidates = [path.join(ROOT, ".next", "sitemap.generated.xml"), path.join(APP, "sitemap.xml.body"), path.join(APP, "sitemap.xml")];
   const file = candidates.find((c) => fs.existsSync(c) && fs.statSync(c).isFile());
   if (file) {
     const xml = fs.readFileSync(file, "utf8");
