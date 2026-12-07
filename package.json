@@ -25,6 +25,7 @@
     "seo:opportunities:selftest": "tsx scripts/seo-opportunities.ts --selftest",
     "blog:selftest": "tsx scripts/blog-selftest.ts",
     "blog:blob-selftest": "tsx scripts/blog-blob-selftest.ts",
+    "blog:topics-selftest": "tsx scripts/blog-topics-selftest.ts",
     "facts:audit": "tsx scripts/facts-audit.ts",
     "indexnow": "node scripts/indexnow.mjs"
   },

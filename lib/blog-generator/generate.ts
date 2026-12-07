@@ -109,23 +109,46 @@ export function updateCandidates(existing: ExistingPost[]): { topic: Topic; post
   return out;
 }
 
-/** まだ書いていない題材（既存の記事と検索意図・題名が近いもの、固定ページとカニバリするものを除く） */
-export function unusedTopics(existing: ExistingPost[]): Topic[] {
-  const usedIntents = existing.map((p) => p.intent).filter(Boolean);
-  return topics.filter(
-    (t) => !usedIntents.some((u) => similarity(u, t.intent) > 0.7) && !existing.some((p) => similarity(p.title, t.title) > 0.55) && !findCannibalPage(t.intent),
-  );
+/** 既存の記事と検索意図・題名が近い、または固定ページとカニバリする題材か（＝もう書かない） */
+function isUsed(t: Topic, existing: ExistingPost[], usedIntents: string[]): boolean {
+  return usedIntents.some((u) => similarity(u, t.intent) > 0.7) || existing.some((p) => similarity(p.title, t.title) > 0.55) || Boolean(findCannibalPage(t.intent));
+}
+
+/** 自動の題材を、足した日時の古い順に（同じ日時なら、ファイルの中の順） */
+export function oldestFirst(auto: readonly Topic[]): Topic[] {
+  return auto
+    .map((t, i) => ({ t, i }))
+    .sort((a, b) => (a.t.createdAt ?? "").localeCompare(b.t.createdAt ?? "") || a.i - b.i)
+    .map(({ t }) => t);
 }
 
 /**
- * avoid … その日に検査・読み直しで落ちた題材（slug）。ほかに書ける題材があれば、後に回す
- * （2026-12-07 から：Vercel Cron の予備の回が、朝に落ちた題材をもう一度選ばないように。無ければ今までどおり）
+ * まだ書いていない題材（既存の記事と検索意図・題名が近いもの、固定ページとカニバリするものを除く）。
+ * 人が書いた題材（topics.ts）が先、そのあとに自動の題材（auto。Vercel Blob の blog/state/topics-auto.json）を古い順に。
+ * 自動の題材は、同じ slug の記事があるものも除く
  */
-export function pickTopic(existing: ExistingPost[], avoid: readonly string[] = []): Topic | null {
-  const all = unusedTopics(existing);
-  if (all.length === 0) return null;
-  const fresh = all.filter((t) => !avoid.includes(t.slug));
-  const unused = fresh.length > 0 ? fresh : all;
+export function unusedTopics(existing: ExistingPost[], auto: readonly Topic[] = []): Topic[] {
+  const usedIntents = existing.map((p) => p.intent).filter(Boolean);
+  return [...topics.filter((t) => !isUsed(t, existing, usedIntents)), ...unusedAutoTopics(existing, auto)];
+}
+
+/** まだ書いていない自動の題材（古い順） */
+function unusedAutoTopics(existing: ExistingPost[], auto: readonly Topic[]): Topic[] {
+  const usedIntents = existing.map((p) => p.intent).filter(Boolean);
+  const slugs = new Set([...existing.map((p) => p.slug), ...topics.map((t) => t.slug)]);
+  return oldestFirst(auto).filter((t) => !slugs.has(t.slug) && !isUsed(t, existing, usedIntents));
+}
+
+/**
+ * 次に書く題材。人が書いた題材（topics.ts）を先に、今までどおりの順（葛飾区に固有の題材 → 直近2本と違うカテゴリ → 日付で決定的に）で選ぶ。
+ * 使い切ったら、自動の題材（auto）を古い順に選ぶ。
+ * avoid … その日に検査・読み直しで落ちた題材と、同じ実行で試した題材（slug）。同じ日には選び直さない
+ * （2026-12-07 の依頼者の方針「落ちた記事は出さず、別の題材で書く」。避けると何も残らなければ null → 呼び出し側が題材を足す）
+ */
+export function pickTopic(existing: ExistingPost[], avoid: readonly string[] = [], auto: readonly Topic[] = []): Topic | null {
+  const usedIntents = existing.map((p) => p.intent).filter(Boolean);
+  const unused = topics.filter((t) => !isUsed(t, existing, usedIntents) && !avoid.includes(t.slug));
+  if (unused.length === 0) return unusedAutoTopics(existing, auto).find((t) => !avoid.includes(t.slug)) ?? null;
   const local = unused.filter((t) => t.local);
   const base = local.length > 0 ? local : unused;
   const recentCategories = existing.slice(0, 2).map((p) => (p as ExistingPost & { category?: string }).category).filter(Boolean);
@@ -144,7 +167,8 @@ export function allowedInternalPaths(existing: ExistingPost[]): Set<string> {
   return set;
 }
 
-function buildSystemPrompt(facts: string): string {
+/** 書く人への指示（事実シートつき）。題材を考える呼び出し（auto-topics.ts）も、同じ決まりを前提にするため使う */
+export function buildSystemPrompt(facts: string): string {
   return `あなたは、東京都葛飾区の太陽光発電・蓄電池サービス「SOLAR SHIFT」（運営：株式会社サイプレス）の公式ブログの書き手です。
 読者は、葛飾区やその周辺に住み、自宅への太陽光発電・蓄電池の導入と補助金について調べている一般の方です。
 
@@ -316,6 +340,10 @@ function buildReviewPrompt(article: GeneratedArticle): string {
 - 事実シートに無い理由づけ・推測を、事実のように書いている文 … supported を false にする
   （例：「区がこう呼びかけているのは〜だからです」「〜という営業手法が存在することを示しています」「〜する業者は、〜している可能性が高いです」。
    区や協会が何を言っているかは事実シートで確かめられるが、その理由や、業者の意図は、事実シートに書かれていない）
+- 税金（確定申告・所得の区分・課税）と法律・契約（特定商取引法・クーリング・オフ・取消し・電気事業法・品確法・保険）の主張は、
+  事実シートの該当の節に書かれている範囲だけを supported にする。条件を省いて広げた文や、読者の個別の事情に当てはめて
+  「あなたは申告しなくてよい」「この契約はクーリング・オフできます」のように言い切る文は、supported を false にする
+  （2026-12-07 から、人が題材を選ばずに公開するため、税・法律の記事も、ほかの記事と同じく、ここで確かめる）
 - 「${formatDateJa(siteConfig.subsidyInfoDate)}時点の公式情報」のように、情報の時点と出どころを示すだけの言い回しは、主張として取り出さない
 - 判定しなくてよいもの：読者への呼びかけ、「見積もりで確認しましょう」のような助言、
   「機種によって異なる」という書き方、屋根や電気の使い方によって変わるという一般的な注意
@@ -501,6 +529,10 @@ export interface GenerateOptions {
   deadlineAt?: number;
   /** その日に検査・読み直しで落ちた題材（slug）。ほかに書ける題材があれば選ばない（pickTopic） */
   avoidTopics?: readonly string[];
+  /** 書く題材（呼び出し側が選んだもの。Vercel Cron の実行は、落ちたら別の題材で書き直すので、題材を自分で選んで渡す）。無ければ pickTopic で選ぶ */
+  topic?: Topic;
+  /** 自動の題材（Vercel Blob の blog/state/topics-auto.json）。人が書いた題材を使い切ったあとに選ぶ */
+  autoTopics?: readonly Topic[];
   log?: (msg: string) => void;
 }
 
@@ -514,8 +546,10 @@ const REVIEW_BUDGET_MS = 60_000;
 /**
  * 記事を書くときの出力の上限。記事そのものは 4,000 トークン前後だが、思考を行うモデルは、思考も出力として数えられる
  * （実測：既定のモデルの1回目は 10,837 トークン、書き直しは 3,600〜4,900 トークン）。途中で切れないように余裕を持たせる。
+ * 2026-12-07：16,000 では1回目が上限に達して JSON が切れ、1回分を無駄にした（本番の記録）→ 32,000 に上げ、ストリーミングで受け取る
+ * （SDK は、長くかかりうる非ストリーミングの要求を受け付けない）。実際に使う量は記事の長さで決まる（上限は歯止め）。
  */
-const WRITE_MAX_TOKENS = 16000;
+const WRITE_MAX_TOKENS = 32000;
 
 export async function generateArticle(opts: GenerateOptions): Promise<GenerateResult> {
   const log = opts.log ?? (() => {});
@@ -527,9 +561,9 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
   // 既存の記事と検索意図が近い題材は、新しく書かない（その記事の更新で受ける）。どれが当たったかをログに残す
   for (const c of updateCandidates(existing)) log(`題材「${c.topic.title}」は、既存記事「${c.post.title}」と検索意図が近いため書きません（既存記事の更新候補）`);
 
-  const topic = pickTopic(existing, opts.avoidTopics);
-  if (!topic) return { status: "skipped", code: "no-topic", reason: "未使用のトピックがありません（topics.ts に追加してください）", attempts: 0, model };
-  log(`トピック: ${topic.title}（${topic.intent}）`);
+  const topic = opts.topic ?? pickTopic(existing, opts.avoidTopics, opts.autoTopics);
+  if (!topic) return { status: "skipped", code: "no-topic", reason: "未使用のトピックがありません（題材を足す回 ?slot=topics が足します）", attempts: 0, model };
+  log(`トピック: ${topic.title}（${topic.intent}）${topic.source === "auto" ? "［自動の題材］" : ""}`);
 
   const facts = loadFacts();
   const factIndex = buildFactIndex(facts);
@@ -568,7 +602,21 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
       }
       // 事実シートを含む system は試行のたびに同じなので、キャッシュさせる（書き直しの呼び出しが安く・速くなる）
       const writeStartedAt = Date.now();
-      const response = await client!.messages.create({ model, max_tokens: WRITE_MAX_TOKENS, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages });
+      const stream = client!.messages.stream({ model, max_tokens: WRITE_MAX_TOKENS, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages });
+      // 制限時間があるときは、残り時間が尽きたところで打ち切る（関数の上限で止まって、記録が残らないのを避ける）
+      const timer = opts.deadlineAt === undefined ? undefined : setTimeout(() => stream.abort(), Math.max(0, remaining()));
+      let response: Anthropic.Message;
+      try {
+        response = await stream.finalMessage();
+      } catch (e) {
+        if (e instanceof Anthropic.APIUserAbortError) {
+          log(`試行${attempt}: 制限時間内に書き終わらなかったため、打ち切りました`);
+          return outOfTime(attempt - 1);
+        }
+        throw e;
+      } finally {
+        clearTimeout(timer);
+      }
       const writeInput = response.usage.input_tokens + (response.usage.cache_creation_input_tokens ?? 0) + (response.usage.cache_read_input_tokens ?? 0);
       log(`試行${attempt}（${model}）: 入力 ${writeInput.toLocaleString("en-US")} / 出力 ${response.usage.output_tokens.toLocaleString("en-US")} トークン・${Math.round((Date.now() - writeStartedAt) / 1000)}秒`);
       if (response.stop_reason === "refusal") {
@@ -668,6 +716,8 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
       return { status: "generated", topic, slug, filename: `${date}-${slug}.md`, markdown, attempts: attempt, model };
     }
     lastErrors = errors;
+    // 落ちた原稿（機械の検査・読み直しのどちらでも）。保存はせず、実行の記録にだけ残す
+    lastDraft = toMarkdown(article, topic, topic.slug || slugFromIntent(topic.intent, topic.category), todayJst());
     log(`試行${attempt}: 品質ゲートで${errors.length}件 → ${errors.join(" / ")}`);
     if (opts.fixture) break;
     const minChars = MIN_BODY_CHARS.toLocaleString("ja-JP");

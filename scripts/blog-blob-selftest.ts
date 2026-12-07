@@ -160,14 +160,15 @@ async function main() {
     }
     ops.files.set(runPath(NEXT, "102001", "main", "draft", "topic-e"), { body: "{}", etag: '"e"', uploadedAt: new Date().toISOString() });
     const drafts = await store.draftTopicsToday(DATE);
-    check("その日の draft の題材だけを読む", drafts.join(",") === "topic-a,topic-b", drafts.join(","));
+    check("その日の draft の題材だけを読む（記録の中に failedTopics が無いとき）", drafts.join(",") === "topic-a,topic-b", drafts.join(","));
 
     // --- 題材の選び直し ---
     const first = pickTopic([]);
     const second = first ? pickTopic([], [first.slug]) : null;
     check("落ちた題材を避けて、別の題材を選ぶ", Boolean(first && second && second.slug !== first.slug), `${first?.slug} → ${second?.slug}`);
     const all = unusedTopics([]).map((t) => t.slug);
-    check("全部を避けても、題材は選ぶ（避けるのは順番だけ）", pickTopic([], all) !== null);
+    // 2026-12-07 から：落ちた題材は、その日はもう選ばない（依頼者の方針。避けると何も残らなければ、記事の回が題材を足す：auto-topics.ts）
+    check("全部を避けたら選ばない（同じ日に、落ちた題材で書き直さない）", pickTopic([], all) === null);
 
     // --- サイトの記事の合わせ方 ---
     const git = [

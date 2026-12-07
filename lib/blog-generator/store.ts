@@ -70,12 +70,26 @@ export class BlobStore {
     return inFileOrder(await this.postFiles());
   }
 
-  /** その日に、検査・読み直しに通らなかった題材（実行の記録の名前の draft。予備の回は、ほかの題材を選ぶ） */
+  /**
+   * その日に、検査・読み直しに通らなかった題材（予備の回は、ほかの題材を選ぶ。同じ日には選び直さない）。
+   * 実行の記録の名前の draft の題材と、記録の中の failedTopics（1回の実行で、落ちたら別の題材で書き直す：2026-12-07 から）
+   */
   async draftTopicsToday(today: string): Promise<string[]> {
     const out: string[] = [];
+    const add = (slug: unknown) => {
+      if (typeof slug === "string" && slug && !out.includes(slug)) out.push(slug);
+    };
     for (const e of await this.ops.list(`${RUNS_PREFIX}${today}/`)) {
       const run = parseRunPath(e.pathname);
-      if (run?.status === "draft" && run.topicId && !out.includes(run.topicId)) out.push(run.topicId);
+      if (!run || run.slot === "topics") continue;
+      if (run.status === "draft") add(run.topicId);
+      const raw = await this.ops.read(e.pathname).catch(() => null);
+      try {
+        const body = raw ? (JSON.parse(raw) as { failedTopics?: unknown }) : null;
+        if (Array.isArray(body?.failedTopics)) body.failedTopics.forEach(add);
+      } catch {
+        // 読めない記録は、名前の題材だけを使う
+      }
     }
     return out;
   }
@@ -95,23 +109,7 @@ export class BlobStore {
   }
 
   private async takeLock(today: string): Promise<LockResult> {
-    const p = lockPath(today);
-    const body = JSON.stringify({ runId: this.runId, startedAt: new Date().toISOString() });
-    if ((await this.ops.create(p, body, "application/json")) === "created") return { ok: true, ref: p, reused: false };
-    const held = await this.ops.head(p);
-    if (!held) {
-      // ちょうど前の実行が終わって消した
-      if ((await this.ops.create(p, body, "application/json")) === "created") return { ok: true, ref: p, reused: false };
-      return { ok: false, reason: "同じ時刻に別の実行が始まったため、こちらは止めました" };
-    }
-    if (Date.now() - Date.parse(held.uploadedAt) < LOCK_STALE_MS) {
-      // 自分が置いた鍵が、送り直しで「すでにある」と返った場合は、自分の鍵
-      const raw = await this.ops.read(p, { fresh: true }).catch(() => null);
-      if (raw?.includes(this.runId)) return { ok: true, ref: p, reused: false };
-      return { ok: false, reason: "今日の自動投稿が実行中です" };
-    }
-    if ((await this.ops.replace(p, body, "application/json", held.etag)) === "replaced") return { ok: true, ref: p, reused: true };
-    return { ok: false, reason: "同じ時刻に別の実行が始まったため、こちらは止めました" };
+    return takeBlobLock(this.ops, lockPath(today), this.runId, "今日の自動投稿が実行中です");
   }
 
   /**
@@ -136,4 +134,28 @@ export class BlobStore {
     if (!ref.startsWith(LOCKS_PREFIX)) return;
     await this.ops.remove(ref).catch((e) => console.warn("[blog] 鍵を消せませんでした（15分たつと、次の実行が古い鍵として引き継ぎます）", e));
   }
+}
+
+/**
+ * Blob の鍵（無いときだけ作る）。15分より古い鍵（関数の上限で止まった実行の残り）は、ETag が同じときだけ書き換えて引き継ぐ
+ * （2つが同時に引き継がない）。その日の鍵（blog/locks/<日付>.json）と、題材の鍵（blog/locks/topics.json）で使う。
+ * 終わったら（どの結果でも）呼び出し側が消す
+ */
+export async function takeBlobLock(ops: BlobOps, p: string, runId: string, busyReason: string): Promise<LockResult> {
+  const body = JSON.stringify({ runId, startedAt: new Date().toISOString() });
+  if ((await ops.create(p, body, "application/json")) === "created") return { ok: true, ref: p, reused: false };
+  const held = await ops.head(p);
+  if (!held) {
+    // ちょうど前の実行が終わって消した
+    if ((await ops.create(p, body, "application/json")) === "created") return { ok: true, ref: p, reused: false };
+    return { ok: false, reason: "同じ時刻に別の実行が始まったため、こちらは止めました" };
+  }
+  if (Date.now() - Date.parse(held.uploadedAt) < LOCK_STALE_MS) {
+    // 自分が置いた鍵が、送り直しで「すでにある」と返った場合は、自分の鍵
+    const raw = await ops.read(p, { fresh: true }).catch(() => null);
+    if (raw?.includes(runId)) return { ok: true, ref: p, reused: false };
+    return { ok: false, reason: busyReason };
+  }
+  if ((await ops.replace(p, body, "application/json", held.etag)) === "replaced") return { ok: true, ref: p, reused: true };
+  return { ok: false, reason: "同じ時刻に別の実行が始まったため、こちらは止めました" };
 }

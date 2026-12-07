@@ -10,8 +10,12 @@
  *   4. links の先頭が、その記事の「親」になる固定ページ（本文から必ずリンクする）
  *
  * local: true … 葛飾区に固有の題材。こちらを先に使う（地域に固有の内容を優先する）。
- * 使い切ったら generate はスキップする（無理に言い換え記事を作らない）。
  * 題材を足すときは、先に事実シートへ根拠（出典つき）を足す。
+ *
+ * 2026-12-07 から（依頼者の方針「人が題材を足さなくても、ずっと自動で投稿する」）：
+ * ここの題材（人が書いた題材）を先に使い、使い切ったら、Claude が事実シートから考えて機械の検査に通った題材
+ * （Vercel Blob の blog/state/topics-auto.json。lib/blog-generator/auto-topics.ts）を、古い順に使う。
+ * 書ける題材が30本を切ったら、毎朝の題材の回（/api/cron/generate-post?slot=topics）が足す。
  */
 
 export interface Topic {
@@ -25,6 +29,14 @@ export interface Topic {
   links: string[];
   /** 葛飾区に固有の題材 */
   local?: boolean;
+  /** 自動で足した題材（auto-topics.ts）。人が書いた題材には付けない */
+  source?: "auto";
+  /** 自動で足した日時（ISO）。自動の題材は、これの古い順に使う */
+  createdAt?: string;
+  /** 自動の題材の根拠：事実シートからそのまま抜き出した文（機械の検査で、事実シートにあることを確かめる） */
+  factsUsed?: string[];
+  /** 自動の題材：検索する人が知りたいこと（1文） */
+  searchIntent?: string;
 }
 
 export const topics: Topic[] = [

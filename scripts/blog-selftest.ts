@@ -18,15 +18,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
-import { validate, extractYenAmounts, similarity, type GeneratedArticle } from "../lib/blog-generator/validate";
-import { buildFactIndex, extractNumTokens, isNeutralQuantity } from "../lib/blog-generator/claims";
+import { validate, type GeneratedArticle } from "../lib/blog-generator/validate";
+import { buildFactIndex } from "../lib/blog-generator/claims";
 import { loadFacts, allowedSourceUrls, allowedYenAmounts } from "../lib/blog-generator/facts";
 import { allowedInternalPaths, reviewArticle, toMarkdown, sourceNameFor, unusedTopics, OPERATOR_SOURCE, QUALITY_GATE_VERSION } from "../lib/blog-generator/generate";
 import { readExistingPosts } from "../lib/blog-generator/existing";
 import { scoreQuality, qualityErrors, formatQuality, QUALITY_THRESHOLD, QUALITY_WEIGHTS } from "../lib/blog-generator/score";
 import { topics } from "../lib/blog-generator/topics";
-import { findCannibalPage } from "../lib/seo-map";
-import { blogCategories } from "../data/blog-categories";
+import { topicProblems } from "../lib/blog-generator/topic-check";
 import { guides } from "../data/guides";
 import matter from "gray-matter";
 
@@ -264,22 +263,9 @@ async function main() {
     const yen = allowedYenAmounts();
     const problems: string[] = [];
     for (const t of pending) {
-      const text = `${t.title}\n${t.angle}`;
       if (!usable.has(t.slug)) problems.push(`${t.slug}: 既存の記事・固定ページと近いため選ばれない`);
-      const hit = findCannibalPage(t.intent);
-      if (hit) problems.push(`${t.slug}: ${hit.reason}`);
-      for (const tok of extractNumTokens(text)) {
-        if (tok.kind === "quantity" && isNeutralQuantity(tok.key)) continue;
-        if (tok.kind === "date" && factIndex.neutral.has(tok.key)) continue;
-        if (!factIndex.tokens.has(tok.key)) problems.push(`${t.slug}: 事実シートに無い数値「${tok.raw.trim()}」`);
-      }
-      for (const y of extractYenAmounts(text)) if (!yen.has(y.value)) problems.push(`${t.slug}: 記事に書けない金額「${y.raw}」`);
-      if (/[\d０-９.]+\s*(%|％)/.test(text)) problems.push(`${t.slug}: ％の数値（記事では書けない）`);
-      const pillars = blogCategories.find((c) => c.slug === t.category)?.pillarLinks;
-      if (!pillars) problems.push(`${t.slug}: カテゴリ「${t.category}」が無い`);
-      else if (!pillars.some((l) => t.links.includes(l))) problems.push(`${t.slug}: links にカテゴリの親ページ（${pillars.join(" / ")}）が無い`);
-      const near = Math.max(0, ...published.map((p) => (p.intent ? similarity(t.intent, p.intent) : 0)), ...guides.map((g) => similarity(t.intent, g.intent)));
-      if (near >= 0.6) problems.push(`${t.slug}: 既存の記事・ガイドと検索意図が近い（${near.toFixed(2)}）`);
+      // 決まりの中身は lib/blog-generator/topic-check.ts（Claude が考えた題材の検査 auto-topics.ts と同じ決まり）
+      for (const p of topicProblems(t, { published, factIndex, yen })) problems.push(`${t.slug}: ${p}`);
     }
     const slugs = topics.map((t) => t.slug);
     const dup = slugs.filter((s, i) => slugs.indexOf(s) !== i);
