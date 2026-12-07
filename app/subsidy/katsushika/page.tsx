@@ -119,7 +119,7 @@ function DocGroup({ title, name, items, extra, open = false }: { title: string; 
   );
 }
 
-export default function KatsushikaSubsidyPage() {
+export default async function KatsushikaSubsidyPage() {
   const crumbs = [
     { name: "ホーム", href: "/" },
     { name: "補助金", href: "/subsidy" },
@@ -152,7 +152,7 @@ export default function KatsushikaSubsidyPage() {
     "subsidy-katsushika-payment",
     "subsidy-guarantee",
   ]);
-  const posts = getPostsForPillar(["katsushika-subsidy"], 3, { path: PATH });
+  const posts = await getPostsForPillar(["katsushika-subsidy"], 3, { path: PATH });
 
   // 申込期間・完了報告の期限を、日付の計算に使える形（YYYY-MM-DD）にする
   const iso = (jp: string): string[] => [...jp.matchAll(/(\d{4})年(\d{1,2})月(\d{1,2})日/g)].map((m) => `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`);
@@ -226,7 +226,7 @@ export default function KatsushikaSubsidyPage() {
     },
   ];
   // このページを親にしている記事（細かい疑問に1本ずつ答えている）
-  const clusterPosts = getPostsByCategory("katsushika-subsidy");
+  const clusterPosts = await getPostsByCategory("katsushika-subsidy");
 
   const toc = [
     { id: "checker", label: "着工日から、申請の期限を逆算する" },

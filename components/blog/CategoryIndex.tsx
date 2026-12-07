@@ -19,13 +19,13 @@ export function categoryPath(slug: string, page = 1): string {
  * ブログのカテゴリ一覧（/blog/category/[category] と、その2ページ目以降が共有）。
  * 記事の一覧だけにせず、カテゴリ固有の紹介文と、テーマの基本ページへの導線を置く。
  */
-export function CategoryIndex({ category: c, page }: { category: BlogCategory; page: number }) {
-  const all = getPostsByCategory(c.slug);
+export async function CategoryIndex({ category: c, page }: { category: BlogCategory; page: number }) {
+  const all = await getPostsByCategory(c.slug);
   const total = pageCount(all.length);
   const posts = pageSlice(all, page);
   const base = categoryPath(c.slug);
   const path = categoryPath(c.slug, page);
-  const others = categoriesWithPosts().filter((x) => x.slug !== c.slug);
+  const others = (await categoriesWithPosts()).filter((x) => x.slug !== c.slug);
   const icon = images[c.icon];
 
   return (

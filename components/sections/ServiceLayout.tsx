@@ -46,7 +46,7 @@ function isSiteImage(x: ServiceSection["image"]): x is SiteImage {
  * サービスページ共通レイアウト（太陽光／蓄電池／太陽光＋蓄電池／V2H／HEMS）。
  * 構成：見出し → 結論 → 目次 → 本文セクション（写真・イラスト・図解つき） → 補助金 → FAQ → 出典 → 関連ページ → CTA
  */
-export function ServiceLayout({
+export async function ServiceLayout({
   path,
   crumbs,
   eyebrow,
@@ -93,7 +93,7 @@ export function ServiceLayout({
   pageName: string;
   description: string;
 }) {
-  const posts = getPostsForPillar(relatedCategories, 3, { path });
+  const posts = await getPostsForPillar(relatedCategories, 3, { path });
   const modified = updatedAt ?? routeUpdatedAt(path);
   const headlineSubsidies = subsidies.filter((s) => s.rule && s.status === "open");
   const toc = [

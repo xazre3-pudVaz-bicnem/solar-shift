@@ -6,7 +6,7 @@ import { guides } from "@/data/guides";
 import { areasWithPage, areaPageLabel } from "@/data/areas";
 import { publishedProducts } from "@/data/products";
 import { publishedWorks } from "@/data/works";
-import { getAllPosts, categoriesWithPosts } from "@/lib/blog";
+import { getAllPosts, categoriesIn } from "@/lib/blog";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 
@@ -36,8 +36,8 @@ function Group({ title, links }: { title: string; links: { href: string; label: 
   );
 }
 
-export default function HtmlSitemapPage() {
-  const posts = getAllPosts();
+export default async function HtmlSitemapPage() {
+  const posts = await getAllPosts();
   return (
     <>
       <PageHeader crumbs={[{ name: "ホーム", href: "/" }, { name: "サイトマップ", href: PATH }]} title="サイトマップ" lead="当サイトの全ページの一覧です。" />
@@ -51,7 +51,7 @@ export default function HtmlSitemapPage() {
           <Group title="エリアページ" links={areasWithPage.map((a) => ({ href: `/area/${a.slug}`, label: areaPageLabel(a) }))} />
           <Group title="商品詳細" links={publishedProducts.map((p) => ({ href: `/products/${p.slug}`, label: `${p.manufacturer} ${p.name}` }))} />
           <Group title="施工事例" links={publishedWorks.map((w) => ({ href: `/works/${w.slug}`, label: w.title }))} />
-          <Group title="ブログカテゴリ" links={categoriesWithPosts().map((c) => ({ href: `/blog/category/${c.slug}`, label: c.name }))} />
+          <Group title="ブログカテゴリ" links={categoriesIn(posts).map((c) => ({ href: `/blog/category/${c.slug}`, label: c.name }))} />
           <Group title="その他" links={legalNav} />
         </div>
         <section className="mt-12">

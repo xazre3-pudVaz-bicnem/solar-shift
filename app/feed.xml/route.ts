@@ -9,9 +9,9 @@ function esc(s: string) {
 }
 
 /** RSS 2.0。本番URLが未設定のときは空のチャンネルを返す（相対URLのフィードを配らない）。 */
-export function GET() {
+export async function GET() {
   const base = IS_PUBLIC && SITE_URL ? SITE_URL : "";
-  const posts = base ? getAllPosts().slice(0, 30) : [];
+  const posts = base ? (await getAllPosts()).slice(0, 30) : [];
   const items = posts
     .map(
       (p) => `

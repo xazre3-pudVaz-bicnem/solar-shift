@@ -18,7 +18,7 @@ export const dynamic = "force-static";
  * 補助金の数値は data/subsidies からそのまま出す（ここに直書きしない）。
  * 本番 URL が未設定のビルドでは、内容を出さない（プレビューの内容を配らない）。
  */
-export function GET() {
+export async function GET() {
   if (!IS_PUBLIC || !SITE_URL) {
     return new Response("# SOLAR SHIFT\n\nこのサイトは公開準備中です。\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" } });
   }
@@ -93,7 +93,7 @@ export function GET() {
     ``,
     `## ブログ（新しい順・最新20件）`,
     `- [ブログ一覧](${url("/blog")}) / RSS: ${url("/feed.xml")}`,
-    ...getAllPosts()
+    ...(await getAllPosts())
       .slice(0, 20)
       .map((p) => `- [${p.title}](${url(`/blog/${p.slug}`)}): ${p.description}`),
     ``,

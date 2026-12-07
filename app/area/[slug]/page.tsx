@@ -112,7 +112,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
   const page = area.page;
   const path = `/area/${area.slug}`;
   const c = siteConfig.company;
-  const posts = getPostsForPillar(["install-maintenance", "katsushika-subsidy"], 3, { path: `/area/${area.slug}` });
+  const posts = await getPostsForPillar(["install-maintenance", "katsushika-subsidy"], 3, { path: `/area/${area.slug}` });
 
   const solar = getSubsidy("katsushika-solar")!;
   const battery = getSubsidy("katsushika-battery")!;

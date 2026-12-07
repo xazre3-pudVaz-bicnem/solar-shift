@@ -22,11 +22,11 @@ export function blogPagePath(page: number): string {
  * ブログ一覧（/blog と /blog/page/[page] が共有）。
  * 記事は毎日増えるので、1ページ12件でページを分ける。
  */
-export function BlogIndex({ page }: { page: number }) {
-  const all = getAllPosts();
+export async function BlogIndex({ page }: { page: number }) {
+  const all = await getAllPosts();
   const total = pageCount(all.length);
   const posts = pageSlice(all, page);
-  const categories = categoriesWithPosts();
+  const categories = await categoriesWithPosts();
   const path = blogPagePath(page);
   const crumbs = [
     { name: "ホーム", href: "/" },

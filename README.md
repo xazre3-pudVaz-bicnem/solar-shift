@@ -19,10 +19,11 @@ npm run seo:audit      # seo:check ＋ 全 URL の監査（description の重複
 npm run facts:audit    # 固定ページの数値が、事実シートの「出典つきの節」にあるかを点検
 npm run chat:selftest  # チャット（自動応答）の自己診断。API は呼ばない
 npm run contact:selftest  # お問い合わせフォームの送信の自己診断。メールは送らない
-npm run blog:generate  # 記事の生成を1回試す。品質チェックに通ったときだけ content/blog に保存
+npm run blog:generate  # 記事の生成を1回試す。品質チェックに通ったときだけ content/blog に保存（毎日の投稿は Vercel Cron。下の「ブログ自動投稿」）
 npm run blog:dry-run   # 保存せず内容だけ確認
 npm run blog:audit     # 公開済みの全記事を、生成時と同じ品質ゲートで点検（API は呼ばない）
 npm run blog:selftest  # 品質ゲートそのものの自己診断（通すべき記事・落とすべき記事の見本で確認）
+npm run blog:blob-selftest  # Vercel Blob の自動投稿（二重投稿の防止・鍵・記事の合わせ方）の自己診断。API も Blob も呼ばない
 npm run fonts:fetch    # 見出し用の日本語フォント（public/fonts）を取り直す
 npm run indexnow -- --all --dry-run  # IndexNow で送る URL を表示するだけ（実際に送るのは本番デプロイ後のワークフロー）
 ```
@@ -41,8 +42,8 @@ npm run indexnow -- --all --dry-run  # IndexNow で送る URL を表示するだ
 | `ANTHROPIC_CHAT_MODEL` | | チャットのモデル。既定 `claude-haiku-4-5` |
 | `CHATBOT_AI` | | `off` にするとチャットの AI 回答を止める（よくある質問だけで答える） |
 | `CHAT_AI_DAILY_LIMIT` | | チャットの AI 回答の1日あたり上限。既定 300 |
-| `CRON_SECRET` | △ | Vercel Cron の認証 |
-| `GITHUB_TOKEN` / `GITHUB_REPO` / `GITHUB_BRANCH` | △ | Cron で生成した記事をコミットする |
+| `CRON_SECRET` | △ | Vercel Cron の認証（Vercel Cron が `Authorization: Bearer …` で自動で付ける） |
+| `BLOB_READ_WRITE_TOKEN` | △ | ブログ自動投稿の記事の置き場所（Vercel Blob の非公開ストア）。Vercel でストアをプロジェクトにつなぐと入る |
 | `RESEND_API_KEY` | △ | お問い合わせフォームのメール送信（Resend）。これだけ入れれば送れる |
 | `CONTACT_EMAIL_TO` / `CONTACT_EMAIL_FROM` | | 送信先と送信元を変えたいときだけ。既定は、送信先が `lib/site.ts` の連絡先メール、送信元が `SOLAR SHIFT <form@solarshift.jp>`（noreply は Resend の点検で信頼を下げると指摘されるので使わない） |
 | `NEXT_PUBLIC_GA_ID` | | GA4 の測定 ID（`G-` で始まる）。Vercel の **Production だけ**に入れる。本番の URL が決まっているビルドだけタグを出す（`lib/seo.ts` の `gaMeasurementId`）。電話のタップ（`contact_tel`）とフォームの送信完了（`generate_lead`）を送る（`components/analytics/ContactEvents.tsx`・`lib/analytics.ts`）。gtag.js は、最初の操作か読み込みの完了から8秒後に読む（`lib/ga-snippet.ts`。表示の速さを落とさないため） |
@@ -191,8 +192,10 @@ scripts/             generate-blog-post.ts / blog-audit.ts / blog-selftest.ts / 
 
 ## ブログ自動投稿
 
-**毎日1本を必ず出す仕組みではない。** 毎日、生成を試み、品質基準を満たしたときだけ公開する。満たさない日は何も保存せずに終わる（失敗ではない）。
-モデルは Claude API。書くモデルは既定 `claude-sonnet-5-5`（`ANTHROPIC_MODEL` で変更可）、読み直すモデルは既定 `claude-opus-5-5`（`ANTHROPIC_REVIEW_MODEL` で変更可）。
+**2026-12-07 から、Vercel Cron で動かしている。** 記事は Vercel Blob（非公開のストア）に置き、サイトは公開のたびに描き直す（ISR）。
+GitHub のアカウントの制限で Actions と Vercel への push の通知が止まったため、Vercel の中で完結させた（依頼者の方針）。仕組みは下の「Vercel Cron で動かす」。
+**毎日1本を必ず出す仕組みではない。** 毎日、生成を試み、品質基準を満たしたときだけ公開する。満たさない日は何も公開せずに終わる（失敗ではない）。
+モデルは Claude API。書くモデルは既定 `claude-sonnet-5-5`（`ANTHROPIC_MODEL` で変更可）、読み直すモデルは既定 `claude-opus-5-5`（`ANTHROPIC_REVIEW_MODEL` で変更可）。どちらも Vercel の環境変数（無ければ既定）。
 
 ### 流れ
 
@@ -218,9 +221,9 @@ scripts/             generate-blog-post.ts / blog-audit.ts / blog-selftest.ts / 
 | `claude-haiku-4-5` | `claude-opus-5-5` | 5回書き直しても通らない（3回試して3回とも）。誤字と、事実シートに無い補足が毎回入る |
 | `claude-sonnet-5-5`（既定） | `claude-opus-5-5`（既定） | 読み直しの指摘は毎回1件で、4回目に合格。読んでも粗が無い |
 
-既定の組み合わせで合格した回の実測は、書く側が入力 計10.3万・出力 計2.3万トークン（4回）、読み直しが入力 計5.6万・出力 計1.1万トークン（3回）。料金表の単価（Sonnet 5.5：入力 $2・出力 $10、Opus 5.5：入力 $4・出力 $20。いずれも100万トークンあたり）で計算すると、1回の実行で 0.3〜0.7 ドルほど（1回目で合格すれば 0.3 ドル前後）。使ったトークン数は、実行のたびにログに出る（`試行N（モデル）: 入力 … / 出力 …`、`読み直し（モデル）: …`）。費用を下げたいときは Secrets の `ANTHROPIC_MODEL` / `ANTHROPIC_REVIEW_MODEL` で変えられるが、上の表のとおり、品質か合格率のどちらかが落ちる。
+既定の組み合わせで合格した回の実測は、書く側が入力 計10.3万・出力 計2.3万トークン（4回）、読み直しが入力 計5.6万・出力 計1.1万トークン（3回）。料金表の単価（Sonnet 5.5：入力 $2・出力 $10、Opus 5.5：入力 $4・出力 $20。いずれも100万トークンあたり）で計算すると、1回の実行で 0.3〜0.7 ドルほど（1回目で合格すれば 0.3 ドル前後）。使ったトークン数は、実行のたびにログに出る（`試行N（モデル）: 入力 … / 出力 …`、`読み直し（モデル）: …`）。費用を下げたいときは Vercel の環境変数の `ANTHROPIC_MODEL` / `ANTHROPIC_REVIEW_MODEL` で変えられるが、上の表のとおり、品質か合格率のどちらかが落ちる。
 
-**ゲートを変えたら、実際のモデルで試して、合格した記事を読む**：`gh workflow run daily-blog.yml --ref main -f dry_run=true` で、保存せずに1回動かせる。試行ごとの不合格の理由と、合格した記事の全文がログに出る（`gh run view <id> --log`）。機械の検査と読み直しを通っても、読むと粗が見つかることがある。見つけたら、検査を1つ足す。
+**ゲートを変えたら、実際のモデルで試して、合格した記事を読む**：手元で `ANTHROPIC_API_KEY=... npm run blog:dry-run` を動かすと、保存せずに1回書く（試行ごとの不合格の理由と、合格した記事の全文が出る）。機械の検査と読み直しを通っても、読むと粗が見つかることがある。見つけたら、検査を1つ足す。
 
 出典の種類（`sourceType`）は、国・自治体／執行団体（SII など）／メーカー公式／業界団体（太陽光発電協会など）。まとめサイト・他社サイト・口コミは根拠にしない。
 
@@ -228,30 +231,40 @@ scripts/             generate-blog-post.ts / blog-audit.ts / blog-selftest.ts / 
 
 記事ページに出すのは「最終更新日」「編集・運営：SOLAR SHIFT / 株式会社サイプレス」と、末尾の「参考資料」。AI を使った作り方と公開前の確認の手順は、記事ごとには出さず `/editorial-policy` で説明している。
 
-### GitHub Actions で動かす（推奨）
+### Vercel Cron で動かす（2026-12-07 から）
 
-`.github/workflows/daily-blog.yml`。毎日 01:20 UTC（10:20 JST）。Secrets に `ANTHROPIC_API_KEY` を登録する（任意で `ANTHROPIC_MODEL` / `ANTHROPIC_REVIEW_MODEL`）。
-保存の前に `npm run blog:audit` で全記事を点検し、問題が1本でもあれば push しない。執筆と読み直しで複数回モデルを呼ぶため、実行時間に余裕のあるこちらを勧める（1回の執筆は20〜70秒、読み直しは30〜50秒。生成は持ち時間の11分で自分から終える。ジョブの上限は15分）。
-手動実行（Run workflow）では、`dry_run`（保存しない）のほか、`model` / `review_model` でモデルを指定して試せる。
-品質ゲート・読み直し・時間切れで公開しなかった日は、実行は成功のまま、警告と実行の概要（Summary）に理由を出す。**`ANTHROPIC_API_KEY` が無い日と、書ける題材が尽きた日は失敗にする**（GitHub からメールが届く。人が手を入れるまで毎日続くため。2026-11-10〜12-01 は題材切れのまま毎日「成功」で終わり、記事が止まったことに気づけなかった）。題材の残りが3本以下になると警告を出す。題材が尽きたら、`lib/blog-generator/topics.ts` に足す（先に事実シートへ出典つきの根拠を足す）か、このワークフローを止める。足したら `npm run blog:selftest` を回す（まだ記事の無い題材の題名・切り口の数値が事実シートにあるか、固定ページ・既存の記事と取り合わないかを、API を呼ぶ前に確かめる。2026-12-02 に13本を足した）。
+- **時刻**（`vercel.json` の `crons`。UTC で書く）：毎朝 10:20（日本時間）に `/api/cron/generate-post`、予備として 15:20 に `/api/cron/generate-post?slot=backup`。中身は `app/api/cron/generate-post/route.ts`
+- **流れ**：その日（日本時間）の記事がすでにあれば書かない → その日の鍵（`blog/locks/<日付>.json`）を取る → 題材を選んで書く・機械の検査・読み直し（上の「流れ」。GitHub Actions 版と同じ `lib/blog-generator`）→ 新しい記事を含めた全記事を `npm run blog:audit` と同じ品質ゲートで点検 → 通れば Vercel Blob の `blog/posts/<日付>/<slug>.md` に保存（上書きしない）→ サイトを描き直す（`revalidateTag` ＋ `revalidatePath("/", "layout")`。sitemap.xml・RSS・llms.txt は名指しでも）→ IndexNow で記事・`/blog`・カテゴリ（3本以上）を知らせる
+- **予備の回**：その日の記事が無ければ書く（朝に検査・読み直しで落ちた題材は後に回す）。あれば、本番のページ（`https://www.solarshift.jp/blog/<slug>`）が 200 で、h1 が題名と同じかを確かめる（出ていなければ、描き直しをもう一度指示する）
+- **二重投稿の防止**：その日の記事は、Blob と content/blog（前付けに `generated: true`）の両方で探す。鍵は「無いときだけ作る」。15分より古い鍵は、止まった実行の残りとして引き継ぐ。保存の直前にもう一度探す。鍵は、公開・見送り・失敗のどれでも消す
+- **サイトの表示**：一覧・記事・カテゴリ・sitemap.xml・RSS・llms.txt・トップ・固定ページの「関連する記事」は、content/blog と Blob の記事を合わせて出す（`lib/blog.ts` の `getAllPosts`）。同じ slug・同じ検索意図は content/blog を優先。Blob の記事の SNS 共有用の画像は `/blog` のもの（`/og/…` はビルドの時に作るため）。描き直す関数も content/blog を読むので、`next.config.ts` の `outputFileTracingIncludes` で全部の経路に同梱している
+- **関数の上限**：`maxDuration = 800`（Pro・Fluid compute）。書く・読み直すのは 540 秒で切り上げ、740 秒を過ぎたら記録を残して返す
+- **環境変数**（Vercel・Production。どれも設定済み）：`ANTHROPIC_API_KEY`・`CRON_SECRET`・`BLOB_READ_WRITE_TOKEN`。任意で `ANTHROPIC_MODEL` / `ANTHROPIC_REVIEW_MODEL`
+- **結果**：毎回の結果は Vercel Blob の `blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json` に残る（結果は published / skipped / draft / failed。公開しなかった日は理由と原稿、書ける題材の残りも）。Vercel のダッシュボード → Storage → このプロジェクトの Blob ストア → Browse で見られる。ログは Vercel の Logs で `blog.daily` を検索。題材切れと、キーの未設定は `failed`（応答も 500）。題材の残りが3本以下になると、記録とログ（`blog.topics.low`）に警告を残す
+
+**手で動かす**（Vercel CLI。このプロジェクトに link したフォルダで。その日の記事がすでにあれば、公開の確認だけになる）：
+
+```bash
+vercel crons ls                                # 登録されている Cron
+vercel crons run "/api/cron/generate-post"     # 朝の回を、いま動かす
+```
+
+**記事を直す・消す**：Blob の記事は上書きしない。直すときは、Browse から `blog/posts/<日付>/<slug>.md` をダウンロードし、`content/blog/<日付>-<slug>.md` として Git に入れて直す（同じ slug は content/blog が優先されるので、Blob の方は残してよい）。消すときは、Blob の記事を消し、上の「統合した記事」と同じように転送を足す（一覧からは1時間ほどで消える。すぐ消すなら再デプロイ）。
+
+**止めるとき**：`vercel.json` の `crons` を外して本番にデプロイする（すぐ止めたいときは、Vercel のダッシュボード → Settings → Cron Jobs で止められる）。
+
+### GitHub Actions 版（2026-12-05 まで。いまは止めてある）
+
+`.github/workflows/daily-blog.yml`（`npm run blog:generate` → `npm run blog:audit` → content/blog にコミットして push → Vercel が公開）。2026-12-07 に定時の実行（`20 1 * * *`）を外し、手で動かすときに入力の `legacy` へ `yes` と入れたときだけ動くようにした（Vercel Cron と同時に動かすと、同じ日に2本になる）。戻すときは、先に Vercel Cron を止め、Blob の記事を content/blog に移してから（移さないと、Blob の記事と同じ題材をもう一度書く）。
+品質ゲート・読み直し・時間切れで公開しなかった日は、実行は成功のまま、警告と実行の概要（Summary）に理由を出す。**`ANTHROPIC_API_KEY` が無い日と、書ける題材が尽きた日は失敗にする**（GitHub からメールが届く。人が手を入れるまで毎日続くため。2026-11-10〜12-01 は題材切れのまま毎日「成功」で終わり、記事が止まったことに気づけなかった。Vercel Cron 版も、この2つは `failed`）。題材が尽きたら、`lib/blog-generator/topics.ts` に足す（先に事実シートへ出典つきの根拠を足す）か、自動投稿を止める。足したら `npm run blog:selftest` を回す（まだ記事の無い題材の題名・切り口の数値が事実シートにあるか、固定ページ・既存の記事と取り合わないかを、API を呼ぶ前に確かめる。2026-12-02 に13本を足した）。
 bot のコミットの作者は、リポジトリの持ち主の GitHub の noreply アドレス（Vercel のチームが、メンバーでない作者のデプロイを止めることがあるため）。
-
-### Vercel Cron で動かす（代替）
-
-`vercel.json` の cron が同じ時刻に `/api/cron/generate-post` を叩く。
-サーバーレス関数はファイルを書けないため、GitHub Contents API で `content/blog/` にコミットし、Vercel の自動デプロイで公開する。
-必要な環境変数は `ANTHROPIC_API_KEY` / `CRON_SECRET` / `GITHUB_TOKEN`（Fine-grained PAT・Contents: Read and write）/ `GITHUB_REPO`（`owner/repo`）。
-関数の実行時間はプロジェクトの既定に従う（Fluid compute が有効なら 300 秒。`maxDuration` は、プランの上限を超えるとデプロイが失敗するので書いていない）。300 秒の手前で自分から終え、「時間内に終わらなかったので公開しない」と返す。上限がそれより短い設定なら GitHub Actions を使う。
-
-GitHub Actions と Vercel Cron の両方は有効にしない（二重投稿になる）。`CRON_SECRET` が未設定なら Cron 側は 401 で何もしない。
-
-手動テスト: `curl -H "Authorization: Bearer $CRON_SECRET" "https://www.solarshift.jp/api/cron/generate-post?dry=1"`
 
 ### ローカルで試す
 
 ```bash
 npm run blog:selftest                                                        # 品質ゲートの自己診断（API なし）
 npm run blog:audit                                                           # 公開済みの記事の点検（API なし）
+npm run blog:blob-selftest                                                   # Vercel Blob の自動投稿の自己診断（API・Blob なし）
 DRY_RUN_FIXTURE=scripts/fixtures/blog-good.json npx tsx scripts/generate-blog-post.ts   # 見本の記事で機械の検査だけ
 ANTHROPIC_API_KEY=... npm run blog:dry-run                                   # 実際に生成して、保存せず内容だけ確認
 ```
@@ -288,7 +301,7 @@ Search Console の「検索パフォーマンス」で、**表示回数があり
 - **canonical**：全ページが自分自身の URL を指す。ブログ一覧の2ページ目以降（`/blog/page/2` …）も自分自身を指し、index のまま（sitemap には載せない）
 - **sitemap.xml**：検索結果に出すページだけ。`lastmod` は記事の更新日、固定ページは `siteConfig.contentUpdatedAt` と補助金情報の基準日の新しいほう
 - **robots.txt**：AI 検索のクローラー（GPTBot・ClaudeBot・PerplexityBot・Google-Extended など）も許可
-- **IndexNow**：本番のデプロイが終わると、`.github/workflows/indexnow.yml` が変わったページの URL を Bing などに知らせる（`scripts/indexnow.mjs`）。ブログの記事だけが増えた日は、その記事と `/blog`・カテゴリ・ピラーのページだけ。共通の部品やデータが変わった日は sitemap.xml の全 URL。ChatGPT の検索は Bing の索引を使うので、AI 検索に載るまでの時間も縮む。Google は参加していない（sitemap.xml と Search Console で知らせる）
+- **IndexNow**：本番のデプロイが終わると、`.github/workflows/indexnow.yml` が変わったページの URL を Bing などに知らせる（`scripts/indexnow.mjs`）。Vercel Cron の自動投稿（2026-12-07 から。デプロイを伴わない）は、公開したときに Cron 自身が記事・`/blog`・カテゴリを送る（`lib/blog-generator/indexnow.ts`）。ブログの記事だけが増えた日は、その記事と `/blog`・カテゴリ・ピラーのページだけ。共通の部品やデータが変わった日は sitemap.xml の全 URL。ChatGPT の検索は Bing の索引を使うので、AI 検索に載るまでの時間も縮む。Google は参加していない（sitemap.xml と Search Console で知らせる）
   - 鍵は `public/19065891757ebf0ce0ff4633cc0c34b7.txt`（公開してよい文字列）。作り直すときは、ファイル名と中身を同じ32文字にして、古いファイルは消す
   - Actions の画面から手動で動かすと、sitemap.xml の全 URL を送る（Bing Webmaster Tools を登録した直後などに使う）
 - **/llms.txt**：AI 検索向けの要約（運営・補助金の数値と確認日・主要ページ）。補助金の数値は `data/subsidies` から自動で出る

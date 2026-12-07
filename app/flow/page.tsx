@@ -33,8 +33,8 @@ export const metadata: Metadata = buildMetadata({
   keywords: ["太陽光 施工 流れ", "太陽光 導入 流れ", "葛飾区 太陽光 施工", "太陽光 補助金 申請 流れ"],
 });
 
-export default function FlowPage() {
-  const posts = getPostsForPillar(["install-maintenance", "katsushika-subsidy"], 3, { path: PATH, prefer: ["katsushika-subsidy-change-after-consultation"] });
+export default async function FlowPage() {
+  const posts = await getPostsForPillar(["install-maintenance", "katsushika-subsidy"], 3, { path: PATH, prefer: ["katsushika-subsidy-change-after-consultation"] });
   const k = getSubsidy("katsushika-solar")!;
   const t = getSubsidy("tokyo-solar-existing")!;
   const steps = [

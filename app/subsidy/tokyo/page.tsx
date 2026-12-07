@@ -48,7 +48,7 @@ export const metadata: Metadata = buildMetadata({
   modifiedTime: UPDATED,
 });
 
-export default function TokyoSubsidyPage() {
+export default async function TokyoSubsidyPage() {
   const crumbs = [
     { name: "ホーム", href: "/" },
     { name: "補助金", href: "/subsidy" },
@@ -67,7 +67,7 @@ export default function TokyoSubsidyPage() {
     line: simulate({ area: "katsushika", housing: "existing", solarKw: 0, batteryKwh: kwh, v2h: false, hems: false }).areas.find((a) => a.area === "tokyo")!.lines[0],
   }));
   const faqItems = faqsByIds(["subsidy-tokyo-overview", "subsidy-tokyo-battery-sii", "subsidy-combination", "subsidy-guarantee"]);
-  const posts = getPostsForPillar(["tokyo-subsidy"], 3, { path: PATH });
+  const posts = await getPostsForPillar(["tokyo-subsidy"], 3, { path: PATH });
 
   return (
     <>

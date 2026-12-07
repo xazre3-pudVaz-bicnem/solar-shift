@@ -16,8 +16,8 @@ import { sources as sourceRegistry } from "../../data/sources";
 
 /**
  * ブログ記事の自動生成（共通コア）。
- * - scripts/generate-blog-post.ts（ローカル／GitHub Actions）と
- *   app/api/cron/generate-post/route.ts（Vercel Cron）の両方から使う。
+ * - app/api/cron/generate-post/route.ts（Vercel Cron。2026-12-07 から本番。記事は Vercel Blob に置く）と
+ *   scripts/generate-blog-post.ts（ローカル／GitHub Actions。2026-12-05 までの本番。いまは手で動かすときだけ）の両方から使う。
  * - モデルは ANTHROPIC_MODEL（書く）と ANTHROPIC_REVIEW_MODEL（読み直す）で差し替え可能。
  *
  * 流れ：生成 → 品質チェック → 合格したものだけ公開
@@ -117,9 +117,15 @@ export function unusedTopics(existing: ExistingPost[]): Topic[] {
   );
 }
 
-export function pickTopic(existing: ExistingPost[]): Topic | null {
-  const unused = unusedTopics(existing);
-  if (unused.length === 0) return null;
+/**
+ * avoid … その日に検査・読み直しで落ちた題材（slug）。ほかに書ける題材があれば、後に回す
+ * （2026-12-07 から：Vercel Cron の予備の回が、朝に落ちた題材をもう一度選ばないように。無ければ今までどおり）
+ */
+export function pickTopic(existing: ExistingPost[], avoid: readonly string[] = []): Topic | null {
+  const all = unusedTopics(existing);
+  if (all.length === 0) return null;
+  const fresh = all.filter((t) => !avoid.includes(t.slug));
+  const unused = fresh.length > 0 ? fresh : all;
   const local = unused.filter((t) => t.local);
   const base = local.length > 0 ? local : unused;
   const recentCategories = existing.slice(0, 2).map((p) => (p as ExistingPost & { category?: string }).category).filter(Boolean);
@@ -493,6 +499,8 @@ export interface GenerateOptions {
    * 残り時間が足りなければ、書き直しや読み直しを始めずに「この回は公開しない」で終える（途中で打ち切られて中途半端な状態を残さない）。
    */
   deadlineAt?: number;
+  /** その日に検査・読み直しで落ちた題材（slug）。ほかに書ける題材があれば選ばない（pickTopic） */
+  avoidTopics?: readonly string[];
   log?: (msg: string) => void;
 }
 
@@ -519,7 +527,7 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
   // 既存の記事と検索意図が近い題材は、新しく書かない（その記事の更新で受ける）。どれが当たったかをログに残す
   for (const c of updateCandidates(existing)) log(`題材「${c.topic.title}」は、既存記事「${c.post.title}」と検索意図が近いため書きません（既存記事の更新候補）`);
 
-  const topic = pickTopic(existing);
+  const topic = pickTopic(existing, opts.avoidTopics);
   if (!topic) return { status: "skipped", code: "no-topic", reason: "未使用のトピックがありません（topics.ts に追加してください）", attempts: 0, model };
   log(`トピック: ${topic.title}（${topic.intent}）`);
 

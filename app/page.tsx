@@ -142,7 +142,7 @@ function FactIcon({ children }: { children: ReactNode }) {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
   const infoDate = formatDateJa(siteConfig.subsidyInfoDate);
   const s = (id: string) => getSubsidy(id)!;
   const solar = s("katsushika-solar");
@@ -176,7 +176,7 @@ export default function HomePage() {
   ];
 
   const faqItems = faqsByIds(["subsidy-katsushika-overview", "subsidy-pre-consultation", "subsidy-combination", "battery-set", "service-area"]);
-  const posts = getLatestPosts(3);
+  const posts = await getLatestPosts(3);
   // TOP から入口を出す導入ガイド（検索の多いテーマを先に）
   const homeGuides = ["solar-cost", "solar-payback", "battery-merit-demerit", "zero-yen-solar", "renewable-energy-surcharge", "solar-safety"]
     .map((slug) => getGuide(slug))

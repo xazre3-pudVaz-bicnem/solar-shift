@@ -70,7 +70,7 @@ export const metadata: Metadata = buildMetadata({
 const H2 = "border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900 sm:text-[28px]";
 const LEAD = "mt-4 max-w-3xl text-base leading-[1.9] text-ink-2";
 
-export default function SubsidyIndexPage() {
+export default async function SubsidyIndexPage() {
   const crumbs = [
     { name: "ホーム", href: "/" },
     { name: "補助金", href: PATH },
@@ -108,7 +108,7 @@ export default function SubsidyIndexPage() {
   const faqItems = faqsByIds(["subsidy-combination", "subsidy-pre-consultation", "subsidy-national", "subsidy-guarantee"]);
   const sources = Array.from(new Map(allSubsidies.map((x) => [x.sourceUrl, { name: x.sourceName, url: x.sourceUrl, verifiedAt: x.lastVerified }])).values());
   const allSources = [...sources, ...combination.sources.map((c) => ({ name: c.name, url: c.url, verifiedAt: combination.verifiedAt }))];
-  const posts = getPostsForPillar(["katsushika-subsidy", "tokyo-subsidy"], 3);
+  const posts = await getPostsForPillar(["katsushika-subsidy", "tokyo-subsidy"], 3);
 
   /** どれが使える？ 住まいと工事の条件ごとに、進むページを示す（金額の細目は各ページが正本） */
   const which: { q: string; a: string; links: { href: string; label: string }[] }[] = [

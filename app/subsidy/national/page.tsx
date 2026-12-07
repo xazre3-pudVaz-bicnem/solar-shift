@@ -42,7 +42,7 @@ export const metadata: Metadata = buildMetadata({
   modifiedTime: routeUpdatedAt(PATH),
 });
 
-export default function NationalSubsidyPage() {
+export default async function NationalSubsidyPage() {
   const crumbs = [
     { name: "ホーム", href: "/" },
     { name: "補助金", href: "/subsidy" },
@@ -50,7 +50,7 @@ export default function NationalSubsidyPage() {
   ];
   const faqItems = faqsByIds(["subsidy-national", "subsidy-guarantee"]);
   const date = formatDateJa(VERIFIED);
-  const posts = getPostsForPillar(["v2h", "battery"], 3, { path: PATH, prefer: ["v2h-subsidy-katsushika-2026"] });
+  const posts = await getPostsForPillar(["v2h", "battery"], 3, { path: PATH, prefer: ["v2h-subsidy-katsushika-2026"] });
   const dr = getSubsidy("national-dr-battery")!;
   const tokyoBattery = getSubsidy("tokyo-battery")!;
 

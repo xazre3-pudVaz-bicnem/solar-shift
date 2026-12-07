@@ -35,7 +35,7 @@ export interface GuideSection {
  * 構成：見出し（イラストつき）→ 結論 → スタッフの一言 → 目次 → 本文 → FAQ → 出典 → 関連 → CTA
  * 本文は各ページが JSX で持つ（テンプレートで文章を使い回さない）。
  */
-export function GuideArticle({
+export async function GuideArticle({
   entry,
   conclusion,
   points,
@@ -69,7 +69,7 @@ export function GuideArticle({
     .filter((p) => !guides.some((g) => g.path === p))
     .map((href) => ({ href, label: findPageLabel(href) }))
     .filter((p): p is { href: string; label: string } => Boolean(p.label));
-  const posts = getPostsForPillar(relatedCategories, 3, { path: entry.path });
+  const posts = await getPostsForPillar(relatedCategories, 3, { path: entry.path });
   const crumbs = [
     { name: "ホーム", href: "/" },
     { name: "導入ガイド", href: "/guide" },

@@ -1,3 +1,12 @@
+# 【2026-12-07 から使っていない】毎日のブログは Vercel Cron（vercel.json の crons → app/api/cron/generate-post/）に移した。
+#   GitHub のアカウントの制限で Actions と Vercel への push の通知が止まったため（依頼者の方針：Vercel の中で完結させる）。
+#   記事は Vercel Blob に置き、サイトは ISR で読み直す（content/blog の記事もそのまま並ぶ）。
+#   二重投稿を防ぐため、定時の実行（schedule）は外した。手で動かすと content/blog に書いて main へ push するので、
+#   Vercel Blob の記事と同じ日に2本になりうる → 動かすのは Vercel Cron を止めたときだけ（入力の legacy に yes と入れないと何もしない）。
+#   いまの仕組み・手で動かす方法・止め方：README の「ブログ自動投稿」
+#
+# 以下はもとの説明（2026-12-05 まで）
+#
 name: 毎日のブログ記事を生成（GitHub Actions 版）
 
 # Vercel Cron（vercel.json + /api/cron/generate-post）の代わりに GitHub Actions で回す場合に使う。
@@ -16,11 +25,13 @@ name: 毎日のブログ記事を生成（GitHub Actions 版）
 #   - 書ける題材が尽きた（lib/blog-generator/topics.ts に足すか、このワークフローを止める）。残り3本以下で警告
 
 on:
-  schedule:
-    # 日本時間 毎朝 10:20（UTC 01:20）
-    - cron: "20 1 * * *"
+  # schedule は 2026-12-07 に外した（もとは "20 1 * * *"＝日本時間 毎朝 10:20）。毎日の投稿は Vercel Cron がする
   workflow_dispatch:
     inputs:
+      legacy:
+        description: "Vercel Cron を止めたときだけ yes（GitHub の方式で content/blog に書いて push する）"
+        required: true
+        default: "no"
       dry_run:
         description: "ファイルを書かずに、生成される記事の内容だけ確認する"
         type: boolean
@@ -43,6 +54,8 @@ concurrency:
 
 jobs:
   generate:
+    # legacy に yes と入れたときだけ動く（上の説明）
+    if: ${{ inputs.legacy == 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -51,8 +64,8 @@ jobs:
           persist-credentials: true
           fetch-depth: 0
 
-      # シークレットが無いときは失敗にして知らせる（このリポジトリの自動投稿は、この GitHub Actions 版で動かしている。
-      # Vercel Cron 版は CRON_SECRET が無いので 401 で何もしない）
+      # シークレットが無いときは失敗にして知らせる
+      # （2026-12-05 までは、この GitHub Actions 版で動かしていた。2026-12-07 からは Vercel Cron 版が投稿する）
       - name: APIキーの確認
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

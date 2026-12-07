@@ -1,10 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { blogCategories, getCategory } from "@/data/blog-categories";
+import { BLOB_TAG, POSTS_PREFIX, isBlobConfigured, readBlobPostFiles, gitFileNameFor, vercelBlobOps, type BlobEntry } from "@/lib/blog-blob";
 
 /**
- * ブログ記事は content/blog/*.md。frontmatter の形式は scripts/generate-blog-post.ts と共通。
+ * ブログ記事は2か所にある（2026-12-07 から）。frontmatter の形式は lib/blog-generator/generate.ts の toMarkdown と共通。
+ *   - content/blog/*.md … 手書きの記事と、2026-12-05 までの自動投稿（GitHub Actions が書いて push していた）
+ *   - Vercel Blob の blog/posts/<日付>/<slug>.md … 2026-12-07 からの自動投稿（Vercel Cron が書く。lib/blog-blob.ts）
+ * 一覧・記事・sitemap・RSS・llms.txt・固定ページの「関連する記事」は、すべて getAllPosts()（両方を合わせたもの）を使う。
+ * 同じ slug・同じ検索意図の記事が両方にあれば、content/blog を優先する（Blob の記事を content/blog に移したときに二重にならないように）。
  *
  * ---
  * title: 記事タイトル
@@ -56,6 +63,8 @@ export interface BlogPost {
   /** 本文の文字数（空白除く） */
   length: number;
   readingMinutes: number;
+  /** どこにある記事か（git＝content/blog、blob＝Vercel Blob の自動投稿） */
+  source: "git" | "blob";
 }
 
 const BLOG_DIR = path.join(process.cwd(), "content", "blog");
@@ -70,8 +79,11 @@ function toStrArray(v: unknown): string[] {
   return Array.isArray(v) ? v.map((x) => String(x)) : [];
 }
 
-function parsePost(file: string): BlogPost | null {
-  const raw = fs.readFileSync(path.join(BLOG_DIR, file), "utf8");
+/**
+ * 前付けつきの Markdown 1本を記事の形にする（content/blog のファイルと Vercel Blob の記事で共通）。
+ * file は content/blog でのファイル名（<日付>-<slug>.md）。前付けに slug が無いときだけ使う
+ */
+export function parsePostRaw(raw: string, file: string, source: BlogPost["source"]): BlogPost | null {
   const { data, content } = matter(raw);
   const slug = toStr(data.slug) || file.replace(/\.md$/, "").replace(/^\d{4}-\d{2}-\d{2}-/, "");
   const category = toStr(data.category);
@@ -110,45 +122,115 @@ function parsePost(file: string): BlogPost | null {
     body,
     length,
     readingMinutes: Math.max(1, Math.round(length / 500)),
+    source,
   };
 }
 
-let cache: BlogPost[] | null = null;
+function parsePost(file: string): BlogPost | null {
+  return parsePostRaw(fs.readFileSync(path.join(BLOG_DIR, file), "utf8"), file, "git");
+}
 
-/** 公開記事を新しい順で返す（draft は除外） */
-export function getAllPosts(): BlogPost[] {
-  if (cache) return cache;
-  if (!fs.existsSync(BLOG_DIR)) return (cache = []);
-  const posts = fs
-    .readdirSync(BLOG_DIR)
-    .filter((f) => f.endsWith(".md"))
-    .map(parsePost)
+/** 新しい順（同じ日は slug の順）。slug の重複は先勝ち。draft は除く */
+function publishedInOrder(posts: (BlogPost | null)[]): BlogPost[] {
+  const sorted = posts
     .filter((p): p is BlogPost => Boolean(p) && !p!.draft)
     .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : a.publishedAt > b.publishedAt ? -1 : a.slug.localeCompare(b.slug)));
-  // slug の重複は先勝ち
   const seen = new Set<string>();
-  cache = posts.filter((p) => (seen.has(p.slug) ? false : (seen.add(p.slug), true)));
-  return cache;
+  return sorted.filter((p) => (seen.has(p.slug) ? false : (seen.add(p.slug), true)));
 }
 
-export function getPost(slug: string): BlogPost | undefined {
-  return getAllPosts().find((p) => p.slug === slug);
+let gitCache: BlogPost[] | null = null;
+
+/**
+ * content/blog の公開記事だけ（同期）。ビルドの時に決まるもの（SNS 共有用の画像の一覧 lib/og-pages.ts）だけが使う。
+ * 画面・sitemap・RSS などは getAllPosts()（Vercel Blob の自動投稿も合わせたもの）を使う
+ */
+export function getGitPosts(): BlogPost[] {
+  if (gitCache) return gitCache;
+  const files = fs.existsSync(BLOG_DIR) ? fs.readdirSync(BLOG_DIR).filter((f) => f.endsWith(".md")) : [];
+  // Vercel の関数に content/blog が同梱されていない（next.config.ts の outputFileTracingIncludes の漏れ）と 0 本に見える。
+  // そのまま描くと「記事が消えた一覧」を配るので、投げる（ISR は前のページを出しつづける）
+  if (files.length === 0 && process.env.VERCEL) throw new Error(`[blog] content/blog の記事が見つかりません（${BLOG_DIR}）。next.config.ts の outputFileTracingIncludes を確かめてください`);
+  gitCache = publishedInOrder(files.map(parsePost));
+  return gitCache;
 }
 
-export function getPostsByCategory(category: string): BlogPost[] {
-  return getAllPosts().filter((p) => p.category === category);
+/**
+ * Vercel Blob の自動投稿。Next.js のキャッシュで包む：
+ * - 一覧（list）はタグ BLOB_TAG・1時間。Cron が公開したら revalidateTag(BLOB_TAG) ですぐ捨てる（app/api/cron/generate-post）
+ * - 本文は pathname と ETag を鍵に持ちつづける（記事は上書きしない。変われば ETag が変わる＝別の鍵）
+ */
+const cachedBlobList = unstable_cache(async (): Promise<BlobEntry[]> => vercelBlobOps().list(POSTS_PREFIX), ["solar-shift-blob-list-v1"], { tags: [BLOB_TAG], revalidate: 3600 });
+const cachedBlobText = unstable_cache(
+  async (pathname: string, etag: string): Promise<string | null> => {
+    void etag; // 鍵にだけ使う
+    return vercelBlobOps().read(pathname);
+  },
+  ["solar-shift-blob-text-v1"],
+);
+
+function parseBlobFiles(files: { entry: BlobEntry; raw: string }[]): BlogPost[] {
+  const posts: BlogPost[] = [];
+  for (const { entry, raw } of files) {
+    try {
+      const post = parsePostRaw(raw, gitFileNameFor(entry.pathname), "blob");
+      if (post) posts.push(post);
+      else console.error(`[blog] Blob の記事の前付けが足りません（${entry.pathname}）`);
+    } catch (e) {
+      // 読めない記事は、その1本だけ外して記録に残す（一覧全体は止めない）
+      console.error(`[blog] Blob の記事を読めませんでした（${entry.pathname}）`, e);
+    }
+  }
+  return posts;
 }
 
-export function getLatestPosts(n = 3): BlogPost[] {
-  return getAllPosts().slice(0, n);
+async function blobPosts(): Promise<BlogPost[]> {
+  if (!isBlobConfigured()) return [];
+  try {
+    return parseBlobFiles(await readBlobPostFiles(await cachedBlobList(), (e) => cachedBlobText(e.pathname, e.etag)));
+  } catch (e) {
+    // Next.js の外（tsx の試験・スクリプト）では unstable_cache が使えない → そのまま読む
+    if (String(e).includes("incrementalCache missing")) {
+      const ops = vercelBlobOps();
+      return parseBlobFiles(await readBlobPostFiles(await ops.list(POSTS_PREFIX), (x) => ops.read(x.pathname)));
+    }
+    // 読めないときは投げる：実行時は ISR が前のページを出しつづけ、ビルド時は公開が止まる（前の本番がそのまま）。
+    // 「記事が消えた一覧」を作って配らないため
+    console.error("[blog] Vercel Blob の記事を読めませんでした", e);
+    throw e;
+  }
+}
+
+/** content/blog と Blob の記事を合わせる。同じ slug・同じ検索意図は content/blog を優先 */
+export function mergePosts(git: BlogPost[], blob: BlogPost[]): BlogPost[] {
+  const slugs = new Set(git.map((p) => p.slug));
+  const intents = new Set(git.map((p) => p.intent).filter(Boolean));
+  return publishedInOrder([...git, ...blob.filter((p) => !slugs.has(p.slug) && !(p.intent && intents.has(p.intent)))]);
+}
+
+/** 公開記事を新しい順で返す（draft は除外）。content/blog ＋ Vercel Blob。1回の描画の中では1回だけ読む */
+export const getAllPosts = cache(async (): Promise<BlogPost[]> => mergePosts(getGitPosts(), await blobPosts()));
+
+export async function getPost(slug: string): Promise<BlogPost | undefined> {
+  return (await getAllPosts()).find((p) => p.slug === slug);
+}
+
+export async function getPostsByCategory(category: string): Promise<BlogPost[]> {
+  return (await getAllPosts()).filter((p) => p.category === category);
+}
+
+export async function getLatestPosts(n = 3): Promise<BlogPost[]> {
+  return (await getAllPosts()).slice(0, n);
+}
+
+/** 記事が1本以上あるカテゴリだけ（posts の中で数える） */
+export function categoriesIn(posts: BlogPost[]) {
+  return blogCategories.map((c) => ({ ...c, count: posts.filter((p) => p.category === c.slug).length })).filter((c) => c.count > 0);
 }
 
 /** 記事が1本以上あるカテゴリだけ */
-export function categoriesWithPosts() {
-  const posts = getAllPosts();
-  return blogCategories
-    .map((c) => ({ ...c, count: posts.filter((p) => p.category === c.slug).length }))
-    .filter((c) => c.count > 0);
+export async function categoriesWithPosts() {
+  return categoriesIn(await getAllPosts());
 }
 
 /** どの記事にも出てくる語（これだけが一致しても「近い記事」とは言えないので、点を小さくする） */
@@ -192,8 +274,8 @@ const RELATED_MIN_SCORE = 3;
  * 関連記事の自動抽出。relatedScore の高い順に n 本。
  * 同じ点なら、新しい記事を先にする。
  */
-export function getRelatedPosts(post: BlogPost, n = 3): BlogPost[] {
-  return getAllPosts()
+export async function getRelatedPosts(post: BlogPost, n = 3): Promise<BlogPost[]> {
+  return (await getAllPosts())
     .filter((p) => p.slug !== post.slug)
     .map((p) => ({ p, score: relatedScore(post, p) }))
     .filter((x) => x.score >= RELATED_MIN_SCORE)
@@ -215,8 +297,8 @@ export function getRelatedPosts(post: BlogPost, n = 3): BlogPost[] {
  *   3. 指定したカテゴリ（書いた順）
  * 2 と 3 は、カテゴリごとに新しい順で1本ずつ回して取る（1つのカテゴリで枠を埋めない）。
  */
-export function getPostsForPillar(categories: string[], n = 3, opts: { path?: string; prefer?: string[] } = {}): BlogPost[] {
-  const all = getAllPosts();
+export async function getPostsForPillar(categories: string[], n = 3, opts: { path?: string; prefer?: string[] } = {}): Promise<BlogPost[]> {
+  const all = await getAllPosts();
   const out: BlogPost[] = [];
   const push = (p?: BlogPost) => {
     if (p && out.length < n && !out.some((x) => x.slug === p.slug)) out.push(p);
@@ -249,13 +331,13 @@ export function pageSlice<T>(items: T[], page: number): T[] {
   return items.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE);
 }
 
-export function isCategoryIndexable(slug: string): boolean {
-  return getPostsByCategory(slug).length >= MIN_POSTS_TO_INDEX_CATEGORY;
+export async function isCategoryIndexable(slug: string): Promise<boolean> {
+  return (await getPostsByCategory(slug)).length >= MIN_POSTS_TO_INDEX_CATEGORY;
 }
 
 /** 一覧での前後の記事（newer = 1つ新しい記事、older = 1つ古い記事） */
-export function getAdjacentPosts(slug: string): { newer?: BlogPost; older?: BlogPost } {
-  const posts = getAllPosts();
+export async function getAdjacentPosts(slug: string): Promise<{ newer?: BlogPost; older?: BlogPost }> {
+  const posts = await getAllPosts();
   const i = posts.findIndex((p) => p.slug === slug);
   if (i === -1) return {};
   return { newer: posts[i - 1], older: posts[i + 1] };

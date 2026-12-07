@@ -19,13 +19,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import matter from "gray-matter";
-import { validate, countChars, type ExistingPost, type GeneratedArticle } from "../lib/blog-generator/validate";
-import { buildFactIndex } from "../lib/blog-generator/claims";
-import { loadFacts, allowedSourceUrls } from "../lib/blog-generator/facts";
-import { allowedInternalPaths } from "../lib/blog-generator/generate";
-import { guides } from "../data/guides";
-import { blogCategories } from "../data/blog-categories";
+import { countChars } from "../lib/blog-generator/validate";
+import { auditEnv, auditPost, loadAuditPosts } from "../lib/blog-generator/audit";
+import { readPostFiles } from "../lib/blog-generator/existing";
 import { formatQuality, qualityErrors } from "../lib/blog-generator/score";
 import { similarity, shingleOverlap } from "../lib/blog-generator/validate";
 import { todayJst } from "../lib/freshness";
@@ -40,62 +36,17 @@ const outIndex = args.indexOf("--out");
 const OUT = outIndex >= 0 ? args[outIndex + 1] : undefined;
 const only = args.find((a, i) => !a.startsWith("--") && i !== outIndex + 1);
 
-interface Loaded extends ExistingPost {
-  file: string;
-  category: string;
-  draft: boolean;
-  article: GeneratedArticle;
-  /** 内容を直した日（無ければ公開日） */
-  updatedAt: string;
-}
-
-function load(): Loaded[] {
-  return fs
-    .readdirSync(BLOG_DIR)
-    .filter((f) => f.endsWith(".md"))
-    .sort()
-    .map((file) => {
-      const { data, content } = matter(fs.readFileSync(path.join(BLOG_DIR, file), "utf8"));
-      const slug = String(data.slug ?? file.replace(/\.md$/, "").replace(/^\d{4}-\d{2}-\d{2}-/, ""));
-      const article: GeneratedArticle = {
-        title: String(data.title ?? ""),
-        description: String(data.description ?? ""),
-        tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-        faq: Array.isArray(data.faq) ? data.faq.map((f: { q: string; a: string }) => ({ q: String(f.q), a: String(f.a) })) : [],
-        sources: Array.isArray(data.sources) ? data.sources.map((s: { name: string; url: string }) => ({ name: String(s.name), url: String(s.url) })) : [],
-        body: content.trim(),
-      };
-      return { file, slug, title: article.title, intent: String(data.intent ?? ""), body: article.body, category: String(data.category ?? ""), draft: Boolean(data.draft), article, updatedAt: String(data.updatedAt ?? data.publishedAt ?? "") };
-    });
-}
-
-const posts = load();
-const facts = loadFacts();
-const factIndex = buildFactIndex(facts);
-const sourceUrls = allowedSourceUrls(facts);
-const reservedIntents = guides.map((g) => g.intent);
+// 読み方と点検の規則は lib/blog-generator/audit.ts（Vercel Cron の自動投稿も、保存の前に同じ点検をする）
+const posts = loadAuditPosts(readPostFiles(BLOG_DIR));
+const env = auditEnv();
+const factIndex = env.factIndex;
 
 let failed = 0;
 let totalClaims = 0;
 const gateMiss = new Set<string>();
 for (const p of posts) {
   if (only && p.slug !== only) continue;
-  const others = posts.filter((x) => x.slug !== p.slug);
-  // 情報の上乗せは、この記事より先に公開した記事と比べる（ファイル名の日付順）
-  const earlier = posts.filter((x) => x.file < p.file);
-  const pillars = blogCategories.find((c) => c.slug === p.category)?.pillarLinks ?? [];
-  const { errors, claims, scores } = validate(p.article, {
-    intent: p.intent,
-    existing: others,
-    reservedIntents,
-    allowedPaths: allowedInternalPaths(posts),
-    allowedSourceUrls: sourceUrls,
-    factIndex,
-    // 記事は、そのカテゴリの親ページ（固定ページ）のどれかへリンクしていること（生成時の検査と同じ規則）
-    pillarLinks: pillars,
-    audit: true,
-    earlier,
-  });
+  const { errors, claims, scores } = auditPost(p, posts, env);
   totalClaims += claims.length;
   const mark = errors.length === 0 ? "OK " : "NG ";
   console.log(`${mark} ${p.slug}${p.draft ? "（下書き）" : ""}  ${countChars(p.body)}字${showClaims ? `  主張 ${claims.length} 件` : ""}  ｜ ${formatQuality(scores)}${qualityErrors(scores).length > 0 ? "（いまの公開基準には届かない）" : ""}`);

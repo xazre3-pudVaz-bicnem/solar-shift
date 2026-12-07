@@ -29,7 +29,7 @@ export const metadata: Metadata = buildMetadata({
   keywords: ["東京都 蓄電池 補助金 シミュレーション", "東京都 太陽光 補助金 シミュレーション", "太陽光 補助金 シミュレーション", "蓄電池 補助金 計算", "葛飾区 太陽光 補助金 いくら"],
 });
 
-export default function SimulationPage() {
+export default async function SimulationPage() {
   const tb = tokyoBatteryProgram.menus[0];
   const crumbs = [
     { name: "ホーム", href: "/" },
@@ -37,7 +37,7 @@ export default function SimulationPage() {
   ];
   const faqItems = faqsByIds(["simulation-tokyo-other", "subsidy-combination", "subsidy-pre-consultation", "subsidy-tokyo-battery-sii", "subsidy-guarantee"]);
   // 計算の例を扱った記事を先に出す
-  const posts = getPostsForPillar(["katsushika-subsidy", "tokyo-subsidy"], 3, { path: PATH, prefer: ["solar-5kw-subsidy-how-much", "katsushika-solar-battery-together-subsidy"] });
+  const posts = await getPostsForPillar(["katsushika-subsidy", "tokyo-subsidy"], 3, { path: PATH, prefer: ["solar-5kw-subsidy-how-much", "katsushika-solar-battery-together-subsidy"] });
 
   return (
     <>

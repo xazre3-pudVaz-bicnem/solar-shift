@@ -29,8 +29,8 @@ export const metadata: Metadata = buildMetadata({
 
 const ORDER: FaqCategory[] = ["subsidy", "cost", "solar", "battery", "v2h", "install", "service"];
 
-export default function FaqPage() {
-  const posts = getPostsForPillar(["katsushika-subsidy", "battery", "solar"], 3, { path: PATH });
+export default async function FaqPage() {
+  const posts = await getPostsForPillar(["katsushika-subsidy", "battery", "solar"], 3, { path: PATH });
   return (
     <>
       <PageHeader

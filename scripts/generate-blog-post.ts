@@ -20,12 +20,16 @@
  *   DRY_RUN_FIXTURE=path     … API を呼ばず、固定の JSON（記事）で機械の検査だけ試す
  *   DRY_RUN_REVIEW_FIXTURE=path … fixture のとき、読み直しの結果として使う JSON（省略すると読み直しは行わない）
  *
- * Vercel Cron から実行する場合は app/api/cron/generate-post/route.ts を使う（同じコアを呼ぶ）。
+ * 2026-12-07 から、毎日の投稿は Vercel Cron（app/api/cron/generate-post/route.ts。同じコアを呼び、記事は Vercel Blob に置く）。
+ * このスクリプトは、手元で試すとき（dry-run・fixture）と、GitHub Actions 版に戻したとき（daily-blog.yml の legacy=yes）に使う。
+ * BLOB_READ_WRITE_TOKEN があれば（手元で vercel env pull したときなど）、Vercel Blob の記事も「既存の記事」に入れて題材の重複を確かめる。
  */
 import fs from "node:fs";
 import path from "node:path";
 import { generateArticle, unusedTopics } from "../lib/blog-generator/generate";
 import { readExistingPosts } from "../lib/blog-generator/existing";
+import { BlobStore } from "../lib/blog-generator/store";
+import { isBlobConfigured } from "../lib/blog-blob";
 
 const ROOT = process.cwd();
 const BLOG_DIR = path.join(ROOT, "content", "blog");
@@ -65,7 +69,7 @@ function warnIfFewTopics(left: number) {
 }
 
 async function main() {
-  const existing = readExistingPosts(BLOG_DIR);
+  const existing = isBlobConfigured() ? await new BlobStore().listExisting() : readExistingPosts(BLOG_DIR);
   const left = unusedTopics(existing).length;
   console.log(`既存記事: ${existing.length}本／書ける題材の残り: ${left}本`);
 

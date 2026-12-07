@@ -27,6 +27,14 @@ const nextConfig: NextConfig = {
   },
   // Vercel のサーバーレス関数に、記事生成が読む事実シートと既存記事を同梱する
   outputFileTracingIncludes: {
+    // 2026-12-07 から、自動投稿の記事は Vercel Blob に置き、一覧・記事・sitemap・RSS・固定ページの「関連する記事」は
+    // 公開のあと（ISR）に描き直す。描き直す関数も content/blog を読むので、全部の経路に同梱する
+    // （キーは経路に当てる glob。"/*" で全部の経路。Next.js の説明 output.md の書き方）。
+    // 同梱が漏れると content/blog が 0 本に見える → lib/blog.ts の getGitPosts() が投げて、前のページを出しつづける
+    "/*": ["./content/blog/**/*"],
+    // 公開のときの描き直し（revalidatePath("/", "layout")）は SNS 共有用の画像（/og/…）にも及ぶ。
+    // 描き直す関数が書体とロゴを読めるように同梱する（lib/og.tsx が fs で読む）
+    "/og/**": ["./assets/fonts/ZenKakuGothicNew-Black.ttf", "./public/logo.png"],
     "/api/cron/generate-post": ["./docs/VERIFIED_FACTS.md", "./content/blog/**/*"],
     // チャット（自動応答）も同じ事実シートを読む
     "/api/chat": ["./docs/VERIFIED_FACTS.md"],

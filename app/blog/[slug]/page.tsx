@@ -31,15 +31,17 @@ import { graph, articleSchema } from "@/lib/schema";
  * 見出しのまわりに出すのは「最終更新日」「編集・運営」、記事の末尾に「参考資料」。
  * 下書きの作り方（AI を使うこと・公開前の確認の手順）は、記事ごとには表示せず、編集方針のページで説明している。
  */
-export const dynamicParams = false;
+// 2026-12-07 から、毎日の自動投稿は Vercel Blob に置く（ビルドの後に増える）。ビルドの時に無かった slug も、そのときに描いて持つ（ISR）。
+// 記事の無い slug は notFound() で 404
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getAllPosts().map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getAllPosts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPost(slug);
   if (!post) return {};
   return buildMetadata({
     title: post.title,
@@ -51,6 +53,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     modifiedTime: post.updatedAt,
     section: post.categoryName,
     tags: post.tags,
+    // SNS 共有用の画像はビルドの時に作る（lib/og-pages.ts）。Vercel Blob の記事（ビルドの後に増える）は、一覧の画像を使う
+    ...(post.source === "blob" ? { ogFrom: "/blog" } : {}),
   });
 }
 
@@ -58,17 +62,18 @@ const SUBSIDY_CATEGORIES = new Set(["katsushika-subsidy", "tokyo-subsidy", "v2h"
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPost(slug);
   if (!post) notFound();
   const path = `/blog/${post.slug}`;
   const category = getCategory(post.category);
-  const related = getRelatedPosts(post, 3);
-  const { newer, older } = getAdjacentPosts(post.slug);
+  const related = await getRelatedPosts(post, 3);
+  const { newer, older } = await getAdjacentPosts(post.slug);
+  const categoryIndexable = await isCategoryIndexable(post.category);
   const crumbs = [
     { name: "ホーム", href: "/" },
     { name: "ブログ", href: "/blog" },
     // 記事がまだ少なく noindex のカテゴリは、パンくず（BreadcrumbList）に入れない
-    ...(isCategoryIndexable(post.category) ? [{ name: post.categoryName, href: `/blog/category/${post.category}` }] : []),
+    ...(categoryIndexable ? [{ name: post.categoryName, href: `/blog/category/${post.category}` }] : []),
     { name: post.title, href: path },
   ];
   const mentionsSubsidy = SUBSIDY_CATEGORIES.has(post.category) || /補助金|助成/.test(post.body);

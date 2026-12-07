@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL, IS_PUBLIC } from "@/lib/seo";
-import { getAllPosts, getPostsByCategory, categoriesWithPosts, isCategoryIndexable, latestUpdate } from "@/lib/blog";
+import { getAllPosts, categoriesIn, MIN_POSTS_TO_INDEX_CATEGORY, latestUpdate } from "@/lib/blog";
 import { publishedProducts } from "@/data/products";
 import { publishedWorks } from "@/data/works";
 import { areasWithPage } from "@/data/areas";
@@ -16,13 +16,14 @@ import { HELD_BACK } from "@/lib/indexing";
  * - 記事が少なく noindex にしているブログのカテゴリは載せない
  * - 一覧の2ページ目以降は載せない（記事そのものが載っている）
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!IS_PUBLIC || !SITE_URL) return [];
   const base = SITE_URL;
   // lastmod は「内容を直した日」だけで決める。公式情報を確かめた日（siteConfig.subsidyInfoDate・各制度の lastVerified）は使わない
   // （確かめただけでは内容は変わらない。偽の更新の合図を Google に送らない）
   const infoDate = new Date(siteConfig.contentUpdatedAt);
-  const posts = getAllPosts();
+  // content/blog ＋ Vercel Blob の自動投稿（2026-12-07 から。公開した Cron がサイト全体を描き直すので、ここも新しい記事を載せる）
+  const posts = await getAllPosts();
   const latestPost = latestUpdate(posts);
   const latestGuide = guides.reduce<string>((max, g) => (g.updatedAt > max ? g.updatedAt : max), siteConfig.contentUpdatedAt);
 
@@ -85,11 +86,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  const categoryPages: MetadataRoute.Sitemap = categoriesWithPosts()
-    .filter((c) => isCategoryIndexable(c.slug))
+  const categoryPages: MetadataRoute.Sitemap = categoriesIn(posts)
+    .filter((c) => c.count >= MIN_POSTS_TO_INDEX_CATEGORY)
     .map((c) => ({
       url: `${base}/blog/category/${c.slug}`,
-      lastModified: new Date(latestUpdate(getPostsByCategory(c.slug)) ?? siteConfig.contentUpdatedAt),
+      lastModified: new Date(latestUpdate(posts.filter((p) => p.category === c.slug)) ?? siteConfig.contentUpdatedAt),
       changeFrequency: "weekly",
       priority: 0.4,
     }));
