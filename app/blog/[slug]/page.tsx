@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, ogImagePath } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { getAllPosts, getPost, getRelatedPosts, getAdjacentPosts, isCategoryIndexable } from "@/lib/blog";
 import { getCategory } from "@/data/blog-categories";
@@ -193,6 +193,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             section: post.categoryName,
             wordCount: post.length,
             sources: post.sources,
+            // Vercel Blob の記事（2026-12-07 から）には、記事ごとの OG 画像が無い（ビルドのときに作るため）。
+            // og:image と同じ /og/blog を指す（/og/blog/<slug> は 404 になる）
+            ...(post.source === "blob" ? { image: ogImagePath("/blog") } : {}),
           }),
         )}
       />
