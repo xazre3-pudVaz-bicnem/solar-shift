@@ -47,6 +47,15 @@ export const ANGLE_NEAR = 0.45;
 export const ANGLE_BODY_NEAR = 0.65;
 /** 題材の候補の出力の上限（思考も出力に数えられる）。大きいのでストリーミングで受け取る */
 const TOPICS_MAX_TOKENS = 32000;
+/**
+ * 題材を考える呼び出しの effort（考える量）。Claude 5 系は既定で考え、その量も出力の上限に数えられる。
+ * 2026-12-07 の最初の本番の実行で、既定（Sonnet 5.5 は high）のままだと、1回目は出力 26,384 トークン（上限の8割）、
+ * 2回目は考えるだけで上限 32,000 に達して候補が1件も出なかった → medium にする（候補は機械の検査で選ぶので、深く考えさせる必要が薄い）。
+ * 記事を書く・読み直す呼び出しの設定は変えない
+ */
+export const TOPICS_EFFORT = "medium" as const;
+/** effort を渡してよいモデル（Claude 5 系。ほかのモデルに変えたときは渡さず、モデルの既定のまま） */
+export const supportsEffort = (model: string) => /^claude-(sonnet|opus|haiku)-5/.test(model);
 /** 1回の呼び出しの上限（これを過ぎたら打ち切る） */
 const CALL_TIMEOUT_MS = 300_000;
 /** 残り時間がこれより短ければ、呼び出さない */
@@ -66,7 +75,7 @@ export interface TopicCallResult {
 /** 題材を考えるモデルの呼び出し（本物は anthropicTopicCall。試験では作り物を渡す） */
 export type TopicCall = (req: { system: string; user: string; model: string; maxTokens: number; timeoutMs: number }) => Promise<TopicCallResult>;
 
-/** 記事を書くのと同じクライアント・モデル（effort も同じ既定のまま）。ストリーミングで受け取り、時間が来たら打ち切る */
+/** 記事を書くのと同じクライアント・モデル（effort だけ TOPICS_EFFORT）。ストリーミングで受け取り、時間が来たら打ち切る */
 export function anthropicTopicCall(apiKey?: string): TopicCall {
   const client = new Anthropic({ apiKey: apiKey ?? process.env.ANTHROPIC_API_KEY });
   return async ({ system, user, model, maxTokens, timeoutMs }) => {
@@ -74,6 +83,7 @@ export function anthropicTopicCall(apiKey?: string): TopicCall {
     const stream = client.messages.stream({
       model,
       max_tokens: maxTokens,
+      ...(supportsEffort(model) ? { output_config: { effort: TOPICS_EFFORT } } : {}),
       system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: user }],
     });

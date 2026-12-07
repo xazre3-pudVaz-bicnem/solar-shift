@@ -23,6 +23,8 @@ import {
   validateCandidates,
   quotableFacts,
   parseCandidates,
+  supportsEffort,
+  TOPICS_EFFORT,
   MIN_UNUSED_TOPICS,
   TITLE_NEAR,
   type TopicCall,
@@ -144,6 +146,10 @@ async function main() {
     parseThrew = true;
   }
   check("返答が途中で切れていたら（JSON でなければ）例外", parseThrew);
+  check(
+    `題材の呼び出しの effort は ${TOPICS_EFFORT}（Claude 5 系だけに渡す）`,
+    TOPICS_EFFORT === "medium" && supportsEffort("claude-sonnet-5-5") && supportsEffort("claude-opus-5-5") && !supportsEffort("claude-haiku-4-5") && !supportsEffort("claude-sonnet-4-5-20250929"),
+  );
 
   // ── 少ない → 足す → 保存 → 記事の回が自動の題材を使う
   {
