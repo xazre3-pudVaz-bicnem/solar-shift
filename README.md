@@ -251,6 +251,17 @@ GitHub のアカウントの制限で Actions と Vercel への push の通知�
 - **環境変数**（Vercel・Production。どれも設定済み）：`ANTHROPIC_API_KEY`・`CRON_SECRET`・`BLOB_READ_WRITE_TOKEN`。任意で `ANTHROPIC_MODEL` / `ANTHROPIC_REVIEW_MODEL` / `ANTHROPIC_TOPICS_MODEL`（2026-12-07 夜の時点で、どれも未設定＝既定のモデル）
 - **結果**：毎回の結果は Vercel Blob の `blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json` に残る（結果は published / skipped / draft / failed。公開しなかった回は理由と、題材ごとの原稿（`failedAttempts`）、書ける題材の残りも）。Vercel のダッシュボード → Storage → このプロジェクトの Blob ストア → Browse で見られる（この PC からは、作業用の `blob-runs.mjs` でも読める）。ログは Vercel の Logs で `blog.daily` / `blog.topics` を検索。題材を足せずに題材が無いときと、キーの未設定は `failed`（応答も 500）。題材の残りが3本以下になると、記録とログ（`blog.topics.low`）に警告を残す（題材の回が働いていない合図）
 
+#### 季節の守り（2026-12-07 第4回。`lib/blog-generator/season-guard.ts`）
+
+題材は古い順に使うので、いま作った題材が記事になるのは30〜60日後です。そのため、題名と検索語に季節の言葉（梅雨・夏の日差し・花粉・紅葉など）がある題材は、次の4か所で守ります。
+
+- 選ぶとき（`pickTopic`）：季節が来る14日前までは選ばない（人が書いた題材も自動の題材も）。使わないことにはせず、失敗扱いにもしない。古い順の並びも変えない。実行の記録に `seasonDeferred`（本数と先頭5本の題名）を残す。
+- 数えるとき：「書ける題材が30本を切ったら足す」の数は、今日選べる題材だけ（`selectableTopics`）。季節外の題材で補充が止まらない。
+- 題材を考えさせるとき：プロンプトに、記事になりそうな月と、その季節に合う題材だけにする一文（`seasonPromptLine`）を入れる。
+- 候補の検査：期間に合わない季節の候補は「季節が合わない（…）」の理由で落とす。
+
+季節の言葉の無い題材はいつでも選べる。地名・店名に季節の字が入るものは `SITE_SEASON_NEUTRAL`（`generate.ts`）に足す（いまは無し）。テスト：`npm run blog:season-selftest`。
+
 #### 題材を自動で足す（2026-12-07 から。`lib/blog-generator/auto-topics.ts`）
 
 - **いつ**：毎朝 08:40 の題材の回。書ける題材（人が書いた題材＋自動の題材のうち、まだ記事に無いもの）が **30本未満**なら足す（Claude の呼び出しは2回まで。ほかに、出力の上限に達したときだけ、候補を半分にした呼び直しが1回ある）。30本以上なら API を呼ばずに `skipped`。記事の回で題材が1本も無いときも、その場で1回だけ足してから書く

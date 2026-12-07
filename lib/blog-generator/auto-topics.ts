@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { topics as curatedTopics, type Topic } from "./topics";
-import { allowedInternalPaths, buildSystemPrompt, unusedTopics, todayJst, cacheNote } from "./generate";
+import { allowedInternalPaths, buildSystemPrompt, selectableTopics, topicSeason, todayJst, cacheNote } from "./generate";
+import { fitsUseWindow, useWindowMonths, seasonPromptLine } from "./season-guard";
 import { BANNED, similarity, shingleOverlap, type ExistingPost } from "./validate";
 import { buildFactIndex, type FactIndex } from "./claims";
 import { loadFacts, allowedYenAmounts } from "./facts";
@@ -257,7 +258,7 @@ const withLabel = (p: string) => {
   return label ? `${p}（${label}）` : p;
 };
 
-export function buildTopicPrompt(ctx: { existing: ExistingPost[]; auto: readonly Topic[]; recentFailed: readonly string[]; today: string; count: number; allowedPaths: Set<string> }): string {
+export function buildTopicPrompt(ctx: { existing: ExistingPost[]; auto: readonly Topic[]; recentFailed: readonly string[]; today: string; count: number; allowedPaths: Set<string>; win?: { from?: number; to?: number } }): string {
   const written = new Set(ctx.existing.map((p) => p.slug));
   const pending = [...curatedTopics, ...ctx.auto].filter((t) => !written.has(t.slug));
   const failed = ctx.recentFailed.map((slug) => [...curatedTopics, ...ctx.auto].find((t) => t.slug === slug)).filter((t): t is Topic => Boolean(t));
@@ -306,6 +307,7 @@ ${pending.map((t) => `- ${t.title}｜${t.slug}｜${t.intent}`).join("\n") || "�
 ${failed.map((t) => `- ${t.title}｜${t.slug}`).join("\n") || "（ありません）"}
 
 今日は ${ctx.today}（日本時間・${seasonOf(ctx.today)}）です。
+${seasonPromptLine(ctx.today, ctx.win)}
 
 次の形式のJSONだけを返してください。前後に説明文やコードフェンスを付けないでください。
 {"topics":[{"title":"","slug":"","intent":"","searchIntent":"","angle":"","category":"","links":[""],"local":false,"factsUsed":[""]}]}`;
@@ -361,6 +363,9 @@ export interface CandidateContext {
   allowedPaths: Set<string>;
   /** 足す日時（ISO） */
   now: string;
+  /** 今日（日本時間）と、題材が記事になりそうな期間（日数）。渡すと、季節が合わない候補を落とす（季節の守り） */
+  today?: string;
+  win?: { from?: number; to?: number };
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -456,6 +461,15 @@ export function validateCandidates(candidates: unknown[], ctx: CandidateContext)
     const bodyHit = ctx.existing.map((p) => ({ t: p.slug, s: shingleOverlap(angle, p.body) })).sort((a, b) => b.s - a.s)[0];
     if (bodyHit && bodyHit.s >= ANGLE_BODY_NEAR) reasons.push(`切り口が記事「${bodyHit.t}」の本文と近い（${bodyHit.s.toFixed(2)}）`);
 
+    // 季節の守り：題名と検索語の季節が、この題材が記事になりそうな月に合わなければ落とす
+    if (ctx.today) {
+      const s = topicSeason({ title, intent });
+      if (!fitsUseWindow(s.months, ctx.today, ctx.win)) {
+        const w = useWindowMonths(ctx.today, ctx.win);
+        reasons.push(`季節が合わない（${s.words.join("・")}：${s.months.join("・")}月。この題材は${w[0]}月〜${w[w.length - 1]}月ごろに記事になる）`);
+      }
+    }
+
     if (reasons.length > 0) rejected.push({ title, slug, reasons: [...new Set(reasons)] });
     else accepted.push(topic);
   }
@@ -527,11 +541,13 @@ export async function replenishTopics(opts: ReplenishOptions): Promise<Replenish
   if (lock.reused) log("題材の鍵：15分より古い鍵（止まった実行の残り）を引き継ぎました");
   try {
     let state = await readAutoTopicsState(opts.ops);
-    result.before = unusedTopics(opts.existing, state.topics).length;
+    result.before = selectableTopics(opts.existing, state.topics).length;
     result.after = result.before;
     result.autoTotal = state.topics.length;
     if (result.before >= target) return { ...result, reason: `書ける題材が ${result.before} 本あるため、足しません（${target} 本を切ったら足す）` };
 
+    /** 題材が記事になりそうな期間：今日選べる題材の数（1日1本）日後から、さらに45日 */
+    const win = { from: result.before, to: result.before + 45 };
     const facts = opts.facts ?? loadFacts();
     const quotable = quotableFacts(facts);
     const factIndex = buildFactIndex(facts);
@@ -564,7 +580,7 @@ export async function replenishTopics(opts: ReplenishOptions): Promise<Replenish
       }
       if (!isRetry) regular += 1;
       const n = result.calls.length + 1;
-      const user = buildTopicPrompt({ existing: opts.existing, auto: [...state.topics, ...added], recentFailed: opts.recentFailed ?? [], today, count, allowedPaths });
+      const user = buildTopicPrompt({ existing: opts.existing, auto: [...state.topics, ...added], recentFailed: opts.recentFailed ?? [], today, count, allowedPaths, win });
       const startedAt = Date.now();
       let res: TopicCallResult;
       try {
@@ -617,12 +633,12 @@ export async function replenishTopics(opts: ReplenishOptions): Promise<Replenish
         log(`題材：呼び出し${n}：${error}`);
         continue;
       }
-      const v = validateCandidates(candidates, { existing: opts.existing, auto: [...state.topics, ...added], quotable, factIndex, yen, allowedPaths, now: new Date().toISOString() });
+      const v = validateCandidates(candidates, { existing: opts.existing, auto: [...state.topics, ...added], quotable, factIndex, yen, allowedPaths, now: new Date().toISOString(), today, win });
       added.push(...v.accepted);
       result.rejected.push(...v.rejected);
       result.calls.push({ ...entry, candidates: candidates.length, accepted: v.accepted.length });
       log(`題材：呼び出し${n}（${entry.model}・${seconds}秒${spent}）：候補 ${candidates.length} 件 → 合格 ${v.accepted.length} 件`);
-      if (unusedTopics(opts.existing, [...state.topics, ...added]).length >= target) break;
+      if (selectableTopics(opts.existing, [...state.topics, ...added]).length >= target) break;
     }
 
     if (added.length > 0) {
@@ -638,7 +654,7 @@ export async function replenishTopics(opts: ReplenishOptions): Promise<Replenish
       const all = [...state.topics, ...toAdd];
       result.added = toAdd.map((t) => ({ slug: t.slug, title: t.title, category: t.category }));
       result.autoTotal = all.length;
-      result.after = unusedTopics(opts.existing, all).length;
+      result.after = selectableTopics(opts.existing, all).length;
       return { ...result, status: "added", reason: `題材を ${toAdd.length} 本足しました（書ける題材 ${result.before} → ${result.after} 本）` };
     }
     const why = result.calls.length === 0 ? "呼び出す時間がありませんでした" : result.calls.every((c) => c.error) ? "呼び出しがすべて失敗しました" : "候補がすべて検査で落ちました";

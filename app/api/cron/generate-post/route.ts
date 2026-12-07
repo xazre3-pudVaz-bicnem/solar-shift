@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import matter from "gray-matter";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { generateArticle, pickTopic, todayJst, unusedTopics, DEFAULT_MODEL, DEFAULT_REVIEW_MODEL, type GenerateResult } from "@/lib/blog-generator/generate";
+import { generateArticle, pickTopic, todayJst, selectableTopics, seasonDeferredTopics, DEFAULT_MODEL, DEFAULT_REVIEW_MODEL, type GenerateResult } from "@/lib/blog-generator/generate";
 import { auditAll, loadAuditPosts } from "@/lib/blog-generator/audit";
 import { BlobStore } from "@/lib/blog-generator/store";
 import { verifyPublishedPage, type PageCheck } from "@/lib/blog-generator/verify";
@@ -120,6 +120,8 @@ type RunResult = {
   indexNow?: string;
   /** 書ける題材の残り（この回のあと） */
   topicsLeft?: number;
+  /** 季節が合わないため、この日は選ばなかった題材（数と、先頭5本の題名）。使わないことにはせず、季節が来たら選ぶ */
+  seasonDeferred?: { count: number; titles: string[] };
   /** この実行で落ちた題材（slug）。その日の次の回は選ばない（store.draftTopicsToday） */
   failedTopics?: string[];
   /** この実行で落ちた試行（題材ごと） */
@@ -184,8 +186,8 @@ async function runTopics(startedAt: number, logs: string[]): Promise<ReplenishRe
   try {
     const existing = await store.listExisting();
     const auto = await readAutoTopics(ops, log);
-    const before = unusedTopics(existing, auto).length;
-    log(`既存記事: ${existing.length}本／書ける題材: ${before}本（自動の題材 ${auto.length}本を含む）`);
+    const before = selectableTopics(existing, auto).length;
+    log(`既存記事: ${existing.length}本／書ける題材（今日選べるもの）: ${before}本（自動の題材 ${auto.length}本を含む）`);
     // 30本以上あれば、鍵も API も使わずに終える
     if (before >= MIN_UNUSED_TOPICS) return { ...empty, status: "skipped", reason: `書ける題材が ${before} 本あるため、足しません（${MIN_UNUSED_TOPICS} 本を切ったら足す）`, before, after: before, autoTotal: auto.length };
     if (!process.env.ANTHROPIC_API_KEY) return { ...empty, reason: "ANTHROPIC_API_KEY が未設定です（Vercel の環境変数）", before, after: before, autoTotal: auto.length };
@@ -240,8 +242,11 @@ async function run(url: URL, slot: string, startedAt: number, logs: string[]): P
   try {
     const existing = await store.listExisting();
     let auto = await readAutoTopics(ops, log);
-    let left = unusedTopics(existing, auto).length;
+    let left = selectableTopics(existing, auto).length;
     log(`既存記事: ${existing.length}本／書ける題材の残り: ${left}本（自動の題材 ${auto.length}本を含む）`);
+    const deferredList = seasonDeferredTopics(existing, auto);
+    const seasonDeferred = { count: deferredList.length, titles: deferredList.slice(0, 5).map((t) => t.title) };
+    if (seasonDeferred.count > 0) log(`季節が合わないため今日は選ばない題材: ${seasonDeferred.count}本（${seasonDeferred.titles.join(" / ")}）`);
     const warnIfFewTopics = (n: number) => {
       if (n > LOW_TOPICS) return;
       const msg = `ブログの書ける題材が残り ${n} 本です。題材を足す回（/api/cron/generate-post?slot=topics）の記録（blog/runs/…-topics-…json）を確かめてください`;
@@ -272,6 +277,7 @@ async function run(url: URL, slot: string, startedAt: number, logs: string[]): P
         failedTopics: failedAttempts.map((a) => a.topic.slug),
         failedAttempts,
         topicsLeft: left,
+        seasonDeferred,
         topicsAdded,
       };
     };
@@ -302,7 +308,7 @@ async function run(url: URL, slot: string, startedAt: number, logs: string[]): P
         await recordTopicsRun(`inline:${slot}`, topicsStartedAt, added, topicLogs);
         topicsAdded = { status: added.status, reason: added.reason, added: added.added.length, ...(added.modelFallback ? { modelFallback: added.modelFallback } : {}) };
         auto = await readAutoTopics(ops, log);
-        left = unusedTopics(existing, auto).length;
+        left = selectableTopics(existing, auto).length;
         topic = pickTopic(existing, avoid, auto);
       }
       if (!topic) {
@@ -376,6 +382,7 @@ async function run(url: URL, slot: string, startedAt: number, logs: string[]): P
           attempts: generated.attempts,
           indexNow,
           topicsLeft: left - 1,
+          seasonDeferred,
           ...(failedAttempts.length > 0 ? { failedTopics: failedAttempts.map((a) => a.topic.slug), failedAttempts } : {}),
           topicsAdded,
         },

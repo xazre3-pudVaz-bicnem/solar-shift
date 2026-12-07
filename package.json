@@ -26,6 +26,7 @@
     "blog:selftest": "tsx scripts/blog-selftest.ts",
     "blog:blob-selftest": "tsx scripts/blog-blob-selftest.ts",
     "blog:topics-selftest": "tsx scripts/blog-topics-selftest.ts",
+    "blog:season-selftest": "tsx --test scripts/season-guard.test.ts",
     "facts:audit": "tsx scripts/facts-audit.ts",
     "indexnow": "node scripts/indexnow.mjs"
   },

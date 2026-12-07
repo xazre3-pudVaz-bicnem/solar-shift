@@ -13,6 +13,7 @@ import { guides } from "../../data/guides";
 import { STATIC_ROUTES } from "../routes";
 import { areasWithPage } from "../../data/areas";
 import { sources as sourceRegistry } from "../../data/sources";
+import { seasonOf, inSeason } from "./season-guard";
 
 /**
  * ブログ記事の自動生成（共通コア）。
@@ -150,21 +151,43 @@ function unusedAutoTopics(existing: ExistingPost[], auto: readonly Topic[]): Top
 }
 
 /**
+ * 季節の守り（2026-12-07 第4回）：題材の題名と検索語から季節を読み、その日に選んでよいかを返す。
+ * 季節の言葉が無い題材はいつでも選べる。選ばない題材は「使わない」ことにはせず、季節が来たら（14日前から）選ぶ。
+ * サイト固有の語：地名・店名に季節の字を含むものは SITE_SEASON_NEUTRAL に入れる。
+ * このサイトに固定の語は無い（SOLAR SHIFT・葛飾区・補助金・太陽光・蓄電池は季節語でない）。季節に結びつく事業語の追加は、依頼者の判断に回す
+ */
+const SITE_SEASON_NEUTRAL: readonly string[] = [];
+export function topicSeason(t: Pick<Topic, "title" | "intent">) {
+  return seasonOf(`${t.title} ${t.intent}`, { extraNeutral: SITE_SEASON_NEUTRAL });
+}
+export function topicInSeason(t: Pick<Topic, "title" | "intent">, dateJst: string = todayJst()): boolean {
+  return inSeason(topicSeason(t).months, dateJst, 14);
+}
+/** その日に選べる、まだ書いていない題材（補充するかの数え方はこれ） */
+export function selectableTopics(existing: ExistingPost[], auto: readonly Topic[] = [], dateJst: string = todayJst()): Topic[] {
+  return unusedTopics(existing, auto).filter((t) => topicInSeason(t, dateJst));
+}
+/** まだ書いていないが、季節が合わないためその日は選ばない題材（記録用） */
+export function seasonDeferredTopics(existing: ExistingPost[], auto: readonly Topic[] = [], dateJst: string = todayJst()): Topic[] {
+  return unusedTopics(existing, auto).filter((t) => !topicInSeason(t, dateJst));
+}
+
+/**
  * 次に書く題材。人が書いた題材（topics.ts）を先に、今までどおりの順（葛飾区に固有の題材 → 直近2本と違うカテゴリ → 日付で決定的に）で選ぶ。
  * 使い切ったら、自動の題材（auto）を古い順に選ぶ。
  * avoid … その日に検査・読み直しで落ちた題材と、同じ実行で試した題材（slug）。同じ日には選び直さない
  * （2026-12-07 の依頼者の方針「落ちた記事は出さず、別の題材で書く」。避けると何も残らなければ null → 呼び出し側が題材を足す）
  */
-export function pickTopic(existing: ExistingPost[], avoid: readonly string[] = [], auto: readonly Topic[] = []): Topic | null {
+export function pickTopic(existing: ExistingPost[], avoid: readonly string[] = [], auto: readonly Topic[] = [], dateJst: string = todayJst()): Topic | null {
   const usedIntents = existing.map((p) => p.intent).filter(Boolean);
-  const unused = topics.filter((t) => !isUsed(t, existing, usedIntents) && !avoid.includes(t.slug));
-  if (unused.length === 0) return unusedAutoTopics(existing, auto).find((t) => !avoid.includes(t.slug)) ?? null;
+  const unused = topics.filter((t) => !isUsed(t, existing, usedIntents) && !avoid.includes(t.slug) && topicInSeason(t, dateJst));
+  if (unused.length === 0) return unusedAutoTopics(existing, auto).find((t) => !avoid.includes(t.slug) && topicInSeason(t, dateJst)) ?? null;
   const local = unused.filter((t) => t.local);
   const base = local.length > 0 ? local : unused;
   const recentCategories = existing.slice(0, 2).map((p) => (p as ExistingPost & { category?: string }).category).filter(Boolean);
   const preferred = base.filter((t) => !recentCategories.includes(t.category));
   const pool = preferred.length > 0 ? preferred : base;
-  const seed = Number(todayJst().replace(/-/g, ""));
+  const seed = Number(dateJst.replace(/-/g, ""));
   return pool[seed % pool.length];
 }
 
