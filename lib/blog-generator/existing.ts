@@ -30,13 +30,27 @@ export function inFileOrder(files: { file: string; raw: string }[]): ExistingWit
     .map((f) => existingFromRaw(f.raw, f.file));
 }
 
-/** content/blog の記事ファイル（ファイル名と中身） */
-export function readPostFiles(dir = path.join(process.cwd(), "content", "blog")): { file: string; raw: string }[] {
-  if (!fs.existsSync(dir)) return [];
+/** content/blog（Vercel の関数には next.config.ts の outputFileTracingIncludes で同梱する） */
+const BLOG_DIR = path.join(process.cwd(), "content", "blog");
+
+/**
+ * content/blog の記事ファイル（ファイル名と中身）。
+ * 本番の道のり（BLOG_DIR）は決まった道のりで読む。引数の道のりのまま fs を呼ぶと、Next.js 16.4 の Turbopack が
+ * 「プロジェクト全体を関数に同梱する」と警告する（Cron の関数に public/ まで入る）。試験の別のフォルダーは同梱しない
+ */
+export function readPostFiles(dir = BLOG_DIR): { file: string; raw: string }[] {
+  if (dir === BLOG_DIR) {
+    if (!fs.existsSync(BLOG_DIR)) return [];
+    return fs
+      .readdirSync(BLOG_DIR)
+      .filter((f) => f.endsWith(".md"))
+      .map((file) => ({ file, raw: fs.readFileSync(path.join(BLOG_DIR, file), "utf8") }));
+  }
+  if (!fs.existsSync(/*turbopackIgnore: true*/ dir)) return [];
   return fs
-    .readdirSync(dir)
+    .readdirSync(/*turbopackIgnore: true*/ dir)
     .filter((f) => f.endsWith(".md"))
-    .map((file) => ({ file, raw: fs.readFileSync(path.join(dir, file), "utf8") }));
+    .map((file) => ({ file, raw: fs.readFileSync(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ dir, file), "utf8") }));
 }
 
 /**
@@ -45,6 +59,6 @@ export function readPostFiles(dir = path.join(process.cwd(), "content", "blog"))
  * draft も含めて「重複チェックの対象」にする。
  * Vercel Cron の自動投稿（2026-12-07 から）は、これに Vercel Blob の記事を足したもの（lib/blog-generator/store.ts の listExisting）を使う。
  */
-export function readExistingPosts(dir = path.join(process.cwd(), "content", "blog")): ExistingWithMeta[] {
+export function readExistingPosts(dir = BLOG_DIR): ExistingWithMeta[] {
   return inFileOrder(readPostFiles(dir));
 }
