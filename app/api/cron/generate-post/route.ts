@@ -1,12 +1,13 @@
 import { timingSafeEqual } from "node:crypto";
 import matter from "gray-matter";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { generateArticle, pickTopic, todayJst, selectableTopics, seasonDeferredTopics, DEFAULT_MODEL, DEFAULT_REVIEW_MODEL, type GenerateResult } from "@/lib/blog-generator/generate";
+import { generateArticle, pickTopic, todayJst, selectableTopics, seasonDeferredTopics, DEFAULT_DRAFT_MODEL, DEFAULT_MODEL, DEFAULT_REVIEW_MODEL, type GenerateResult } from "@/lib/blog-generator/generate";
 import { auditAll, loadAuditPosts } from "@/lib/blog-generator/audit";
 import { BlobStore } from "@/lib/blog-generator/store";
 import { verifyPublishedPage, type PageCheck } from "@/lib/blog-generator/verify";
 import { pingIndexNow } from "@/lib/blog-generator/indexnow";
-import { readAutoTopics, replenishTopics, sumTopicUsage, topicsModel, MIN_UNUSED_TOPICS, type ModelFallback, type ReplenishResult } from "@/lib/blog-generator/auto-topics";
+import { readAutoTopics, replenishTopics, sumTopicUsage, topicsModel, topicsRoles, MIN_UNUSED_TOPICS, type ModelFallback, type ReplenishResult } from "@/lib/blog-generator/auto-topics";
+import { UsageLimitError, UsageMeter, type Role, type RoleUsage } from "@/lib/blog-generator/usage";
 import type { Topic } from "@/lib/blog-generator/topics";
 import { BLOB_TAG, isBlobConfigured, runPath, vercelBlobOps, type RunStatus } from "@/lib/blog-blob";
 import { MIN_POSTS_TO_INDEX_CATEGORY } from "@/lib/blog";
@@ -32,13 +33,17 @@ import { SITE_URL, IS_PUBLIC } from "@/lib/seo";
  *   - 題材を使い切っていたら、その場で1回だけ題材を足してから書く。
  *
  * 中身は GitHub Actions 版（.github/workflows/daily-blog.yml → scripts/generate-blog-post.ts → npm run blog:audit）と同じ：
- *   題材の選び方・書くモデル（既定 claude-sonnet-5-5）・読み直すモデル（既定 claude-opus-5-5）・品質ゲート（lib/blog-generator）・
+ *   題材の選び方・品質ゲート（lib/blog-generator）・
  *   保存前の全記事の点検（lib/blog-generator/audit.ts）。毎日1本を必ず出す仕組みではない（基準を満たした日だけ公開）。
  * 認証：Authorization: Bearer CRON_SECRET（Vercel Cron が自動で付ける）。手で動かすとき：`vercel crons run /api/cron/generate-post`
  * Cron は転送を追わない・失敗しても再試行しない → 予備の回。
  * 関数の上限：チームは Pro（Fluid compute）＝ 800 秒。書く・読み直すのは 540 秒で切り上げる（generateArticle の deadlineAt）。
  * 毎回の結果は Vercel Blob の blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json に残す（公開しなかった日は原稿と理由も）。
  * ログは Vercel の Logs で "blog.daily" を検索。
+ * モデル（2026-12-09 から。定時の仕事に Opus を使わない）：最初の原稿 claude-haiku-5-5・落ちたあとの書き直し claude-sonnet-5-5・
+ * 読み直し claude-sonnet-5-5・題材 claude-haiku-5-5（effort medium）。blog.daily.result／blog.topics.result の行に、
+ * 役割（draft・rewrite・review・topics）ごとのモデル・使った量（input・output・cacheRead・cacheWrite）・費用（USD）を roles として出す。
+ * API の利用上限（usage limits・credit balance）に当たったら、送り直さず・別の題材も試さず・どの題材も「落ちた」にせず止める（code: api-usage-limit）
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -128,7 +133,23 @@ type RunResult = {
   failedAttempts?: FailedAttempt[];
   /** この実行の中で題材を足したとき（安全網で前のモデルに送り直したときは modelFallback も） */
   topicsAdded?: { status: string; reason: string; added: number; modelFallback?: ModelFallback };
+  /** 役割ごとのモデル・使った量・費用（この実行のすべての呼び出し） */
+  roles?: Partial<Record<Role, RoleUsage>>;
+  /** この実行の費用の合計（USD） */
+  cost?: number;
+  /** 依頼が受け付けられず、安全網のモデルで1回送り直した最初の記録 */
+  modelFallback?: ModelFallback;
 };
+
+/** 1回の実行の、呼び出しの記録（役割ごとの量と費用・安全網） */
+type RunInfo = { meter: UsageMeter; modelFallback?: ModelFallback };
+
+/** この実行のモデル（設定。無ければ既定） */
+const runModels = () => ({
+  draft: (process.env.ANTHROPIC_DRAFT_MODEL ?? "").trim() || DEFAULT_DRAFT_MODEL,
+  rewrite: (process.env.ANTHROPIC_MODEL ?? "").trim() || DEFAULT_MODEL,
+  review: (process.env.ANTHROPIC_REVIEW_MODEL ?? "").trim() || DEFAULT_REVIEW_MODEL,
+});
 
 const jstTime = (d: Date) => new Date(d.getTime() + 9 * 3600 * 1000).toISOString().slice(11, 19).replaceAll(":", "");
 
@@ -142,8 +163,9 @@ async function recordRun(slot: string, startedAt: number, result: RunResult, log
     at: now.toISOString(),
     slot,
     seconds: Math.round((Date.now() - startedAt) / 1000),
-    model: (process.env.ANTHROPIC_MODEL ?? "").trim() || DEFAULT_MODEL,
-    reviewModel: (process.env.ANTHROPIC_REVIEW_MODEL ?? "").trim() || DEFAULT_REVIEW_MODEL,
+    model: runModels().rewrite,
+    draftModel: runModels().draft,
+    reviewModel: runModels().review,
     ...rest,
     check,
     logs,
@@ -157,9 +179,10 @@ async function recordRun(slot: string, startedAt: number, result: RunResult, log
 async function recordTopicsRun(trigger: string, startedAt: number, result: ReplenishResult, logs: string[]) {
   if (!isBlobConfigured()) return;
   const now = new Date();
-  // input は入力の合計（キャッシュの書き込み cacheCreation・読み込み cacheRead を含む）
+  // input は入力の合計（キャッシュの書き込み cacheCreation・読み込み cacheRead を含む）。roles は役割ごとのモデル・量・費用（input はキャッシュを除く）
   const usage = sumTopicUsage(result.calls);
-  const body = { at: now.toISOString(), slot: "topics", trigger, seconds: Math.round((Date.now() - startedAt) / 1000), ...result, usageTotal: usage, logs };
+  const { roles, cost } = topicsRoles(result);
+  const body = { at: now.toISOString(), slot: "topics", trigger, seconds: Math.round((Date.now() - startedAt) / 1000), ...result, usageTotal: usage, roles, cost, logs };
   await vercelBlobOps()
     .create(runPath(todayJst(), jstTime(now), "topics", result.status), JSON.stringify(body, null, 2), "application/json")
     .catch((e) => console.warn("[blog] 題材の記録を残せませんでした", e));
@@ -204,7 +227,7 @@ async function runTopics(startedAt: number, logs: string[]): Promise<ReplenishRe
   }
 }
 
-async function run(url: URL, slot: string, startedAt: number, logs: string[]): Promise<{ result: RunResult; check?: PageCheck }> {
+async function run(url: URL, slot: string, startedAt: number, logs: string[], info: RunInfo): Promise<{ result: RunResult; check?: PageCheck }> {
   const log = (m: string) => {
     logs.push(m);
     console.log(JSON.stringify({ evt: "blog.daily", slot, msg: m }));
@@ -306,7 +329,11 @@ async function run(url: URL, slot: string, startedAt: number, logs: string[]): P
           },
         }).catch((e): ReplenishResult => ({ status: "failed", reason: `エラー：${String((e as Error)?.message ?? e).slice(0, 300)}`, before: left, after: left, added: [], rejected: [], calls: [], model: topicsModel(), autoTotal: auto.length }));
         await recordTopicsRun(`inline:${slot}`, topicsStartedAt, added, topicLogs);
+        topicsRoles(added, info.meter);
+        info.modelFallback ??= added.modelFallback;
         topicsAdded = { status: added.status, reason: added.reason, added: added.added.length, ...(added.modelFallback ? { modelFallback: added.modelFallback } : {}) };
+        // API の利用上限：書く呼び出しもせずに、この回を止める（どの題材も「落ちた」にしない）
+        if (added.usageLimit) return { result: { ...notPublished(added.reason, "api-usage-limit"), status: "failed" } };
         auto = await readAutoTopics(ops, log);
         left = selectableTopics(existing, auto).length;
         topic = pickTopic(existing, avoid, auto);
@@ -319,7 +346,16 @@ async function run(url: URL, slot: string, startedAt: number, logs: string[]): P
       if (n > 1) log(`題材${n}: 別の題材で書き直します`);
 
       const attemptStartedAt = Date.now();
-      const generated = await Promise.race([generateArticle({ existing, topic, deadlineAt: startedAt + GENERATE_BUDGET_MS, log }), hardStop]);
+      let generated: GenerateResult | "hard-stop";
+      try {
+        generated = await Promise.race([generateArticle({ existing, topic, deadlineAt: startedAt + GENERATE_BUDGET_MS, log, meter: info.meter }), hardStop]);
+      } catch (e) {
+        // API の利用上限：送り直さず・別の題材も試さず、この回を止める。この題材は「落ちた」にしない（failedTopics・avoid に入れない）
+        if (!(e instanceof UsageLimitError)) throw e;
+        log(e.message);
+        return { result: { ...notPublished(e.message, "api-usage-limit"), status: "failed" } };
+      }
+      if (generated !== "hard-stop") info.modelFallback ??= generated.modelFallback;
       const seconds = Math.round((Date.now() - attemptStartedAt) / 1000);
       longest = Math.max(longest, Date.now() - attemptStartedAt);
       if (generated === "hard-stop") return { result: { ...notPublished("関数の上限の手前で打ち切りました（この回は公開しません）", "hard-stop"), status: "failed" } };
@@ -411,7 +447,23 @@ export async function GET(req: Request) {
   if (slotParam === "topics") {
     const result = await runTopics(startedAt, logs);
     await recordTopicsRun("cron", startedAt, result, logs);
-    console.log(JSON.stringify({ evt: "blog.topics.result", status: result.status, reason: result.reason, before: result.before, after: result.after, added: result.added.length, rejected: result.rejected.length, seconds: Math.round((Date.now() - startedAt) / 1000) }));
+    const { roles, cost } = topicsRoles(result);
+    console.log(
+      JSON.stringify({
+        evt: "blog.topics.result",
+        status: result.status,
+        reason: result.reason,
+        before: result.before,
+        after: result.after,
+        added: result.added.length,
+        rejected: result.rejected.length,
+        roles,
+        cost,
+        ...(result.usageLimit ? { code: "api-usage-limit" } : {}),
+        ...(result.modelFallback ? { modelFallback: result.modelFallback } : {}),
+        seconds: Math.round((Date.now() - startedAt) / 1000),
+      }),
+    );
     return Response.json(
       { ok: result.status !== "failed", slot: "topics", status: result.status, reason: result.reason, before: result.before, after: result.after, added: result.added, rejected: result.rejected.length, calls: result.calls.length },
       { status: result.status === "failed" ? 500 : 200 },
@@ -419,9 +471,31 @@ export async function GET(req: Request) {
   }
 
   const slot = slotParam === "backup" ? "backup" : "main";
-  const { result, check } = await run(url, slot, startedAt, logs);
+  const info: RunInfo = { meter: new UsageMeter() };
+  const { result, check } = await run(url, slot, startedAt, logs, info);
+  // 役割ごとのモデル・使った量・費用（呼び出しが無かった回は空）
+  result.roles = info.meter.roles;
+  result.cost = info.meter.total;
+  if (info.modelFallback) result.modelFallback = info.modelFallback;
   await recordRun(slot, startedAt, result, logs, check);
-  console.log(JSON.stringify({ evt: "blog.daily.result", slot, status: result.status, reason: result.reason, topic: result.topic?.slug, slug: result.slug, topicsLeft: result.topicsLeft, failedTopics: result.failedTopics, seconds: Math.round((Date.now() - startedAt) / 1000) }));
+  console.log(
+    JSON.stringify({
+      evt: "blog.daily.result",
+      slot,
+      status: result.status,
+      code: result.code,
+      reason: result.reason,
+      topic: result.topic?.slug,
+      slug: result.slug,
+      topicsLeft: result.topicsLeft,
+      failedTopics: result.failedTopics,
+      models: runModels(),
+      roles: result.roles,
+      cost: result.cost,
+      ...(result.modelFallback ? { modelFallback: result.modelFallback } : {}),
+      seconds: Math.round((Date.now() - startedAt) / 1000),
+    }),
+  );
 
   // 原稿は、書いて検査するだけの回（dry）だけ応答に出す（ほかの回は Blob の記録に残す）
   const { draft, markdown, failedAttempts, ...rest } = result;

@@ -8,6 +8,7 @@ import { buildFactIndex, type FactIndex } from "./claims";
 import { loadFacts, allowedYenAmounts } from "./facts";
 import { INTENT_NEAR, numberProblems, topicProblems } from "./topic-check";
 import { takeBlobLock } from "./store";
+import { UsageLimitError, UsageMeter, rejectedRequest as sharedRejectedRequest, rethrowUsageLimit, usageLimitError, type ModelFallback, type Role, type RoleUsage } from "./usage";
 import { SEO_MAP } from "../seo-map";
 import { findPageLabel } from "../page-labels";
 import { blogCategories } from "../../data/blog-categories";
@@ -59,12 +60,12 @@ export const topicsModel = () => (process.env.ANTHROPIC_TOPICS_MODEL ?? "").trim
 /** 題材の候補の出力の上限（思考も出力に数えられる）。大きいのでストリーミングで受け取る */
 export const TOPICS_MAX_TOKENS = 64000;
 /**
- * 題材を考える呼び出しの effort（考える量）。Haiku 5.5 の既定は medium。軽いモデルにするかわりに、考える量は high にする（依頼者の方針）。
- * 思考も出力の上限に数えられる。上限に達したら（stop_reason: max_tokens）その回の出力は使わず、候補の数を半分にして1回だけ呼び直す
- * （ほかのサイトで、Haiku 5.5・high・候補20件が 64,000 のうち 63,600 トークンまで使った）。
- * 2026-12-07 の Sonnet 5.5 のときは、high のままだと考えるだけで上限 32,000 に達したので medium にしていた（下の TOPICS_PREVIOUS）
+ * 題材を考える呼び出しの effort（考える量）。2026-12-09 から medium（Haiku 5.5 の既定と同じ。それまでは high）。
+ * high は、指示の重いサイトで考える分だけで 64,000 を使い切った（ほかのサイトで、Haiku 5.5・high・候補20件が 64,000 のうち 63,600 トークン）。
+ * 思考も出力の上限に数えられる。上限に達したら（stop_reason: max_tokens）その回の出力は使わず、候補の数を半分にして1回だけ呼び直す。
+ * 2026-12-07 の Sonnet 5.5 のときも、high のままだと考えるだけで上限 32,000 に達したので medium にしていた（下の TOPICS_PREVIOUS）
  */
-export const TOPICS_EFFORT = "high" as const;
+export const TOPICS_EFFORT = "medium" as const;
 /** thinking（adaptive）と effort を渡してよいモデル（Claude 5 系。ほかのモデルに変えたときは渡さず、モデルの既定のまま） */
 export const supportsEffort = (model: string) => /^claude-(sonnet|opus|haiku)-5/.test(model);
 /**
@@ -90,8 +91,8 @@ export type RejectedTopic = { title?: string; slug?: string; reasons: string[] }
 
 /** 使ったトークン数。input は入力の合計（キャッシュに書き込んだ分・読んだ分を含む）。費用の見当のため、キャッシュの内訳も残す */
 export type TopicUsage = { input: number; output: number; cacheCreation?: number; cacheRead?: number };
-/** 安全網で、前のモデル・前の要求の形で送り直したこと（実行の記録の modelFallback） */
-export type ModelFallback = { step: string; from: string; to: string; status: number; message: string };
+/** 安全網で、前のモデル・前の要求の形で送り直したこと（実行の記録の modelFallback。usage.ts と同じ形） */
+export type { ModelFallback };
 
 export interface TopicCallResult {
   text: string;
@@ -128,14 +129,11 @@ export function topicRequest(p: { model: string; maxTokens: number; system: stri
   };
 }
 
-/** 要求そのものが断られた（400 invalid_request_error・404 not_found_error）か。安全網で送り直すのは、この2つだけ */
-export function rejectedRequest(e: unknown): { status: number; message: string } | null {
-  if (!(e instanceof Anthropic.APIError)) return null;
-  const status = typeof e.status === "number" ? e.status : 0;
-  const type = e.type ?? (e.error as { error?: { type?: string } } | undefined)?.error?.type ?? null;
-  if ((status === 400 && type === "invalid_request_error") || (status === 404 && type === "not_found_error")) return { status, message: String(e.message).slice(0, 300) };
-  return null;
-}
+/**
+ * 要求そのものが断られた（400 invalid_request_error・404 not_found_error）か。安全網で送り直すのは、この2つだけ。
+ * API の利用上限（「usage limits」「credit balance」）は 400 でも含めない（送り直さずに、その回を止める。usage.ts）
+ */
+export const rejectedRequest = sharedRejectedRequest;
 
 /**
  * 題材を考える呼び出し（題材のモデル。記事を書く呼び出しとは別の設定）。ストリーミングで受け取り、時間が来たら打ち切る。
@@ -167,19 +165,25 @@ export function anthropicTopicCall(opts: { apiKey?: string; client?: Anthropic }
     let msg: Anthropic.Message;
     if (fellBack && canFallBack) {
       used = TOPICS_PREVIOUS.model;
-      msg = await send(previous(system, user), deadline - Date.now());
+      try {
+        msg = await send(previous(system, user), deadline - Date.now());
+      } catch (e) {
+        rethrowUsageLimit(e, `題材（${step}）`);
+      }
     } else {
       try {
         msg = await send(topicRequest({ model, maxTokens, system, user }), timeoutMs);
       } catch (e) {
+        // 利用上限なら、送り直さずに止める（UsageLimitError）
         const rejected = canFallBack ? rejectedRequest(e) : null;
-        if (!rejected) throw e;
+        if (!rejected) rethrowUsageLimit(e, `題材（${step}）`);
         fellBack = { step, from: model, to: TOPICS_PREVIOUS.model, status: rejected.status, message: rejected.message };
         used = TOPICS_PREVIOUS.model;
         try {
           msg = await send(previous(system, user), deadline - Date.now());
         } catch (e2) {
-          // 送り直しも失敗した：送り直したことは記録に残す
+          // 送り直しも失敗した：送り直したことは記録に残す（利用上限なら、その回を止める）
+          if (usageLimitError(e2)) rethrowUsageLimit(e2, `題材（${step}）`);
           throw Object.assign(e2 instanceof Error ? e2 : new Error(String(e2)), { modelFallback: fellBack });
         }
       }
@@ -494,6 +498,22 @@ export interface ReplenishResult {
   autoTotal: number;
   /** 安全網：新しいモデルへの要求が断られ、前のモデル・前の要求の形で送り直したとき */
   modelFallback?: ModelFallback;
+  /** API の利用上限で止めた（送り直さず、次の呼び出しもしない。理由は「api-usage-limit：…」） */
+  usageLimit?: boolean;
+}
+
+/**
+ * 題材の呼び出しの、役割ごとの使った量と費用（Logs の blog.topics.result・記録の roles）。
+ * calls[].usage の input はキャッシュを含む合計なので、キャッシュの分を引いて数える
+ */
+export function topicsRoles(result: Pick<ReplenishResult, "calls" | "model">, meter = new UsageMeter()): { roles: Partial<Record<Role, RoleUsage>>; cost: number } {
+  for (const c of result.calls) {
+    if (!c.usage) continue;
+    const cc = c.usage.cacheCreation ?? 0;
+    const cr = c.usage.cacheRead ?? 0;
+    meter.add("topics", c.model ?? result.model, { input_tokens: Math.max(0, c.usage.input - cc - cr), output_tokens: c.usage.output, cache_creation_input_tokens: cc, cache_read_input_tokens: cr });
+  }
+  return { roles: meter.roles, cost: meter.total };
 }
 
 /** 呼び出しごとのトークン数の合計（実行の記録の usageTotal。キャッシュの書き込み・読み込みの内訳も） */
@@ -592,6 +612,11 @@ export async function replenishTopics(opts: ReplenishOptions): Promise<Replenish
         result.calls.push({ seconds: Math.round((Date.now() - startedAt) / 1000), ...(fallback ? { model: fallback.to } : {}), asked: count, error });
         log(`題材：呼び出し${n}が失敗しました（${error}）`);
         longest = Math.max(longest, Date.now() - startedAt);
+        // API の利用上限：次の呼び出しもしない（その回を止める）
+        if (e instanceof UsageLimitError) {
+          result.usageLimit = true;
+          break;
+        }
         continue;
       }
       const seconds = Math.round((Date.now() - startedAt) / 1000);
@@ -657,6 +682,7 @@ export async function replenishTopics(opts: ReplenishOptions): Promise<Replenish
       result.after = selectableTopics(opts.existing, all).length;
       return { ...result, status: "added", reason: `題材を ${toAdd.length} 本足しました（書ける題材 ${result.before} → ${result.after} 本）` };
     }
+    if (result.usageLimit) return { ...result, status: "failed", reason: `api-usage-limit：API の利用上限に達したため、題材を足せませんでした（送り直さず、次の呼び出しもしていません）` };
     const why = result.calls.length === 0 ? "呼び出す時間がありませんでした" : result.calls.every((c) => c.error) ? "呼び出しがすべて失敗しました" : "候補がすべて検査で落ちました";
     return { ...result, status: "failed", reason: `題材を足せませんでした（${why}）` };
   } finally {

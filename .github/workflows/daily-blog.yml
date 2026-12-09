@@ -16,8 +16,8 @@ name: 毎日のブログ記事を生成（GitHub Actions 版）
 # content/blog に保存して push する。通らなかった日は何も保存しない（緑のまま終わるが、理由を警告と実行の概要に出す）。
 #
 # 必要な Secrets: ANTHROPIC_API_KEY
-# 任意の Secrets: ANTHROPIC_MODEL（記事を書くモデル。既定は claude-sonnet-5-5）
-#                  ANTHROPIC_REVIEW_MODEL（公開前の読み直しに使うモデル。既定は claude-opus-5-5）
+# 任意の Secrets: ANTHROPIC_MODEL（書き直すモデル。既定は claude-sonnet-5-5。最初の原稿は ANTHROPIC_DRAFT_MODEL＝既定 claude-haiku-5-5）
+#                  ANTHROPIC_REVIEW_MODEL（公開前の読み直しに使うモデル。既定は claude-sonnet-5-5。2026-12-08 までは claude-opus-5-5）
 # 費用の目安は README の「自動ブログ」を参照（1回の実行で、書き直しと読み直しを合わせて数回モデルを呼ぶ）。
 # 次の2つは、人が手を入れるまで毎日続くので、失敗にして GitHub からのメールで知らせる
 # （2026-11-10〜12-01 は、題材切れのまま毎日「成功」で終わり、記事が止まったことに気づけなかった）。
@@ -37,7 +37,7 @@ on:
         type: boolean
         default: false
       model:
-        description: "記事を書くモデル（試すとき用。空なら Secrets の ANTHROPIC_MODEL、それも無ければ既定）"
+        description: "書き直すモデル（試すとき用。空なら Secrets の ANTHROPIC_MODEL、それも無ければ既定。最初の原稿は既定の claude-haiku-5-5）"
         type: string
         default: ""
       review_model:

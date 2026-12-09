@@ -14,8 +14,10 @@
  *
  * 環境変数
  *   ANTHROPIC_API_KEY        … 必須（fixture 時は不要）
- *   ANTHROPIC_MODEL          … 記事を書くモデル（未設定なら claude-sonnet-5-5）
- *   ANTHROPIC_REVIEW_MODEL   … 公開前の読み直しに使うモデル（未設定なら claude-opus-5-5。呼べなければ、記事と同じモデルで読み直す）
+ *   ANTHROPIC_DRAFT_MODEL    … 最初の原稿を書くモデル（未設定なら claude-haiku-5-5。2026-12-09 から）
+ *   ANTHROPIC_MODEL          … 落ちたあとの書き直しのモデル（未設定なら claude-sonnet-5-5）
+ *   ANTHROPIC_REVIEW_MODEL   … 公開前の読み直しに使うモデル（未設定なら claude-sonnet-5-5。2026-12-08 までは claude-opus-5-5。
+ *                              依頼が受け付けられなければ claude-sonnet-5 で1回読み直す）
  *   DRY_RUN=1                … 保存しない
  *   DRY_RUN_FIXTURE=path     … API を呼ばず、固定の JSON（記事）で機械の検査だけ試す
  *   DRY_RUN_REVIEW_FIXTURE=path … fixture のとき、読み直しの結果として使う JSON（省略すると読み直しは行わない）

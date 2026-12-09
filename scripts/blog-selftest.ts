@@ -200,14 +200,33 @@ async function main() {
   const rbSystem = rb.system as { cache_control?: { type?: string } }[] | undefined;
   const rbMessages = rb.messages as { role?: string }[] | undefined;
   check(
-    "読み直しの要求は変えていない（2026-12-07 夜：題材のモデルだけを替えた）：モデル・max_tokens 16,000・thinking と effort の指定なし・system にキャッシュの印・user の1件",
+    "読み直しの要求（Claude 5 系でないモデル）：モデル・max_tokens 32,000（2026-12-09 に 16,000 から）・thinking と effort の指定なし・system にキャッシュの印・user の1件",
     rb.model === "stub" &&
-      rb.max_tokens === 16000 &&
+      rb.max_tokens === 32000 &&
       Object.keys(rb).sort().join(",") === "max_tokens,messages,model,system" &&
       rbSystem?.[0]?.cache_control?.type === "ephemeral" &&
       rbMessages?.length === 1 &&
       rbMessages[0].role === "user",
     Object.keys(rb).sort().join(","),
+  );
+  // 2026-12-09 から読み直しは Sonnet 5.5（Opus 5.5 から）。考える（adaptive）・effort high を明示する。指示・合格の線は同じ
+  await reviewArticle({
+    client: replying({ stop_reason: "end_turn", content: [{ type: "text", text: load("blog-review-ok.json") }], usage }),
+    model: "claude-sonnet-5-5",
+    facts,
+    index: factIndex,
+    article: good,
+  });
+  const rs: Record<string, unknown> = reviewSent[reviewSent.length - 1] ?? {};
+  check(
+    "読み直しの要求（claude-sonnet-5-5）：max_tokens 32,000・thinking { type: adaptive }・output_config { effort: high }・system にキャッシュの印・fallbacks や temperature は送らない",
+    rs.model === "claude-sonnet-5-5" &&
+      rs.max_tokens === 32000 &&
+      Object.keys(rs).sort().join(",") === "max_tokens,messages,model,output_config,system,thinking" &&
+      JSON.stringify(rs.thinking) === '{"type":"adaptive"}' &&
+      JSON.stringify(rs.output_config) === '{"effort":"high"}' &&
+      (rs.system as { cache_control?: { type?: string } }[])[0]?.cache_control?.type === "ephemeral",
+    Object.keys(rs).sort().join(","),
   );
   check(
     "ログのキャッシュの書き方（cacheNote）：書き込み・読み込みがあれば内訳、無ければ何も足さない",
@@ -226,7 +245,7 @@ async function main() {
   } as unknown as Anthropic;
   const timedOut = await reviewArticle({ client: hanging, model: "stub", facts, index: factIndex, article: good, timeoutMs: 20 });
   check("読み直し：制限時間が来たら打ち切って「終えられなかった」として返す", !timedOut.ok && timedOut.incomplete === true && timedOut.timedOut === true);
-  // モデルを呼べなかったとき（権限・名前の誤り）は、そのまま呼び出し側へ伝える（書くモデルでの読み直しに切り替えるため）
+  // モデルを呼べなかったとき（権限・名前の誤り）は、そのまま呼び出し側へ伝える（安全網のモデルに替えるかは generateArticle が決める。blog:model-selftest）
   const failing = { messages: { stream: () => ({ abort() {}, finalMessage: async () => Promise.reject(new Error("model not found")) }) } } as unknown as Anthropic;
   const thrown = await reviewArticle({ client: failing, model: "stub", facts, index: factIndex, article: good }).then(
     () => "",

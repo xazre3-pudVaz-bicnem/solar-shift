@@ -12,7 +12,7 @@
  *   - 人が書いた題材が先
  *   - 鍵（実行中なら何もしない・15分より古い鍵は引き継ぐ）、ファイルの項目は消さない、壊れたファイルは上書きしない
  *   - 実行の記録の名前（topics・added）、その日に落ちた題材（記録の中の failedTopics も読む）、同じ日には選び直さない
- *   - 題材を考える呼び出し（2026-12-07 夜から claude-haiku-5-5）：送る要求の中身（モデル・adaptive・effort high・64,000・ストリーミング・
+ *   - 題材を考える呼び出し（2026-12-07 夜から claude-haiku-5-5。2026-12-09 から effort medium）：送る要求の中身（モデル・adaptive・effort medium・64,000・ストリーミング・
  *     キャッシュの印・temperature などを送らない）、思考のブロックが先の返答、出力の上限（max_tokens）と拒否（refusal）は失敗にして候補を使わない、
  *     上限に達したら候補を半分にして1回だけ呼び直す、安全網（400 invalid_request_error・404 not_found_error だけ、前のモデル・前の形で1回送り直し、
  *     modelFallback を記録に残す。429・5xx・時間切れ・拒否では送り直さない）
@@ -217,7 +217,7 @@ async function main() {
   check(
     `題材のモデルの既定は ${DEFAULT_TOPICS_MODEL}・effort ${TOPICS_EFFORT}・出力の上限 ${TOPICS_MAX_TOKENS}（thinking と effort は Claude 5 系だけに渡す）`,
     DEFAULT_TOPICS_MODEL === "claude-haiku-5-5" &&
-      TOPICS_EFFORT === "high" &&
+      TOPICS_EFFORT === "medium" &&
       TOPICS_MAX_TOKENS === 64000 &&
       supportsEffort("claude-haiku-5-5") &&
       supportsEffort("claude-sonnet-5-5") &&
@@ -259,8 +259,8 @@ async function main() {
     const system = body.system as { type?: string; text?: string; cache_control?: { type?: string } }[] | undefined;
     const messages = body.messages as { role?: string; content?: unknown }[] | undefined;
     check(
-      "送る要求：claude-haiku-5-5・max_tokens 64,000・thinking { type: adaptive }・output_config { effort: high }・ストリーミング（messages.stream）",
-      sent.length === 1 && body.model === "claude-haiku-5-5" && body.max_tokens === 64000 && JSON.stringify(body.thinking) === '{"type":"adaptive"}' && JSON.stringify(body.output_config) === '{"effort":"high"}',
+      "送る要求：claude-haiku-5-5・max_tokens 64,000・thinking { type: adaptive }・output_config { effort: medium }・ストリーミング（messages.stream）",
+      sent.length === 1 && body.model === "claude-haiku-5-5" && body.max_tokens === 64000 && JSON.stringify(body.thinking) === '{"type":"adaptive"}' && JSON.stringify(body.output_config) === '{"effort":"medium"}',
       shown(body),
     );
     check(
@@ -518,9 +518,9 @@ async function main() {
     ]);
     const r = await replenishTopics({ ops, existing: allWritten, maxCalls: 1, deadlineAt: DEADLINE(), call: anthropicTopicCall({ client }), facts, model: DEFAULT_TOPICS_MODEL });
     check(
-      "つないで：送るのは2回とも claude-haiku-5-5・64,000・adaptive・high、2回目の候補は8件",
+      "つないで：送るのは2回とも claude-haiku-5-5・64,000・adaptive・medium、2回目の候補は8件",
       sent.length === 2 &&
-        sent.every((b) => b.model === "claude-haiku-5-5" && b.max_tokens === 64000 && JSON.stringify(b.thinking) === '{"type":"adaptive"}' && JSON.stringify(b.output_config) === '{"effort":"high"}') &&
+        sent.every((b) => b.model === "claude-haiku-5-5" && b.max_tokens === 64000 && JSON.stringify(b.thinking) === '{"type":"adaptive"}' && JSON.stringify(b.output_config) === '{"effort":"medium"}') &&
         askedIn(String((sent[1].messages as { content?: unknown }[])[0]?.content)) === 8,
       sent.map(shown).join(" | ").slice(0, 300),
     );
@@ -565,6 +565,33 @@ async function main() {
     set(runPath(DAY, "084001", "topics", "added"), { failedTopics: ["not-a-post-topic"] });
     const drafts = await new BlobStore(ops, process.cwd()).draftTopicsToday(DAY);
     check("その日に落ちた題材：名前の題材と、記録の中の failedTopics（公開した回の、前に落ちた題材も）", drafts.join(",") === "topic-a,topic-b,topic-c,topic-e", drafts.join(","));
+  }
+
+  // ── API の利用上限（2026-12-09 の朝の 400）：送り直さず・次の呼び出しもせず・題材のファイルを書かない
+  {
+    const LIMIT = "You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.";
+    const limitError = (status = 400, type = "invalid_request_error", message = LIMIT, details?: Record<string, unknown>) => () =>
+      Anthropic.APIError.generate(status, { type: "error", error: { type, message, ...(details ? { details } : {}) } }, undefined, new Headers());
+    for (const [name, err] of [
+      ["400 usage limits", limitError()],
+      ["400 credit balance", limitError(400, "invalid_request_error", "Your credit balance is too low to access the Anthropic API.")],
+      ["429 enforced_spend_limit_reached", limitError(429, "rate_limit_error", "作り物の上限", { error_code: "enforced_spend_limit_reached" })],
+      ["402 billing_error", limitError(402, "billing_error", "作り物の支払い")],
+    ] as const) {
+      const { client, sent } = fakeClient([err, reply(ONE)]);
+      const ops = memoryBlobOps();
+      const r = await replenishTopics({ ops, existing: allWritten, maxCalls: 2, deadlineAt: DEADLINE(), call: anthropicTopicCall({ client }), facts, model: DEFAULT_TOPICS_MODEL });
+      check(
+        `利用上限（${name}）：Sonnet に送り直さず、2回目の呼び出しもしない（要求は1回）・failed・理由は api-usage-limit・題材のファイルを書かない・鍵は消える`,
+        sent.length === 1 && r.status === "failed" && r.usageLimit === true && /^api-usage-limit/.test(r.reason) && !r.modelFallback && !ops.files.has(TOPICS_STATE_PATH) && !ops.files.has(TOPICS_LOCK_PATH),
+        `${sent.length} ${r.status} ${r.reason}`,
+      );
+    }
+    // 安全網の Sonnet への送り直しで利用上限に当たっても、そこで止める（3回目は送らない）
+    const { client, sent } = fakeClient([apiError(400, "invalid_request_error"), limitError()]);
+    const r = await replenishTopics({ ops: memoryBlobOps(), existing: allWritten, maxCalls: 2, deadlineAt: DEADLINE(), call: anthropicTopicCall({ client }), facts, model: DEFAULT_TOPICS_MODEL });
+    check("安全網の送り直しで利用上限なら、そこで止める（要求は2回・api-usage-limit）", sent.length === 2 && sent[1].model === "claude-sonnet-5-5" && r.usageLimit === true && /^api-usage-limit/.test(r.reason), `${sent.length} ${r.reason}`);
+    check("どの要求も Opus に行っていない（題材）", sent.every((b) => !/opus/i.test(String(b.model))));
   }
 
   console.log(failed === 0 ? "\nALL PASSED" : `\n${failed} FAILED`);

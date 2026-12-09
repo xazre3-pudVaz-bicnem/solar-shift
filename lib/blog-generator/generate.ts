@@ -14,12 +14,16 @@ import { STATIC_ROUTES } from "../routes";
 import { areasWithPage } from "../../data/areas";
 import { sources as sourceRegistry } from "../../data/sources";
 import { seasonOf, inSeason } from "./season-guard";
+import { UsageMeter, rejectedRequest, rethrowUsageLimit, supportsAdaptive, type ApiUsage, type ModelFallback } from "./usage";
 
 /**
  * ブログ記事の自動生成（共通コア）。
  * - app/api/cron/generate-post/route.ts（Vercel Cron。2026-12-07 から本番。記事は Vercel Blob に置く）と
  *   scripts/generate-blog-post.ts（ローカル／GitHub Actions。2026-12-05 までの本番。いまは手で動かすときだけ）の両方から使う。
- * - モデルは ANTHROPIC_MODEL（書く）と ANTHROPIC_REVIEW_MODEL（読み直す）で差し替え可能。
+ * - モデルは ANTHROPIC_DRAFT_MODEL（最初の原稿）・ANTHROPIC_MODEL（書き直し）・ANTHROPIC_REVIEW_MODEL（読み直す）で差し替え可能。
+ * - 2026-12-09 から（依頼者「opus5.5で費用がかさみすぎ　考えて」）：定時の仕事に Opus を使わない。
+ *   最初の原稿は Haiku 5.5、機械の検査か読み直しで1回でも落ちたあとの書き直しは Sonnet 5.5（12/8 までと同じ要求の形）、読み直しは Sonnet 5.5。
+ *   API の利用上限（usage limits・credit balance）に当たったら、送り直さずにその回を止める（usage.ts の UsageLimitError）
  *
  * 流れ：生成 → 品質チェック → 合格したものだけ公開
  *   1. 書く        … 事実シート（docs/VERIFIED_FACTS.md）だけを根拠に、記事を JSON で書かせる
@@ -32,21 +36,45 @@ import { seasonOf, inSeason } from "./season-guard";
  */
 
 /**
- * 記事を書くモデルの既定値（ANTHROPIC_MODEL で変えられる）。
+ * 書き直すモデルの既定値（ANTHROPIC_MODEL で変えられる）。その記事が機械の検査か読み直しで1回でも落ちたあとの書き直しは、すべてこのモデル。
+ * 要求の形は 2026-12-08 まで記事を書いていたときとまったく同じ（max_tokens 32,000・thinking と effort の指定なし＝モデルの既定・事実シートにキャッシュの印）。
  * 同じ題材・同じ読み直しで、実際のモデルを比べて決めた（2026-10-02）。
  *   claude-haiku-4-5  … 5回書き直しても通らなかった（3回試して3回とも）。誤字（「葛飺区」「急わせる」）と、
  *                        事実シートに無い補足が毎回入り、読み直しで8件前後の指摘が入れ替わるだけだった
  *   claude-sonnet-5-5 … 読み直しの指摘は毎回1件で、4回目に合格。記事を読んでも、根拠と出どころが揃っていた
- * 安いモデルで書いて毎日落ちるより、通る記事を書けるモデルを使う（1回の実行の目安は README に記載）。
+ * そのため、最初の原稿だけを安い Haiku 5.5 にし、1回でも落ちたら通る記事を書ける Sonnet 5.5 で直す（2026-12-09 から）。
  */
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 /**
- * 公開前の読み直しに使うモデルの既定値（ANTHROPIC_REVIEW_MODEL で変えられる）。
- * 書くモデルと同じ軽いモデルで読み直すと、根拠のない理由づけや、対応エリアを広げた書き方を見逃した（実際に試して分かった）。
- * ここが公開の最後の関門なので、書くモデルより上のモデルを使う（そのぶん、読み直し1回の時間と費用は、書く1回より大きい）。
- * このモデルを呼べなかったとき（権限・名前の誤りなど）は、書くモデルで読み直す。
+ * 最初の原稿（試行1）を書くモデルの既定値（ANTHROPIC_DRAFT_MODEL で変えられる。2026-12-09 から。それまでは DEFAULT_MODEL）。
+ * 考える（adaptive）・effort high・max_tokens 64,000・ストリーミング。fallbacks は送らない（Haiku 5.5 には無く 400）。
+ * キャッシュの印も付けない（同じ実行の中で、同じ Haiku が5分以内に同じ前半を読み直すことがほとんど無い。書き込みの 1.25 倍が無駄になる）。
+ * 依頼が受け付けられなかったとき（400 invalid_request_error・404 not_found_error）は、1回だけ DEFAULT_MODEL の書き直しの形で書く（安全網）。
+ * 入力が 100K トークンを超える見込みのとき（Haiku 5.5 は 5 倍の料金）は、はじめから DEFAULT_MODEL で書く（DRAFT_PROMPT_TOKEN_LIMIT）
  */
-export const DEFAULT_REVIEW_MODEL = "claude-opus-5-5";
+export const DEFAULT_DRAFT_MODEL = "claude-haiku-5-5";
+export const DRAFT_MAX_TOKENS = 64000;
+export const DRAFT_EFFORT = "high" as const;
+/**
+ * 最初の原稿の入力（system＋user）が、この見込みのトークン数を超えたら Haiku 5.5 を使わない（100K 超は料金が5倍）。
+ * 見込みは文字数 × 1.0（2026-12-08 の実測：事実シートを含む system 61,794 字 ≒ 54,286 トークン＝1字あたり約 0.88。余裕を見て 1.0）
+ */
+export const DRAFT_PROMPT_TOKEN_LIMIT = 100_000;
+const estimateTokens = (text: string) => Math.ceil(text.length * 1.0);
+/** 最初の原稿を draftModel で書いてよいか（Haiku は、入力の見込みが DRAFT_PROMPT_TOKEN_LIMIT 以下のときだけ） */
+export function draftFits(prompt: string, draftModel: string): boolean {
+  return !/^claude-haiku/.test(draftModel) || estimateTokens(prompt) <= DRAFT_PROMPT_TOKEN_LIMIT;
+}
+/**
+ * 公開前の読み直しに使うモデルの既定値（ANTHROPIC_REVIEW_MODEL で変えられる）。2026-12-09 から claude-sonnet-5-5（それまで claude-opus-5-5）。
+ * 指示・合格の線・回数は Opus のときと同じ。考える（adaptive）・effort high（Opus では指定なし）・max_tokens 32,000・ストリーミング。
+ * 書くモデルと同じ軽いモデル（Haiku）で読み直すと、根拠のない理由づけや、対応エリアを広げた書き方を見逃した（実際に試して分かった）。
+ * 依頼が受け付けられなかったとき（400・404）だけ、REVIEW_FALLBACK_MODEL で1回読み直す（Opus には行かない）
+ */
+export const DEFAULT_REVIEW_MODEL = "claude-sonnet-5-5";
+export const REVIEW_EFFORT = "high" as const;
+/** 読み直しの安全網（同じ要求の形。Sonnet 5 は adaptive・effort を受け付ける） */
+export const REVIEW_FALLBACK_MODEL = "claude-sonnet-5";
 /** 品質ゲートの版。検査の内容を変えたら上げる（記事の frontmatter に残る） */
 export const QUALITY_GATE_VERSION = 6;
 const HISTORY_SIZE = 40;
@@ -70,9 +98,14 @@ export interface GenerateResult {
   markdown?: string;
   errors?: string[];
   attempts: number;
+  /** 書き直しのモデル（最初の原稿は draftModel） */
   model: string;
+  /** 最初の原稿のモデル（2026-12-09 から） */
+  draftModel?: string;
   /** 公開しなかったとき：読み直しまで進んだ最後の原稿（保存はしない。試すときに、何が落とされたのかを読むため） */
   draft?: string;
+  /** 依頼が受け付けられず、安全網のモデルで1回送り直した最初の記録 */
+  modelFallback?: ModelFallback;
 }
 
 /**
@@ -332,8 +365,9 @@ export interface ReviewResult {
  * 読み直しの出力の上限。上位のモデルは、答えを書く前の思考も出力として数えるので、余裕を持たせる
  * （4,096 のときは、思考だけで上限に達して、結果の JSON が途中で切れた）。
  * 上限は「ここまでは使ってよい」という歯止めで、実際に使う量は記事の長さで決まる。
+ * 2026-12-09：読み直しを Sonnet 5.5（effort high）に移すときに 16,000 → 32,000（読み直しの決まり：32,000 以上・ストリーミング）
  */
-const REVIEW_MAX_TOKENS = 16000;
+export const REVIEW_MAX_TOKENS = 32000;
 
 /** 読み直しで、運営者から確認した内容（事実シートの「サービス」の節。出典URLなし）を指すときの source の値 */
 export const OPERATOR_SOURCE = "operator";
@@ -419,6 +453,8 @@ export async function reviewArticle(opts: {
   fixture?: string;
   /** この時間（ミリ秒）が過ぎたら、読み直しを打ち切る。実行時間に上限のある場所から呼ぶときに渡す */
   timeoutMs?: number;
+  /** 呼び出し1回ごとの使った量（答えたモデルと usage。費用の記録に使う） */
+  onUsage?: (model: string, usage: ApiUsage) => void;
 }): Promise<ReviewResult> {
   let text = opts.fixture;
   let usage: ReviewResult["usage"];
@@ -427,10 +463,12 @@ export async function reviewArticle(opts: {
 
   if (text === undefined) {
     // 出力の上限を大きく取るので、ストリーミングで受け取る（長い応答で接続が切れるのを避ける）。結果は finalMessage() でまとめて受け取る。
-    // 事実シートを含む system は読み直しのたびに同じなので、キャッシュさせる（同じ回の2度目からの読み直しが安く・速くなる）
+    // 事実シートを含む system は読み直しのたびに同じなので、キャッシュさせる（同じ回の2度目からの読み直しが安く・速くなる。記事は印のあと＝user）。
+    // Claude 5 系には、考える（adaptive）と effort high を明示する（2026-12-09 に Opus 5.5 → Sonnet 5.5。指示と合格の線は同じ）
     const stream = opts.client.messages.stream({
       model: opts.model,
       max_tokens: REVIEW_MAX_TOKENS,
+      ...(supportsAdaptive(opts.model) ? { thinking: { type: "adaptive" as const }, output_config: { effort: REVIEW_EFFORT } } : {}),
       system: [
         {
           type: "text",
@@ -451,13 +489,15 @@ export async function reviewArticle(opts: {
     } finally {
       clearTimeout(timer);
     }
+    opts.onUsage?.(response.model || opts.model, response.usage);
     usage = {
       input: response.usage.input_tokens + (response.usage.cache_creation_input_tokens ?? 0) + (response.usage.cache_read_input_tokens ?? 0),
       output: response.usage.output_tokens,
       cacheCreation: response.usage.cache_creation_input_tokens ?? 0,
       cacheRead: response.usage.cache_read_input_tokens ?? 0,
     };
-    if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") {
+    // 最後まで書き終えた返答（end_turn）だけを読む。拒否・出力の上限・途中で止まった返答は「読み直しを終えられなかった」
+    if (response.stop_reason !== "end_turn") {
       return unfinished(`読み直しを完了できませんでした（${response.stop_reason}）`);
     }
     text = response.content
@@ -550,9 +590,16 @@ export function toMarkdown(article: GeneratedArticle, topic: Topic, slug: string
 export interface GenerateOptions {
   existing: ExistingPost[];
   apiKey?: string;
+  /** 書き直しのモデル（未指定なら ANTHROPIC_MODEL、それも無ければ DEFAULT_MODEL） */
   model?: string;
-  /** 読み直しに使うモデル（未指定なら ANTHROPIC_REVIEW_MODEL、それも無ければ記事と同じモデル） */
+  /** 最初の原稿のモデル（未指定なら ANTHROPIC_DRAFT_MODEL、それも無ければ DEFAULT_DRAFT_MODEL） */
+  draftModel?: string;
+  /** 読み直しに使うモデル（未指定なら ANTHROPIC_REVIEW_MODEL、それも無ければ DEFAULT_REVIEW_MODEL） */
   reviewModel?: string;
+  /** 試験用：API の代わり（作り物のクライアント）。既定は本物 */
+  client?: Anthropic;
+  /** 役割ごとの使った量と費用を足していく先（Cron の1回の実行で1つ） */
+  meter?: UsageMeter;
   /** API を呼ばずに固定レスポンスで検証だけ行う（テスト用） */
   fixture?: string;
   /** fixture のとき、読み直しの結果として使う JSON（省略すると、読み直しは行わず機械の検査だけ） */
@@ -588,9 +635,14 @@ const WRITE_MAX_TOKENS = 32000;
 
 export async function generateArticle(opts: GenerateOptions): Promise<GenerateResult> {
   const log = opts.log ?? (() => {});
+  // 書き直し（1回でも落ちたあと）のモデル
   const model = (opts.model ?? process.env.ANTHROPIC_MODEL ?? "").trim() || DEFAULT_MODEL;
-  // 読み直しに使うモデル。呼べなかったときは、書くモデルに切り替える（その実行のあいだ）
+  // 最初の原稿のモデル
+  const draftModel = (opts.draftModel ?? process.env.ANTHROPIC_DRAFT_MODEL ?? "").trim() || DEFAULT_DRAFT_MODEL;
+  // 読み直しに使うモデル。依頼が受け付けられなかったときは、REVIEW_FALLBACK_MODEL に切り替える（その記事のあいだ）
   let reviewModel = (opts.reviewModel ?? process.env.ANTHROPIC_REVIEW_MODEL ?? "").trim() || DEFAULT_REVIEW_MODEL;
+  const meter = opts.meter ?? new UsageMeter();
+  let modelFallback: ModelFallback | undefined;
   const existing = opts.existing;
 
   // 既存の記事と検索意図が近い題材は、新しく書かない（その記事の更新で受ける）。どれが当たったかをログに残す
@@ -608,13 +660,22 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
   const pillarLinks = blogCategories.find((c) => c.slug === topic.category)?.pillarLinks ?? [];
   const ctx = { intent: topic.intent, existing, reservedIntents, allowedPaths, allowedSourceUrls: sourceUrls, factIndex, requiredLinks: topic.links, pillarLinks };
 
-  const client = opts.fixture ? null : new Anthropic({ apiKey: opts.apiKey ?? process.env.ANTHROPIC_API_KEY });
+  const client = opts.fixture ? null : (opts.client ?? new Anthropic({ apiKey: opts.apiKey ?? process.env.ANTHROPIC_API_KEY }));
   const system = buildSystemPrompt(facts);
-  const messages: Anthropic.MessageParam[] = [{ role: "user", content: buildUserPrompt(topic, existing, allowedPaths, sourceUrls) }];
+  const userPrompt = buildUserPrompt(topic, existing, allowedPaths, sourceUrls);
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: userPrompt }];
+  // 最初の原稿を draftModel（Haiku 5.5）で書くか。入力が 100K トークンを超える見込みなら（Haiku は料金が5倍）、はじめから書き直しのモデルで書く
+  let useDraftModel = draftModel !== model;
+  if (useDraftModel && !draftFits(system + userPrompt, draftModel)) {
+    useDraftModel = false;
+    log(`最初の原稿の入力が約 ${estimateTokens(system + userPrompt).toLocaleString("en-US")} トークンの見込みで 100K を超えるため、${draftModel} ではなく ${model} で書きます（100K 超は料金が5倍）`);
+  }
 
   let lastErrors: string[] = [];
   let lastDraft: string | undefined;
   const remaining = () => (opts.deadlineAt === undefined ? Number.POSITIVE_INFINITY : opts.deadlineAt - Date.now());
+  /** 結果に共通の項目（モデルと安全網の記録） */
+  const info = () => ({ model, draftModel: useDraftModel ? draftModel : model, ...(modelFallback ? { modelFallback } : {}) });
   const outOfTime = (attempts: number): GenerateResult => ({
     status: "skipped",
     code: "timeout",
@@ -622,8 +683,34 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
     topic,
     errors: lastErrors,
     attempts,
-    model,
+    ...info(),
     draft: lastDraft,
+  });
+  /** 1回の呼び出し（ストリーミング）。制限時間があるときは、残り時間が尽きたところで打ち切る（"timeout"。関数の上限で止まって、記録が残らないのを避ける） */
+  const send = async (body: Anthropic.MessageStreamParams): Promise<Anthropic.Message | "timeout"> => {
+    const stream = client!.messages.stream(body);
+    const timer = opts.deadlineAt === undefined ? undefined : setTimeout(() => stream.abort(), Math.max(0, remaining()));
+    try {
+      return await stream.finalMessage();
+    } catch (e) {
+      if (e instanceof Anthropic.APIUserAbortError) return "timeout";
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  /**
+   * 書き直し（と、最初の原稿の安全網）の要求：2026-12-08 まで記事を書いていたときとまったく同じ形。
+   * 事実シートを含む system は試行のたびに同じなので、キャッシュさせる（2回目からの書き直しが読み込みで安く・速くなる）
+   */
+  const rewriteRequest = (): Anthropic.MessageStreamParams => ({ model, max_tokens: WRITE_MAX_TOKENS, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages });
+  /** 最初の原稿の要求（Haiku 5.5）：考える（adaptive）・effort high・64,000。fallbacks・キャッシュの印・temperature などは送らない */
+  const draftRequest = (): Anthropic.MessageStreamParams => ({
+    model: draftModel,
+    max_tokens: DRAFT_MAX_TOKENS,
+    ...(supportsAdaptive(draftModel) ? { thinking: { type: "adaptive" as const }, output_config: { effort: DRAFT_EFFORT } } : {}),
+    system: [{ type: "text", text: system }],
+    messages,
   });
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
@@ -635,33 +722,52 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
         log(`試行${attempt}: 残り時間が足りないため、ここで終えます`);
         return outOfTime(attempt - 1);
       }
-      // 事実シートを含む system は試行のたびに同じなので、キャッシュさせる（書き直しの呼び出しが安く・速くなる）
+      // 試行1（最初の原稿）は Haiku 5.5。機械の検査か読み直しで落ちたあと（試行2〜）は、すべて Sonnet 5.5 の書き直し（12/8 までと同じ形）
       const writeStartedAt = Date.now();
-      const stream = client!.messages.stream({ model, max_tokens: WRITE_MAX_TOKENS, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages });
-      // 制限時間があるときは、残り時間が尽きたところで打ち切る（関数の上限で止まって、記録が残らないのを避ける）
-      const timer = opts.deadlineAt === undefined ? undefined : setTimeout(() => stream.abort(), Math.max(0, remaining()));
-      let response: Anthropic.Message;
+      const draftCall = attempt === 1 && useDraftModel;
+      const role = attempt === 1 ? ("draft" as const) : ("rewrite" as const);
+      const step = `試行${attempt}（${role === "draft" ? "最初の原稿" : "書き直し"}）`;
+      let usedModel = draftCall ? draftModel : model;
+      let response: Anthropic.Message | "timeout";
       try {
-        response = await stream.finalMessage();
+        response = await send(draftCall ? draftRequest() : rewriteRequest());
       } catch (e) {
-        if (e instanceof Anthropic.APIUserAbortError) {
-          log(`試行${attempt}: 制限時間内に書き終わらなかったため、打ち切りました`);
-          return outOfTime(attempt - 1);
+        // 安全網：最初の原稿の依頼が受け付けられなかったとき（400・404）だけ、書き直しのモデル・形で1回書く。利用上限ならその回を止める
+        const rejected = draftCall ? rejectedRequest(e) : null;
+        if (!rejected) rethrowUsageLimit(e, step);
+        modelFallback ??= { step, from: draftModel, to: model, status: rejected.status, message: rejected.message };
+        log(`${step}: ${draftModel} が依頼を受け付けなかったため（${rejected.status}）、${model} の書き直しの形で1回書きます（${rejected.message.slice(0, 160)}）`);
+        console.error(JSON.stringify({ evt: "blog.modelFallback", ...modelFallback }));
+        useDraftModel = false;
+        usedModel = model;
+        try {
+          response = await send(rewriteRequest());
+        } catch (e2) {
+          rethrowUsageLimit(e2, step);
         }
-        throw e;
-      } finally {
-        clearTimeout(timer);
       }
+      if (response === "timeout") {
+        log(`試行${attempt}: 制限時間内に書き終わらなかったため、打ち切りました`);
+        return outOfTime(attempt - 1);
+      }
+      const answered = response.model || usedModel;
+      const cost = meter.add(role, answered, response.usage);
       const writeInput = response.usage.input_tokens + (response.usage.cache_creation_input_tokens ?? 0) + (response.usage.cache_read_input_tokens ?? 0);
-      log(`試行${attempt}（${model}）: 入力 ${writeInput.toLocaleString("en-US")}${cacheNote(response.usage.cache_creation_input_tokens, response.usage.cache_read_input_tokens)} / 出力 ${response.usage.output_tokens.toLocaleString("en-US")} トークン・${Math.round((Date.now() - writeStartedAt) / 1000)}秒`);
+      log(`試行${attempt}（${answered}）: 入力 ${writeInput.toLocaleString("en-US")}${cacheNote(response.usage.cache_creation_input_tokens, response.usage.cache_read_input_tokens)} / 出力 ${response.usage.output_tokens.toLocaleString("en-US")} トークン・${Math.round((Date.now() - writeStartedAt) / 1000)}秒・$${cost.toFixed(4)}`);
       if (response.stop_reason === "refusal") {
-        return { status: "skipped", code: "refusal", reason: "モデルが生成を拒否しました", topic, attempts: attempt, model };
+        return { status: "skipped", code: "refusal", reason: "モデルが生成を拒否しました", topic, attempts: attempt, ...info() };
+      }
+      // 最後まで書き終えた返答（end_turn）だけを使う。出力の上限（max_tokens）などで止まった原稿は、検査にも保存にも回さない。
+      // その試行は落ちたものとして、次の試行（書き直しのモデル）が同じ依頼から書き直す（切れた原稿は会話に残さない）
+      if (response.stop_reason !== "end_turn") {
+        lastErrors = [`出力が最後まで書かれていません（stop_reason=${response.stop_reason}）`];
+        log(`試行${attempt}: ${lastErrors[0]}。この原稿は使いません`);
+        continue;
       }
       text = response.content
         .filter((b): b is Anthropic.TextBlock => b.type === "text")
         .map((b) => b.text)
         .join("");
-      if (response.stop_reason === "max_tokens") log("警告: max_tokens に達しました");
     }
 
     let article: GeneratedArticle;
@@ -693,24 +799,36 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
       const reviewing = article;
       const startedAt = Date.now();
       // 制限時間があるときは、残り時間が尽きたところで読み直しを打ち切る
-      const runReview = (reviewWith: string) =>
-        reviewArticle({
-          client: client as Anthropic,
-          model: reviewWith,
-          facts,
-          index: factIndex,
-          article: reviewing,
-          fixture: opts.reviewFixture,
-          timeoutMs: opts.deadlineAt === undefined ? undefined : remaining(),
-        });
+      const reviewStep = `試行${attempt}（読み直し）`;
+      // 利用上限なら、送り直さずにその回を止める（UsageLimitError）
+      const runReview = async (reviewWith: string): Promise<ReviewResult> => {
+        try {
+          return await reviewArticle({
+            client: client as Anthropic,
+            model: reviewWith,
+            facts,
+            index: factIndex,
+            article: reviewing,
+            fixture: opts.reviewFixture,
+            timeoutMs: opts.deadlineAt === undefined ? undefined : remaining(),
+            onUsage: (m, u) => void meter.add("review", m, u),
+          });
+        } catch (e) {
+          rethrowUsageLimit(e, reviewStep);
+        }
+      };
       let review: ReviewResult;
       try {
         review = await runReview(reviewModel);
       } catch (e) {
-        // 読み直し用のモデルを呼べなかった（権限が無い・名前が違うなど）。書くモデルで読み直す
-        if (reviewModel === model) throw e;
-        log(`読み直し: ${reviewModel} を呼べなかったため、${model} で読み直します（${(e as Error).message.slice(0, 120)}）`);
-        reviewModel = model;
+        // 安全網：読み直しの依頼が受け付けられなかったとき（400 invalid_request_error・404 not_found_error）だけ、
+        // REVIEW_FALLBACK_MODEL（claude-sonnet-5。同じ形）で1回読み直す。Opus には行かない。この記事の残りの読み直しも同じモデル
+        const rejected = rejectedRequest(e);
+        if (!rejected || reviewModel === REVIEW_FALLBACK_MODEL) throw e;
+        modelFallback ??= { step: reviewStep, from: reviewModel, to: REVIEW_FALLBACK_MODEL, status: rejected.status, message: rejected.message };
+        log(`読み直し: ${reviewModel} が依頼を受け付けなかったため（${rejected.status}）、${REVIEW_FALLBACK_MODEL} で1回読み直します（${rejected.message.slice(0, 120)}）`);
+        console.error(JSON.stringify({ evt: "blog.modelFallback", step: reviewStep, from: reviewModel, to: REVIEW_FALLBACK_MODEL, status: rejected.status, message: rejected.message }));
+        reviewModel = REVIEW_FALLBACK_MODEL;
         review = await runReview(reviewModel);
       }
       // 読み直しを最後まで終えられなかった（出力が上限に達した・結果を解析できなかった）。記事の出来とは関係が無いので、
@@ -729,7 +847,7 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
         log(`読み直し: 終えられませんでした（${review.errors[0]}${spent}）`);
         lastErrors = review.errors;
         if (review.timedOut) return outOfTime(attempt);
-        return { status: "skipped", code: "review-incomplete", reason: "公開前の読み直しを終えられませんでした（この回は公開しません）", topic, errors: review.errors, attempts: attempt, model };
+        return { status: "skipped", code: "review-incomplete", reason: "公開前の読み直しを終えられませんでした（この回は公開しません）", topic, errors: review.errors, attempts: attempt, ...info() };
       }
       if (!review.ok) {
         errors = review.errors;
@@ -750,7 +868,7 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
       const chars = countChars(article.body);
       const markdown = toMarkdown(article, topic, slug, date, compactClaims(claims), { gate: QUALITY_GATE_VERSION, checkedAt: date, chars, scores: formatQuality(checked.scores), reviewer });
       log(`合格（${chars}字・主張 ${claims.length} 件）: ${article.title}`);
-      return { status: "generated", topic, slug, filename: `${date}-${slug}.md`, markdown, attempts: attempt, model };
+      return { status: "generated", topic, slug, filename: `${date}-${slug}.md`, markdown, attempts: attempt, ...info() };
     }
     lastErrors = errors;
     // 落ちた原稿（機械の検査・読み直しのどちらでも）。保存はせず、実行の記録にだけ残す
@@ -769,5 +887,5 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
     messages.push({ role: "assistant", content: text }, { role: "user", content: `${request}\n${errors.map((e) => `- ${e}`).join("\n")}` });
   }
 
-  return { status: "skipped", code: "quality", reason: "品質ゲートを通過できませんでした（この回は公開しません）", topic, errors: lastErrors, attempts: MAX_ATTEMPTS, model, draft: lastDraft };
+  return { status: "skipped", code: "quality", reason: "品質ゲートを通過できませんでした（この回は公開しません）", topic, errors: lastErrors, attempts: MAX_ATTEMPTS, ...info(), draft: lastDraft };
 }
