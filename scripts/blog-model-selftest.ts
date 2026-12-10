@@ -14,6 +14,8 @@
  *   - API の利用上限（usage limits・credit balance・429 enforced_spend_limit_reached・402）→ 送り直さず UsageLimitError（code api-usage-limit）
  *   - 入力が 100K トークンを超える見込みなら、はじめから Sonnet 5.5 で書く（Haiku 5.5 は 100K 超で料金が5倍）
  *   - 役割（draft・rewrite・review）ごとのモデル・使った量・費用（UsageMeter）
+ *   - 2026-12-10 から：事実シートは題材に関係する節だけ（fact-subset.ts）。最初の原稿・書き直し・読み直しに同じ部分集合。
+ *     書き直しは、会話の最後の user の発言にもキャッシュの印（次の書き直しが前の会話を読める）。factsUsed が事実シートに無い題材は API を呼ばずに保留
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -21,6 +23,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import {
   buildSystemPrompt,
   draftFits,
+  markLastUserTurn,
   generateArticle,
   DEFAULT_DRAFT_MODEL,
   DEFAULT_MODEL,
@@ -31,7 +34,8 @@ import {
 } from "../lib/blog-generator/generate";
 import { DEFAULT_TOPICS_MODEL, TOPICS_PREVIOUS } from "../lib/blog-generator/auto-topics";
 import { readExistingPosts } from "../lib/blog-generator/existing";
-import { loadFacts } from "../lib/blog-generator/facts";
+import { loadFacts, allowedSourceUrls } from "../lib/blog-generator/facts";
+import { selectFacts } from "../lib/blog-generator/fact-subset";
 import { callCost, rejectedRequest, usageLimitError, UsageLimitError, UsageMeter, type ApiUsage } from "../lib/blog-generator/usage";
 import type { Topic } from "../lib/blog-generator/topics";
 
@@ -134,14 +138,34 @@ const json = (v: unknown) => JSON.stringify(v);
 const FORBIDDEN = ["temperature", "top_p", "top_k", "fallbacks", "stop_sequences", "tools", "tool_choice", "budget_tokens"];
 const clean = (b: Sent | undefined) => FORBIDDEN.every((k) => !(k in (b ?? {}))) && !json(b?.thinking ?? null).includes("budget_tokens");
 const roles = (m: Sent["messages"]) => (m ?? []).map((x) => x.role).join(",");
+/** 発言の文字（キャッシュの印を付けた発言は、文字のブロックの配列になっている） */
+const textOf = (c: unknown) => (Array.isArray(c) ? (c as { text?: string }[]).map((b) => b.text ?? "").join("") : String(c));
+/** 印を外した会話（比べるため。文字列にそろえる） */
+const plain = (m: Sent["messages"]) => (m ?? []).map((x) => ({ role: x.role, content: textOf(x.content) }));
+/** キャッシュの印は、会話の最後の user の発言（1つの文字のブロック）だけに付いている（2026-12-10 から） */
+function lastUserMarked(m: Sent["messages"]): boolean {
+  const list = m ?? [];
+  return (
+    list.length > 0 &&
+    list.every((x, i) =>
+      i === list.length - 1
+        ? x.role === "user" && Array.isArray(x.content) && x.content.length === 1 && json((x.content[0] as { cache_control?: unknown }).cache_control) === '{"type":"ephemeral"}'
+        : !json(x.content).includes("cache_control"),
+    )
+  );
+}
 
-/** 2026-12-08 まで記事を書いていたときと同じ形（書き直し）：max_tokens 32,000・thinking と effort の指定なし・事実シートにキャッシュの印 */
+/**
+ * 2026-12-08 まで記事を書いていたときと同じ形（書き直し）：max_tokens 32,000・thinking と effort の指定なし・事実シートにキャッシュの印。
+ * 2026-12-10 から、会話の最後の user の発言にもキャッシュの印（ほかの発言には付けない）
+ */
 function isRewriteShape(b: Sent | undefined, systemText: string): boolean {
   return (
     b?.model === "claude-sonnet-5-5" &&
     keys(b) === "max_tokens,messages,model,system" &&
     b.max_tokens === 32000 &&
-    json(b.system) === json([{ type: "text", text: systemText, cache_control: { type: "ephemeral" } }])
+    json(b.system) === json([{ type: "text", text: systemText, cache_control: { type: "ephemeral" } }]) &&
+    lastUserMarked(b.messages)
   );
 }
 /** 読み直しの形：max_tokens 32,000・adaptive・effort high・事実シートにキャッシュの印・user の1件 */
@@ -173,8 +197,12 @@ async function run(replies: ((body: Sent) => unknown)[], extra: Partial<Paramete
 }
 
 async function main() {
-  const facts = loadFacts();
+  // 事実シートは、題材に関係する節だけ（2026-12-10 から）。最初の原稿・書き直し・読み直しは、この同じ部分集合
+  const fullFacts = loadFacts();
+  const subset = selectFacts(fullFacts, TOPIC);
+  const facts = subset.text;
   const system = buildSystemPrompt(facts);
+  const fullSystem = buildSystemPrompt(fullFacts);
 
   // ── 既定のモデル
   check(
@@ -227,7 +255,7 @@ async function main() {
     check("書き直しの要求：claude-sonnet-5-5・2026-12-08 までと同じ形（max_tokens 32,000・thinking と effort なし・事実シートにキャッシュの印）", isRewriteShape(w, system), keys(w));
     check(
       "書き直しの会話：最初の依頼・Haiku の原稿・指摘された文だけを直す依頼（user・assistant・user）",
-      roles(w?.messages) === "user,assistant,user" && json(w?.messages?.[0]) === json(sent[0].messages?.[0]) && w?.messages?.[1]?.content === GOOD && /読み直し/.test(String(w?.messages?.[2]?.content)),
+      roles(w?.messages) === "user,assistant,user" && json(w?.messages?.[0]) === json(sent[0].messages?.[0]) && w?.messages?.[1]?.content === GOOD && /読み直し/.test(textOf(w?.messages?.[2]?.content)),
       roles(w?.messages),
     );
     check("2回目の読み直し：同じモデル・同じ形・同じ前半（system が1字も変わらない＝キャッシュを読める）", isReviewShape(sent[3]) && json(sent[3].system) === json(sent[1].system));
@@ -247,7 +275,7 @@ async function main() {
     check("機械の検査で落ちた原稿は読み直さずに書き直す（Haiku → Sonnet 5.5 → 読み直し・呼び出し3回）", result?.status === "generated" && result.attempts === 2 && sent.length === 3 && isReviewShape(sent[2]), `${result?.status} ${sent.length}`);
     check(
       "機械の検査のあとの書き直し：12/8 までと同じ形・会話は user・assistant（Haiku の原稿）・user（問題の一覧）",
-      isRewriteShape(sent[1], system) && roles(sent[1]?.messages) === "user,assistant,user" && sent[1]?.messages?.[1]?.content === BAD && /前回の記事には次の問題がありました/.test(String(sent[1]?.messages?.[2]?.content)),
+      isRewriteShape(sent[1], system) && roles(sent[1]?.messages) === "user,assistant,user" && sent[1]?.messages?.[1]?.content === BAD && /前回の記事には次の問題がありました/.test(textOf(sent[1]?.messages?.[2]?.content)),
       keys(sent[1]),
     );
   }
@@ -262,7 +290,7 @@ async function main() {
   {
     const { result, sent, meter, logs } = await run([msg(GOOD, U.draft, "max_tokens"), msg(GOOD, U.rewrite), msg(REVIEW_OK, U.review)]);
     check("max_tokens の原稿は、JSON として読めても使わない → 試行2で Sonnet 5.5 が書いて公開", result?.status === "generated" && result.attempts === 2 && sent.length === 3, `${result?.status} ${result?.attempts}`);
-    check("max_tokens のあとの書き直し：12/8 までと同じ形・切れた原稿は会話に入れない（user の1件＝最初の依頼のまま）", isRewriteShape(sent[1], system) && roles(sent[1]?.messages) === "user" && json(sent[1]?.messages) === json(sent[0]?.messages), roles(sent[1]?.messages));
+    check("max_tokens のあとの書き直し：12/8 までと同じ形・切れた原稿は会話に入れない（user の1件＝最初の依頼のまま）", isRewriteShape(sent[1], system) && roles(sent[1]?.messages) === "user" && json(plain(sent[1]?.messages)) === json(plain(sent[0]?.messages)), roles(sent[1]?.messages));
     check("max_tokens の呼び出しも費用に数える（draft 1回）・ログに stop_reason", meter.roles.draft?.calls === 1 && logs.some((l) => /stop_reason=max_tokens/.test(l)));
   }
 
@@ -287,7 +315,7 @@ async function main() {
     const fb = result?.modelFallback;
     check(
       `安全網（最初の原稿 ${status} ${type}）：Sonnet 5.5 の書き直しの形（12/8 までと同じ）で1回だけ書き、公開まで進む`,
-      result?.status === "generated" && sent.length === 3 && sent[0].model === "claude-haiku-5-5" && isRewriteShape(sent[1], system) && json(sent[1].messages) === json(sent[0].messages),
+      result?.status === "generated" && sent.length === 3 && sent[0].model === "claude-haiku-5-5" && isRewriteShape(sent[1], system) && json(plain(sent[1].messages)) === json(plain(sent[0].messages)),
       `${result?.status} ${sent.map((b) => b.model).join(",")}`,
     );
     check(
@@ -372,9 +400,14 @@ async function main() {
     "draftFits：Haiku は見込み 100K トークン（文字数 × 1.0）まで。超えたら使わない。Haiku 以外は制限しない",
     draftFits("字".repeat(DRAFT_PROMPT_TOKEN_LIMIT), "claude-haiku-5-5") && !draftFits("字".repeat(DRAFT_PROMPT_TOKEN_LIMIT + 1), "claude-haiku-5-5") && draftFits("字".repeat(300_000), "claude-sonnet-5-5"),
   );
-  check(`いまの system（事実シートを含む）は ${system.length.toLocaleString("en-US")} 字で、Haiku で書ける（100K の見込みより小さい）`, draftFits(system, "claude-haiku-5-5") && system.length < 90_000, `${system.length}`);
+  check(
+    `いまの system（この題材の部分集合 ${system.length.toLocaleString("en-US")} 字・事実シートの全文なら ${fullSystem.length.toLocaleString("en-US")} 字）は、どちらも Haiku で書ける（100K の見込みより小さい）`,
+    draftFits(system, "claude-haiku-5-5") && draftFits(fullSystem, "claude-haiku-5-5") && fullSystem.length < 90_000 && system.length < fullSystem.length,
+    `${system.length} ${fullSystem.length}`,
+  );
   {
-    const { result, sent, logs } = await run([msg(GOOD, U.rewrite), msg(REVIEW_OK, U.review)], { topic: { ...TOPIC, angle: "長い切り口。".repeat(8_000) } });
+    // 部分集合で system が小さくなったので、切り口を長くして 100K を超えさせる
+    const { result, sent, logs } = await run([msg(GOOD, U.rewrite), msg(REVIEW_OK, U.review)], { topic: { ...TOPIC, angle: "長い切り口。".repeat(16_000) } });
     check(
       "入力の見込みが 100K を超えたら、最初の原稿から Sonnet 5.5（12/8 までと同じ形）で書き、理由をログに残す",
       result?.status === "generated" && isRewriteShape(sent[0], system) && result.draftModel === "claude-sonnet-5-5" && logs.some((l) => /100K を超える/.test(l)),
@@ -384,6 +417,61 @@ async function main() {
   {
     const { result, sent } = await run([msg(GOOD, U.rewrite), msg(REVIEW_OK, U.review)], { draftModel: "claude-sonnet-5-5" });
     check("最初の原稿のモデルを書き直しと同じにしたら（ANTHROPIC_DRAFT_MODEL）、はじめから 12/8 までと同じ形", result?.status === "generated" && isRewriteShape(sent[0], system), keys(sent[0]));
+  }
+
+  // ── 事実シートの部分集合（2026-12-10 から）：3つの役割に同じもの・出典の一覧も同じ部分集合から
+  {
+    const { result, sent } = await run([msg(BAD, U.draft), msg(GOOD, U.rewrite), msg(REVIEW_OK, U.review)]);
+    const reviewSystem = sent[2]?.system?.[0]?.text ?? "";
+    check(
+      `事実シートの部分集合：この題材では ${subset.headings.length} 節・${facts.length.toLocaleString("en-US")} 字（全文 ${fullFacts.length.toLocaleString("en-US")} 字の ${Math.round((facts.length / fullFacts.length) * 100)}%）`,
+      result?.status === "generated" && facts.length < fullFacts.length * 0.5 && subset.missingFacts.length === 0,
+      `${facts.length}`,
+    );
+    check(
+      "最初の原稿・書き直し・読み直しに、まったく同じ部分集合を渡す（原稿と書き直しの system は同じ文字列・読み直しは校閲者の前置き＋同じ部分集合）",
+      sent[0]?.system?.[0]?.text === system && sent[1]?.system?.[0]?.text === system && reviewSystem.endsWith(`\n\n${facts}`) && !reviewSystem.includes(fullFacts),
+    );
+    const urls = (textOf(sent[0]?.messages?.[0]?.content).match(/^- 出典に使ってよいURL（[^）]*）: (.*)$/m)?.[1] ?? "").split(" , ");
+    check(
+      "依頼の「出典に使ってよいURL」は、部分集合にある URL だけ（全文の URL は渡さない）",
+      json(urls) === json([...allowedSourceUrls(facts)]) && urls.length < allowedSourceUrls(fullFacts).size,
+      `${urls.length} / ${allowedSourceUrls(fullFacts).size}`,
+    );
+  }
+  // ── 2回書き直す：前の書き直しの会話が、次の書き直しの前半にそのまま入る（キャッシュを読める）。印は最後の user の発言だけ
+  {
+    const { result, sent } = await run([msg(BAD, U.draft), msg(BAD, U.rewrite), msg(GOOD, U.rewrite), msg(REVIEW_OK, U.review)]);
+    check(
+      "2回書き直す：どちらも 12/8 までと同じ形＋最後の user の発言だけに印（system と合わせて2か所）",
+      result?.status === "generated" && result.attempts === 3 && sent.length === 4 && isRewriteShape(sent[1], system) && isRewriteShape(sent[2], system),
+      `${result?.status} ${sent.length}`,
+    );
+    check(
+      "2回目の書き直しの会話は、1回目の書き直しの会話（印を外したもの）＋前の書き直しの原稿＋指摘（前半が1字も変わらない）",
+      roles(sent[2]?.messages) === "user,assistant,user,assistant,user" && json(plain(sent[2]?.messages).slice(0, 3)) === json(plain(sent[1]?.messages)) && sent[2]?.messages?.[3]?.content === BAD,
+      roles(sent[2]?.messages),
+    );
+    const original: Anthropic.MessageParam[] = [{ role: "user", content: "a" }, { role: "assistant", content: "b" }, { role: "user", content: "c" }];
+    const marked = markLastUserTurn(original);
+    check("markLastUserTurn は写しに印を付け、元の会話は変えない", json(original) === '[{"role":"user","content":"a"},{"role":"assistant","content":"b"},{"role":"user","content":"c"}]' && lastUserMarked(marked as Sent["messages"]));
+  }
+  // ── 自動の題材の factsUsed：その文が載っている節を渡す。事実シートに無ければ、API を呼ばずに保留（facts-missing）
+  {
+    const fireLine = fullFacts.split(/\r?\n/).find((l) => /^- /.test(l) && l.includes("kWh") && fullFacts.indexOf(l) > fullFacts.indexOf("火災予防条例")) ?? "";
+    const auto = { ...TOPIC, slug: "selftest-auto-topic", source: "auto" as const, factsUsed: [fireLine.replace(/^- /, "")] };
+    const a = await run([msg(GOOD, U.draft), msg(REVIEW_OK, U.review)], { topic: auto });
+    check(
+      "factsUsed の文が載っている節（ここでは火災予防条例の節）を、題材のカテゴリに無くても渡す",
+      fireLine.length > 20 && !subset.text.includes(fireLine) && (a.sent[0]?.system?.[0]?.text ?? "").includes(fireLine),
+      fireLine.slice(0, 40),
+    );
+    const b = await run([], { topic: { ...auto, factsUsed: ["この文は事実シートに無い、試験のための文です。"] } });
+    check(
+      "factsUsed が事実シートに無い題材は書かない（skipped・code facts-missing・API の呼び出し0回）",
+      b.result?.status === "skipped" && b.result.code === "facts-missing" && b.result.attempts === 0 && b.sent.length === 0 && (b.result.errors ?? []).length === 1,
+      `${b.result?.status} ${b.result?.code} ${b.sent.length}`,
+    );
   }
 
   // ── 料金表

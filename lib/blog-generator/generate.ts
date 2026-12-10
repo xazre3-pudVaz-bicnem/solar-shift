@@ -3,6 +3,7 @@ import { topics, type Topic } from "./topics";
 import { loadFacts, allowedSourceUrls } from "./facts";
 import { validate, similarity, countChars, MIN_BODY_CHARS, type GeneratedArticle, type ExistingPost } from "./validate";
 import { buildFactIndex, compactClaims, sourceTypeOf, type Claim, type FactIndex } from "./claims";
+import { selectFacts } from "./fact-subset";
 import { formatQuality } from "./score";
 import { findCannibalPage } from "../seo-map";
 import { siteConfig } from "../site";
@@ -24,9 +25,12 @@ import { UsageMeter, rejectedRequest, rethrowUsageLimit, supportsAdaptive, type 
  * - 2026-12-09 から（依頼者「opus5.5で費用がかさみすぎ　考えて」）：定時の仕事に Opus を使わない。
  *   最初の原稿は Haiku 5.5、機械の検査か読み直しで1回でも落ちたあとの書き直しは Sonnet 5.5（12/8 までと同じ要求の形）、読み直しは Sonnet 5.5。
  *   API の利用上限（usage limits・credit balance）に当たったら、送り直さずにその回を止める（usage.ts の UsageLimitError）
+ * - 2026-12-10 から（依頼者「なるべくクオリティを落とさずに」安く）：事実シートは、題材に関係する節だけを渡す（fact-subset.ts）。
+ *   最初の原稿・書き直し・読み直し・機械の検査は、同じ1つの部分集合を使う。部分集合の外の事実は根拠にならない（検査は緩めない）。
+ *   モデル・指示・合格の線・試行の回数は変えていない
  *
  * 流れ：生成 → 品質チェック → 合格したものだけ公開
- *   1. 書く        … 事実シート（docs/VERIFIED_FACTS.md）だけを根拠に、記事を JSON で書かせる
+ *   1. 書く        … 事実シート（docs/VERIFIED_FACTS.md のうち、題材に関係する節）だけを根拠に、記事を JSON で書かせる
  *   2. 機械の検査  … validate.ts。数値と出典の突き合わせ、カニバリ、薄い記事、焼き直し、禁止表現
  *   3. 読み直し    … 別の呼び出しで、数値以外の主張（制度・手続き・機器の説明）が事実シートに
  *                    書かれているかを1つずつ確かめる（reviewArticle）
@@ -37,7 +41,8 @@ import { UsageMeter, rejectedRequest, rethrowUsageLimit, supportsAdaptive, type 
 
 /**
  * 書き直すモデルの既定値（ANTHROPIC_MODEL で変えられる）。その記事が機械の検査か読み直しで1回でも落ちたあとの書き直しは、すべてこのモデル。
- * 要求の形は 2026-12-08 まで記事を書いていたときとまったく同じ（max_tokens 32,000・thinking と effort の指定なし＝モデルの既定・事実シートにキャッシュの印）。
+ * 要求の形は 2026-12-08 まで記事を書いていたときと同じ（max_tokens 32,000・thinking と effort の指定なし＝モデルの既定・事実シートにキャッシュの印。
+ * 2026-12-10 から、会話の最後の user の発言にもキャッシュの印＝markLastUserTurn）。
  * 同じ題材・同じ読み直しで、実際のモデルを比べて決めた（2026-10-02）。
  *   claude-haiku-4-5  … 5回書き直しても通らなかった（3回試して3回とも）。誤字（「葛飺区」「急わせる」）と、
  *                        事実シートに無い補足が毎回入り、読み直しで8件前後の指摘が入れ替わるだけだった
@@ -91,7 +96,7 @@ export interface GenerateResult {
    * 公開しなかった理由の種類（skipped のとき）。
    * no-topic は、人が手を入れる（題材を足すか、自動投稿を止める）まで毎日同じになる。呼び出し側はこれを失敗として知らせる
    */
-  code?: "no-topic" | "quality" | "timeout" | "review-incomplete" | "refusal";
+  code?: "no-topic" | "quality" | "timeout" | "review-incomplete" | "refusal" | "facts-missing";
   topic?: Topic;
   filename?: string;
   slug?: string;
@@ -110,12 +115,26 @@ export interface GenerateResult {
 
 /**
  * 入力のうち、キャッシュに書き込んだ／キャッシュから読んだトークン数の書き方（ログ＝実行の記録に残す。費用の見当をつけるため）。
- * 事実シートを含む system は、書く・読み直す・題材を考える呼び出しのどれもキャッシュさせている（同じ実行の2回目からは読み込みで安い）
+ * 事実シートを含む system は、書き直す・読み直す・題材を考える呼び出しのどれもキャッシュさせている
+ * （同じ記事の2回目からは読み込みで安い。2026-12-10 から、記事を書く・読み直す呼び出しの事実シートは題材ごとの部分集合）
  */
 export function cacheNote(write?: number | null, read?: number | null): string {
   const w = write ?? 0;
   const r = read ?? 0;
   return w > 0 || r > 0 ? `（うちキャッシュ 書き込み ${w.toLocaleString("en-US")}・読み込み ${r.toLocaleString("en-US")}）` : "";
+}
+
+/**
+ * 会話の最後の user の発言に、キャッシュの印を付けた写しを返す（messages そのものは変えない。印は最後の1か所だけ）。
+ * 書き直しは、依頼・前の原稿・指摘を毎回送り直すので、次の書き直しがその前半をキャッシュから読めるようにする（2026-12-10 から）。
+ * 前の要求で付けた位置は、次の要求では印が無くても、さかのぼって読める（印は system と合わせて2か所。上限は4か所）
+ */
+export function markLastUserTurn(messages: readonly Anthropic.MessageParam[]): Anthropic.MessageParam[] {
+  const last = messages.length - 1;
+  return messages.map((m, i) => {
+    if (i !== last || m.role !== "user" || typeof m.content !== "string") return m;
+    return { role: "user", content: [{ type: "text", text: m.content, cache_control: { type: "ephemeral" } }] };
+  });
 }
 
 /** 日本時間の今日（YYYY-MM-DD） */
@@ -652,7 +671,17 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
   if (!topic) return { status: "skipped", code: "no-topic", reason: "未使用のトピックがありません（題材を足す回 ?slot=topics が足します）", attempts: 0, model };
   log(`トピック: ${topic.title}（${topic.intent}）${topic.source === "auto" ? "［自動の題材］" : ""}`);
 
-  const facts = loadFacts();
+  // 事実シートは、題材に関係する節だけを渡す（2026-12-10 から。fact-subset.ts）。最初の原稿・書き直し・読み直し・機械の検査は、
+  // すべてこの1つの部分集合を使う（部分集合の外の事実は「渡していない」＝根拠にならない。検査は緩めない）
+  const subset = selectFacts(loadFacts(), topic);
+  if (subset.missingFacts.length > 0) {
+    // 自動の題材が根拠にした文（factsUsed）が、いまの事実シートに無い（事実シートを直したあと）。API は呼ばずに、この題材を保留にする
+    const errors = subset.missingFacts.map((f) => `題材の根拠の文（factsUsed）が事実シートに見つかりません: 「${f.slice(0, 60)}」`);
+    log(`題材「${topic.title}」は書きません（${errors.join(" / ")}）`);
+    return { status: "skipped", code: "facts-missing", reason: "題材の根拠にした事実が、いまの事実シートに見つかりません（この題材は書きません）", topic, errors, attempts: 0, model };
+  }
+  const facts = subset.text;
+  log(`事実シート：${subset.headings.length} 節・${subset.chars.toLocaleString("en-US")} 字を渡します（全体 ${subset.totalChars.toLocaleString("en-US")} 字の ${Math.round((subset.chars / subset.totalChars) * 100)}%。${subset.groups.join("・")}）`);
   const factIndex = buildFactIndex(facts);
   const sourceUrls = allowedSourceUrls(facts);
   const allowedPaths = allowedInternalPaths(existing);
@@ -700,10 +729,11 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
     }
   };
   /**
-   * 書き直し（と、最初の原稿の安全網）の要求：2026-12-08 まで記事を書いていたときとまったく同じ形。
-   * 事実シートを含む system は試行のたびに同じなので、キャッシュさせる（2回目からの書き直しが読み込みで安く・速くなる）
+   * 書き直し（と、最初の原稿の安全網）の要求：2026-12-08 まで記事を書いていたときと同じ形（max_tokens・thinking と effort の指定なし）。
+   * 事実シートを含む system は試行のたびに同じなので、キャッシュさせる（2回目からの書き直しが読み込みで安く・速くなる）。
+   * 2026-12-10 から、会話の最後の user の発言にもキャッシュの印を付ける（次の書き直しが、依頼・前の原稿・指摘をキャッシュから読む）
    */
-  const rewriteRequest = (): Anthropic.MessageStreamParams => ({ model, max_tokens: WRITE_MAX_TOKENS, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages });
+  const rewriteRequest = (): Anthropic.MessageStreamParams => ({ model, max_tokens: WRITE_MAX_TOKENS, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages: markLastUserTurn(messages) });
   /** 最初の原稿の要求（Haiku 5.5）：考える（adaptive）・effort high・64,000。fallbacks・キャッシュの印・temperature などは送らない */
   const draftRequest = (): Anthropic.MessageStreamParams => ({
     model: draftModel,

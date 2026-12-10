@@ -6,6 +6,7 @@ import { fitsUseWindow, windowMonths, seasonPromptLine } from "./season-guard";
 import { BANNED, similarity, shingleOverlap, type ExistingPost } from "./validate";
 import { buildFactIndex, type FactIndex } from "./claims";
 import { loadFacts, allowedYenAmounts } from "./facts";
+import { normQuote } from "./fact-subset";
 import { INTENT_NEAR, numberProblems, topicProblems } from "./topic-check";
 import { takeBlobLock } from "./store";
 import { UsageLimitError, UsageMeter, rejectedRequest as sharedRejectedRequest, rethrowUsageLimit, usageLimitError, type ModelFallback, type Role, type RoleUsage } from "./usage";
@@ -334,14 +335,11 @@ export function parseCandidates(text: string): unknown[] {
 
 // ─────────────────────────────────────────────────────────────── 機械の検査
 
-/** 事実シートの文の比べ方：全角・半角をそろえ、空白・かぎかっこ・先頭の「- 」・末尾の「。」を除く */
-export function normQuote(s: string): string {
-  return String(s)
-    .normalize("NFKC")
-    .replace(/^[-・*\s]+/, "")
-    .replace(/[\s「」『』"'“”]/g, "")
-    .replace(/。$/, "");
-}
+/**
+ * 事実シートの文の比べ方：全角・半角をそろえ、空白・かぎかっこ・先頭の「- 」・末尾の「。」を除く。
+ * 記事を書くときに factsUsed の載っている節を選ぶ処理（fact-subset.ts）と同じ関数を使う（2026-12-10 にそちらへ移した。中身は同じ）
+ */
+export { normQuote };
 
 /** factsUsed に使ってよい事実シートの本文（記事に書けない節を除き、行ごとにそろえて ¶ でつなぐ） */
 export function quotableFacts(facts: string): string {
