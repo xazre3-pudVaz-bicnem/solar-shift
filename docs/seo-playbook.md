@@ -57,7 +57,7 @@ URL は作り直さない。`/subsidy/katsushika`・`/subsidy/tokyo`・`/subsidy
 1. 公式の新しい年度の案内・手引き・要綱を開いて確かめる（出ていないうちは、何も変えない。予想の数字は書かない）
 2. `docs/VERIFIED_FACTS.md` に新しい年度の節を、出典つきで足す（前の年度の節は残す）
 3. `data/subsidies/*.ts` を新しい年度の内容にする（`fiscalYear`・金額・`applicationStart`・`applicationEnd`・`preApplicationDays`・`officialPdfUrl`・`validUntil`・`lastVerified`）。`data/sources.ts` の出典も新しい資料にする
-4. 本文の説明・FAQ・title・description を、新しい内容に合わせて読み直す。**title の年度だけを変えて、古い数字を残さない**
+4. 本文の説明・FAQ・title・description を、新しい内容に合わせて読み直す。**title の年度だけを変えて、古い数字を残さない**。`/subsidy/katsushika` の title には西暦（2026）と和暦（令和8年度）の両方が入っている（2026-12-14 から。検索候補に「葛飾区 太陽光 補助金 令和8年度」がある）。両方を直す。`seo:audit` は、どちらが古くても注意を出す
 5. ページの `updatedAt`（`lib/routes.ts`）を進める
 6. `data/subsidies/changelog.ts` に「制度の変更」（新しい年度の受付開始など）を足す。前の年度の行は消さない
 7. `npm run facts:audit`・`npm run blog:audit -- --prune`（古い年度に触れている記事が UPDATE に出る）・`npm run seo:audit` を回す

@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { buildMetadata, formatDateJa, SITE_TITLE_SUFFIX } from "@/lib/seo";
+import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig, addressWithPostal, companyMapUrl, companyMapEmbedUrl } from "@/lib/site";
 import { areasWithPage, areaPageTitle, areaPageLabel, getArea, secondaryAreas } from "@/data/areas";
 import { getWardProgram, contractorFor } from "@/data/ward-programs";
@@ -74,8 +74,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const cx = contractorFor(area.slug);
     if (cx) {
       return buildMetadata({
-        title: `${cx.title}${SITE_TITLE_SUFFIX}`,
-        rawTitle: true,
+        // 末尾の「｜SOLAR SHIFT」は、ほかのページと同じく fullTitle に任せる（本体が長いと付けない）
+        title: cx.title,
         description: cx.description,
         path: `/area/${area.slug}`,
         keywords: [`${area.name} 太陽光 業者`, `${area.name} 太陽光 設置業者`, `${area.name} 蓄電池 業者`, `${area.name} 太陽光 補助金`],

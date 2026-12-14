@@ -462,6 +462,8 @@ for (const i of freshnessIssues()) warnings.push(`鮮度：${describeFreshness(i
   for (const p of indexPages) {
     if (!subsidyPaths.has(p.route)) continue;
     for (const m of p.title.matchAll(/(20\d\d)年?度?/g)) if (Number(m[1]) < fy) warnings.push(`${p.route}: title の年度（${m[1]}）が、今の年度（${fy}年度）より前です。新しい年度の情報を確かめて直す`);
+    // 和暦（令和8年度＝2026年度）も同じように見る
+    for (const m of p.title.matchAll(/令和(\d+)年度/g)) if (2018 + Number(m[1]) < fy) warnings.push(`${p.route}: title の年度（令和${m[1]}年度）が、今の年度（${fy}年度）より前です。新しい年度の情報を確かめて直す`);
   }
 }
 
