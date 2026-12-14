@@ -1,6 +1,6 @@
 import type { SubsidyProgram } from "./types";
 
-const LAST_VERIFIED = "2026-11-04";
+const LAST_VERIFIED = "2026-12-14";
 
 /**
  * 国の制度は年度途中で公募終了・再開・次回公募が変わりやすい。

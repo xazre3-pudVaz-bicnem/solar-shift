@@ -115,9 +115,9 @@ export const KATSUSHIKA_PAYMENT_WEEKS = 4;
  * 更新するときは、区のページを開いて確かめてから、事実シートと一緒に直す。
  */
 export const katsushikaNoticeEstimate = {
-  asOf: "2026-10-01",
+  asOf: "2026-11-26",
   period: "約2か月",
-  processing: "2026年8月中に完了報告を受け付けた申請",
+  processing: "2026年10月中に完了報告を受け付けた申請",
   source: sources.katsushikaNoticePeriod,
 };
 
