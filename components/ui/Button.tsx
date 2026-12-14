@@ -32,6 +32,11 @@ const sizes: Record<Size, string> = {
   lg: "min-h-14 px-4 py-2 text-[15px] min-[400px]:px-7 min-[400px]:text-[16px] sm:px-9 sm:text-[17px]",
 };
 
+/** ボタンの見た目のクラス。押したときの処理が要るリンク（計測など）で、LinkButton と同じ見た目にするときに使う */
+export function buttonClass(variant: Variant = "primary", size: Size = "md", className = ""): string {
+  return `${base} ${variants[variant]} ${variant === "ghost" ? "" : sizes[size]} ${className}`;
+}
+
 export function LinkButton({
   href,
   children,
@@ -47,7 +52,7 @@ export function LinkButton({
   className?: string;
   external?: boolean;
 }) {
-  const cls = `${base} ${variants[variant]} ${variant === "ghost" ? "" : sizes[size]} ${className}`;
+  const cls = buttonClass(variant, size, className);
   if (external) {
     return (
       <a href={href} className={cls} target="_blank" rel="noopener noreferrer">

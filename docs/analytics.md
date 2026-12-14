@@ -1,0 +1,114 @@
+# 計測（GA4）の決まり
+
+SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コードを変えたら、この表も直します。
+
+- 測定 ID は環境変数 `NEXT_PUBLIC_GA_ID`（Vercel の Production だけ）。本番の URL が決まっているビルドだけタグを出す（`lib/seo.ts` の `gaMeasurementId`）。
+- タグの読み込み方は `lib/ga-snippet.ts`。最初の操作か、読み込みから8秒後に gtag.js を読む。それより前のイベントは溜まっていて、読み込んだときに送られる。
+- イベントを送る関数は `lib/analytics.ts` の `track`。**送るのは、イベントの名前・選択肢の値・押した場所・ページのパスだけ。** お名前・電話番号・メールアドレス・住所・相談内容・入力した金額は送らない。
+
+## 1. イベントの一覧
+
+| イベント | いつ送るか | パラメータ | 送っている場所 |
+| --- | --- | --- | --- |
+| `page_view` | ページを開いたとき（2ページ目からは GA4 の拡張計測） | `page_location`・`page_title` | `lib/ga-snippet.ts` |
+| `contact_tel` | 電話番号のリンク（`tel:`）を押したとき | `link_location`・`page_path`・`service` | `components/analytics/ContactEvents.tsx` |
+| `contact_line` | LINE のリンクを押したとき（いまはリンクが無い） | `link_location`・`page_path`・`service` | 同上 |
+| `form_start` | お問い合わせフォームの入力欄に、初めて触れたとき（ページを開いている間に1回） | `form_type`・`page_path`・`link_location`・`service` | `components/sections/ContactForm.tsx` |
+| `generate_lead` | お問い合わせフォームの送信が成功したとき（1回） | `form_type`・`topic`・`page_path`・`link_location`・`service` | 同上 |
+| `simulation_start` | 補助金シミュレーターの条件を、初めて変えたとき（1回） | `area`・`housing` | `components/subsidy/SubsidyCalculator.tsx` |
+| `simulation_complete` | 条件を変えたあと、結果の棒グラフが画面に出た状態で 1.2 秒たったとき（1回） | `equipment`・`area`・`housing` | 同上 |
+| `simulation_to_contact` | シミュレーターの結果の「この金額で見積もりを依頼する」を押したとき | `equipment`・`area`・`housing` | 同上 |
+
+### フォームのイベントの `page_path` について
+
+`form_start` と `generate_lead` は、いつもお問い合わせページ（/contact）で起きます。そこで、この2つの `page_path`・`link_location`・`service` には「**お問い合わせページへのリンクを押したページと、そのページのどこで押したか**」を入れています（入口）。
+
+- リンクを押したときに、`sessionStorage`（そのタブの中だけ・閉じると消える）にパスと場所の名前だけを覚えます（`lib/analytics.ts` の `rememberContactEntry`）。
+- 30分より前に押したリンクや、お問い合わせページに直接来た場合は、`page_path=/contact`・`link_location=direct`・`service=contact` です。
+
+`contact_tel` の `page_path` は、電話番号を押したページそのものです。
+
+## 2. パラメータの値
+
+### `link_location`（押した場所）
+
+いちばん近い `data-ga-location` の値です。無ければ `body`。
+
+| 値 | 場所 |
+| --- | --- |
+| `header` | ヘッダー |
+| `mobile_menu` | スマホのメニュー |
+| `hero` | サービスページの見出しの下（対応エリア・電話・相談・試算のボタン） |
+| `cta` | ページ下の「無料相談」の帯（`components/sections/CtaSection.tsx`） |
+| `sticky` | スマホの画面下に固定したバー（試算・電話・無料相談）。**2026-12-14 までは `floating_dock`** |
+| `footer` | フッター |
+| `simulation_result` | シミュレーターの結果の「この金額で見積もりを依頼する」 |
+| `area_page` | 地域ページの会社情報の電話番号 |
+| `company_page` | 運営会社のページの電話番号 |
+| `contact_page` | お問い合わせページの電話番号 |
+| `contact_form` | お問い合わせフォームの送信後の案内 |
+| `chat` | チャットの中 |
+| `body` | 上のどれにも入らない、本文の中のリンク |
+| `direct` | （フォームのイベントだけ）入口が分からない・直接来た |
+
+### `service`（ページの種類）
+
+パスだけから決めます（`lib/analytics.ts` の `serviceOf`）。
+
+| 値 | ページ |
+| --- | --- |
+| `top` | / |
+| `solar` | /solar |
+| `battery` | /battery |
+| `solar-battery` | /solar-battery |
+| `v2h`・`hems` | /v2h・/hems |
+| `simulation` | /simulation |
+| `subsidy` | /subsidy から始まるページ |
+| `area` | /area から始まるページ |
+| `works` | /works から始まるページ |
+| `guide` | /guide から始まるページ |
+| `blog` | /blog から始まるページ |
+| `products` | /products から始まるページ |
+| `contact` | /contact |
+| `other` | それ以外 |
+
+### シミュレーターの値
+
+| パラメータ | 値 |
+| --- | --- |
+| `equipment` | `solar`・`battery`・`solar-battery`・`none` に、V2H・HEMS を `+` でつなぐ（例：`solar-battery+v2h`） |
+| `area` | `katsushika`（葛飾区）・`tokyo-other`（葛飾区以外の東京都） |
+| `housing` | `existing`（既存住宅）・`new`（新築住宅） |
+
+## 3. キーイベント
+
+| イベント | 状態 |
+| --- | --- |
+| `contact_tel`・`contact_line`・`generate_lead` | 管理画面で登録済み（2026-11-16） |
+| `simulation_complete` | **候補**。試算の結果まで見た人の数。問い合わせの手前の行動として、キーイベントにする候補です（オーナーの作業 4） |
+
+`form_start` と `simulation_start` は、途中で離れた人を見るためのイベントで、キーイベントにはしません。
+
+## 4. オーナーが GA4 の管理画面ですること
+
+管理画面のメニューの名前は、GA4 の更新で変わることがあります。見つからないときは、管理画面の検索で探してください。
+
+1. **社内のアクセスを除く**：管理 →（データストリーム）→ タグ設定 →「内部トラフィックの定義」で、事務所の IP アドレスを登録する。そのあと、管理 → データフィルタの「Internal Traffic」を「テスト」で確かめてから「有効」にする。
+2. **Search Console とリンクする**：管理 → サービスとのリンク →「Search Console のリンク」で、`https://www.solarshift.jp/` のプロパティを選ぶ。
+3. **データの保持期間を 14 か月にする**：管理 → データの収集と修正 →「データの保持」で、イベントデータの保持を「14 か月」にする（初めは 2 か月）。
+4. **`simulation_complete` をキーイベントにする**：本番で一度でも届いたあと、管理 → イベントで `simulation_complete` を「キーイベントとしてマーク」する。
+5. **カスタムディメンションを登録する**：レポートでパラメータの値を見るために、管理 → カスタム定義で、イベントスコープのカスタムディメンションとして `link_location`・`page_path`・`service`・`topic`・`form_type`・`equipment`・`area`・`housing` を登録する（登録した日より前のデータには付かない）。
+
+## 5. 確かめ方
+
+- 手元：`NEXT_PUBLIC_GA_ID=G-LOCALTEST1` でビルドし、ブラウザの開発ツールで `dataLayer` を見る。イベントの名前とパラメータが順に入る。
+- 本番：GA4 のリアルタイム、または DebugView。
+- **本番のフォームから試しに送らない**（オーナーに本物のメールが届く）。フォームの確認は、手元で `/api/contact` を差し替えて行う。
+- 電話のタップは、スマホの実機で確かめる。
+
+## 6. 変更の記録
+
+| 日付 | 変更 |
+| --- | --- |
+| 2026-11-16 | GA4 を入れた。`contact_tel`・`generate_lead` |
+| 2026-12-14 | `contact_tel` に `page_path`・`service` を足した。`form_start`・`simulation_start`・`simulation_complete`・`simulation_to_contact` を足した。`generate_lead` に入口（`page_path`・`link_location`・`service`）を足した。スマホの固定バーの `link_location` を `floating_dock` から `sticky` に変えた |
