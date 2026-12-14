@@ -72,7 +72,7 @@ URL は作り直さない。`/subsidy/katsushika`・`/subsidy/tokyo`・`/subsidy
 | 表示回数 | Search Console | 見られる |
 | 10位以内・3位以内のキーワードの数 | Search Console の CSV（`seo:opportunities` の元データ） | 見られる |
 | 問い合わせの件数 | GA4 のキーイベント `generate_lead`（フォームの送信が成功したときだけ）、Resend の送信記録、Vercel のログ（`[contact] Resend が受け付けた`） | 見られる |
-| 電話のタップ | GA4 のキーイベント `contact_tel`（`link_location` で押した場所、`page_path`・`service` で押したページが分かる。値の一覧は `docs/analytics.md`） | 見られる（2026-11-16 から。`page_path`・`service` は 2026-12-14 から） |
+| 電話のタップ | GA4 のキーイベント `contact_tel`（`link_location` で押した場所、`link_page`・`service` で押したページが分かる。値の一覧は `docs/analytics.md`） | 見られる（2026-11-16 から。`link_page`・`service` は 2026-12-14 から） |
 | 検索からの問い合わせ | GA4（集客の「Organic Search」× キーイベント） | 見られる（2026-11-16 から） |
 | シミュレーターの利用 | GA4 の `simulation_start`・`simulation_complete`・`simulation_to_contact`（`docs/analytics.md`）。`simulation_complete` はキーイベントの候補 | 見られる（2026-12-14 から） |
 

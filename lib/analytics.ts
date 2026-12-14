@@ -5,7 +5,9 @@
  *   タグが無いとき（プレビュー・手元）は window.gtag が無いので、何もしない。
  * - window.gtag は lib/ga-snippet.ts が最初に用意する。外部の gtag.js がまだ読み込まれていなくても、
  *   ここで送った命令は dataLayer に溜まり、読み込まれたときに送られる。
- * - 送るのは、イベントの名前と、選択肢の値・押された場所・ページのパスだけ。
+ * - 送るのは、イベントの名前と、選択肢の値・押された場所・押したページのパス（link_page）だけ。
+ * - ページのパスを page_path という名前で送らない。gtag の予約語で、イベントのパラメータではなく dp（ページのパス）に
+ *   変わってしまい、GA4 のカスタムディメンションに登録できない（2026-12-14 に送信の中身で確かめた）。
  *   お名前・電話番号・メールアドレス・住所・相談内容など、入力された内容は送らない。
  * - GA4 側のキーイベント（contact_tel・contact_line・generate_lead）は、管理画面で登録済み。
  * - イベントとパラメータの一覧、オーナーが管理画面ですることは docs/analytics.md。
@@ -50,9 +52,9 @@ const ENTRY_TTL_MS = 30 * 60 * 1000;
  * お問い合わせページへのリンクが押されたときに、押したページと場所を覚えておく。
  * sessionStorage（そのタブの中だけ。閉じると消える）に、パスと場所の名前だけを入れる。
  */
-export function rememberContactEntry(page_path: string, link_location: string): void {
+export function rememberContactEntry(link_page: string, link_location: string): void {
   try {
-    sessionStorage.setItem(ENTRY_KEY, JSON.stringify({ page_path, link_location, at: Date.now() }));
+    sessionStorage.setItem(ENTRY_KEY, JSON.stringify({ link_page, link_location, at: Date.now() }));
   } catch {
     // 保存できない設定のブラウザでは、入口なし（direct）として数える
   }
@@ -60,20 +62,20 @@ export function rememberContactEntry(page_path: string, link_location: string): 
 
 /**
  * フォームのイベント（form_start・generate_lead）に付ける入口の情報。
- * page_path と service は「お問い合わせページへのリンクを押したページ」、link_location は「そのページのどこで押したか」。
+ * link_page と service は「お問い合わせページへのリンクを押したページ」、link_location は「そのページのどこで押したか」。
  * 覚えていない（直接来た・30分より前）ときは、お問い合わせページに直接来たものとして扱う。
  */
-export function contactEntry(): { page_path: string; link_location: string; service: string } {
+export function contactEntry(): { link_page: string; link_location: string; service: string } {
   try {
     const raw = sessionStorage.getItem(ENTRY_KEY);
     if (raw) {
-      const v = JSON.parse(raw) as { page_path?: unknown; link_location?: unknown; at?: unknown };
-      if (typeof v.page_path === "string" && typeof v.link_location === "string" && typeof v.at === "number" && Date.now() - v.at < ENTRY_TTL_MS) {
-        return { page_path: v.page_path, link_location: v.link_location, service: serviceOf(v.page_path) };
+      const v = JSON.parse(raw) as { link_page?: unknown; link_location?: unknown; at?: unknown };
+      if (typeof v.link_page === "string" && typeof v.link_location === "string" && typeof v.at === "number" && Date.now() - v.at < ENTRY_TTL_MS) {
+        return { link_page: v.link_page, link_location: v.link_location, service: serviceOf(v.link_page) };
       }
     }
   } catch {
     // 読めないときは direct
   }
-  return { page_path: "/contact", link_location: "direct", service: "contact" };
+  return { link_page: "/contact", link_location: "direct", service: "contact" };
 }

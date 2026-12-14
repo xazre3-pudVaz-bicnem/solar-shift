@@ -10,7 +10,8 @@ import { track, serviceOf, rememberContactEntry } from "@/lib/analytics";
  *   - お問い合わせページ（/contact）へのリンク … 送らずに、押したページと場所を覚えておく。
  *     フォームのイベント（form_start・generate_lead）に入口として付ける（lib/analytics.ts の contactEntry）
  * どこで押されたかは、いちばん近い data-ga-location（header・mobile_menu・hero・cta・sticky・footer など）。無ければ body。
- * 一緒に送るのは page_path（押したページのパス）と service（ページの種類）。電話番号そのものは送らない。
+ * 一緒に送るのは link_page（押したページのパス）と service（ページの種類）。電話番号そのものは送らない。
+ * （page_path という名前は gtag の予約語で、GA4 のパラメータとして届かないため使わない。lib/analytics.ts）
  * 値の一覧は docs/analytics.md。
  */
 export function ContactEvents() {
@@ -20,16 +21,16 @@ export function ContactEvents() {
       if (!a) return;
       const href = a.getAttribute("href") ?? "";
       const link_location = a.closest("[data-ga-location]")?.getAttribute("data-ga-location") ?? "body";
-      const page_path = location.pathname;
+      const link_page = location.pathname;
       if (href.startsWith("tel:")) {
-        track("contact_tel", { link_location, page_path, service: serviceOf(page_path) });
+        track("contact_tel", { link_location, link_page, service: serviceOf(link_page) });
         return;
       }
       if (/lin\.ee|line\.me/.test(href)) {
-        track("contact_line", { link_location, page_path, service: serviceOf(page_path) });
+        track("contact_line", { link_location, link_page, service: serviceOf(link_page) });
         return;
       }
-      if (href.startsWith("/contact") && page_path !== "/contact") rememberContactEntry(page_path, link_location);
+      if (href.startsWith("/contact") && link_page !== "/contact") rememberContactEntry(link_page, link_location);
     };
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });
