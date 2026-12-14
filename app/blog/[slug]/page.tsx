@@ -11,6 +11,7 @@ import { findPageLabel } from "@/lib/page-labels";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { ArticleBody, articleHeadings } from "@/components/blog/ArticleBody";
+import { ArticleInlineCta } from "@/components/blog/ArticleInlineCta";
 import { AuthorBox } from "@/components/blog/AuthorBox";
 import { RelatedArticles } from "@/components/blog/RelatedArticles";
 import { SourceList } from "@/components/ui/SourceList";
@@ -101,7 +102,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <Toc items={headings} title="この記事の内容" className="mt-8" />
 
         <div className="mt-10">
-          <ArticleBody markdown={post.body} />
+          <ArticleBody markdown={post.body} inlineCta={<ArticleInlineCta category={post.category} />} />
         </div>
 
         {post.faq.length > 0 && (
