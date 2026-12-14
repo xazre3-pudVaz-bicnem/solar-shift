@@ -3,41 +3,55 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { fit } from "@/data/fit";
-import { subsidiesByEquipment } from "@/data/subsidies";
+import { subsidiesByEquipment, getSubsidy, subsidySources } from "@/data/subsidies";
 import { faqsByIds } from "@/data/faq";
+import { simulate } from "@/lib/subsidy-calc";
 import { ServiceLayout } from "@/components/sections/ServiceLayout";
 import { worksWithEquipment } from "@/data/works";
 import { siteConfig } from "@/lib/site";
 import { images } from "@/data/images";
 import { FitStepChart } from "@/components/sections/FitStepChart";
+import { ProseTable } from "@/components/ui/ProseTable";
+import { SourceNote } from "@/components/ui/SourceNote";
+import { SubsidyExampleTable } from "@/components/subsidy/SubsidyExampleTable";
 
 const PATH = "/solar";
 const DESC =
-  "住宅用太陽光発電の仕組み、向いている家・確認が必要な家、容量の決め方、2026年度のFIT価格、葛飾区・東京都の補助金まで。導入前に知っておきたいことを、葛飾区の SOLAR SHIFT が整理しました。";
+  "葛飾区で住宅用の太陽光発電を設置するなら。費用の目安、葛飾区・東京都の補助金（2026年度）、容量の決め方、屋根の条件を整理しました。葛飾区全域と周辺の区に対応し、現地調査・お見積もりは無料です。";
 
+/**
+ * 太陽光発電のサービスページ。2026-12-14 から「葛飾区の太陽光発電の設置」のページにした（施主の改善指示書 P0-2）。
+ * 仕組み・FIT など全国に共通する説明は短くし、詳しい説明はガイドへ送る。
+ */
 export const metadata: Metadata = buildMetadata({
-  title: "住宅用太陽光発電の仕組みと向いている家｜容量の決め方・補助金",
+  title: "葛飾区の太陽光発電の設置｜費用・補助金・容量の決め方｜SOLAR SHIFT",
   description: DESC,
   path: PATH,
-  keywords: ["住宅用 太陽光発電", "太陽光発電 仕組み", "太陽光 容量 決め方"],
+  keywords: ["葛飾区 太陽光 設置", "葛飾区 太陽光発電 設置", "葛飾区 太陽光 設置業者", "葛飾区 太陽光 費用", "葛飾区 太陽光 補助金", "太陽光 容量 決め方"],
+  rawTitle: true,
 });
 
 export default function SolarPage() {
   const subsidies = subsidiesByEquipment("solar").filter((s) => s.area !== "national");
+  const kSolar = getSubsidy("katsushika-solar")!;
+  const tExisting = getSubsidy("tokyo-solar-existing")!;
+  const tNew = getSubsidy("tokyo-solar-new")!;
+  const ex = simulate({ area: "katsushika", housing: "existing", solarKw: 5, batteryKwh: 0, v2h: false, hems: false });
   return (
     <ServiceLayout
       path={PATH}
-      pageName="住宅用太陽光発電"
+      pageName="葛飾区の太陽光発電の設置"
       description={DESC}
       crumbs={[
         { name: "ホーム", href: "/" },
         { name: "太陽光発電", href: PATH },
       ]}
-      eyebrow="太陽光発電"
+      eyebrow="太陽光発電の設置"
       heroImage={images.houseRoofSkyWide}
+      quickActions
       tip={{ title: "容量の決め方", body: <>容量は「<strong className="marker">屋根に載る枚数・電気の使用量・補助金の上限</strong>」の3つから決めます。大きければ得、とは限りません。</>, image: images.poseIdea }}
-      title={<>住宅用太陽光発電<span className="block text-[0.7em] text-ink-2">屋根でつくった電気を、まず自宅で使う</span></>}
-      lead="太陽光発電は、屋根に載せたパネルで発電した電気を自宅で使い、余った分を電力会社に売る仕組みです。電気を「買う量」を減らすことが本来の目的で、売電は補助的な収入と考えるのが2026年度以降の基本です。"
+      title={<>葛飾区の太陽光発電の設置<span className="block text-[0.7em] text-ink-2">屋根でつくった電気を、まず自宅で使う</span></>}
+      lead="葛飾区で住宅用の太陽光発電を設置したい方へ。屋根の向き・影・築年数を現地で確かめ、載せられる容量の候補と、葛飾区・東京都の補助金の想定額を制度ごとに分けてお伝えします。発電した電気は自宅で使い、余った分を売るのが、2026年度以降の基本の考え方です。"
       conclusion="住宅用太陽光発電は「自家消費が主、売電が従」で考えます。2026年度のFIT制度は最初の4年間が24円/kWh、5〜10年目が8.3円/kWhと前半に手厚い設定で、葛飾区では区の助成（6万円/kW・上限30万円）と東京都の助成（既存住宅3.75kW超は12万円/kW）が検討対象です。導入の可否は屋根の向き・面積・影・築年数で決まるため、現地調査が出発点になります。"
       points={[
         "発電した電気は自宅で使うのが最も効果が大きく、余剰分を売電する",
@@ -45,28 +59,65 @@ export default function SolarPage() {
         "容量は「屋根に載る枚数」「電気の使用量」「補助金の上限」の3つから決める",
         "葛飾区の助成は着工4週間前までの事前協議が原則。契約前にスケジュールを確認する",
       ]}
+      cost={{
+        heading: "費用と補助金の目安（葛飾区・2026年度）",
+        body: (
+          <>
+            <p>費用は、容量・屋根の形・足場の要否で変わります。全国の平均と、葛飾区で検討対象になる補助金は次のとおりです（補助金は{formatDateJa(kSolar.lastVerified)}時点の公式情報）。</p>
+            <ProseTable label="太陽光発電の費用と補助金の目安">
+              <thead>
+                <tr>
+                  <th>項目</th>
+                  <th>金額</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>システム費用（全国の平均。2025年・10kW未満の新築設置）</td>
+                  <td>平均28.9万円/kW（中央値29.4万円/kW）</td>
+                </tr>
+                <tr>
+                  <td>葛飾区 {kSolar.programName}（{kSolar.name}）</td>
+                  <td>
+                    {kSolar.amount}（{kSolar.maxAmount}）
+                  </td>
+                </tr>
+                <tr>
+                  <td>東京都（{tExisting.name}）</td>
+                  <td>
+                    {tExisting.amount}（{tExisting.maxAmount}）
+                  </td>
+                </tr>
+                <tr>
+                  <td>東京都（{tNew.name}）</td>
+                  <td>
+                    {tNew.amount}（{tNew.maxAmount}）
+                  </td>
+                </tr>
+              </tbody>
+            </ProseTable>
+            <SourceNote sources={[verified.jpeaCost, ...subsidySources([kSolar, tExisting, tNew])]} className="mt-2" />
+            <p>システム費用は、太陽光発電協会が経済産業省の資料をもとに紹介している全国の平均で、SOLAR SHIFT の見積もり額ではありません。既存の住宅では、屋根の状態や足場の条件によって変わります。</p>
+            <h3>既存住宅に5kWを載せた場合の想定助成額</h3>
+            <SubsidyExampleTable result={ex} label="既存住宅に太陽光5kWを載せた場合の想定助成額" />
+            <p>補助金シミュレーターと同じ計算による概算です。区と都は併用できますが、補助金の合計は助成対象経費が上限のため、このページでは区と都の金額を合算していません。見積もりの金額によって、受け取れる合計は変わります。</p>
+            {/* TODO: 要確認 — SOLAR SHIFT の見積もりの目安（容量別の価格帯）と、補助金を差し引いた「実質負担の例」は、オーナーの確認のあとに足す（区と都を合算しない決まりとの関係も確認する） */}
+            <p>
+              費用の内訳と見積もりの比べ方は<Link href="/guide/solar-cost">太陽光発電の費用</Link>、ご自宅の条件での試算は<Link href="/simulation">補助金シミュレーター</Link>をご覧ください。
+            </p>
+          </>
+        ),
+      }}
       sections={[
         {
-          id: "how",
-          heading: "太陽光発電の仕組み：パネル・パワコン・分電盤",
-          image: images.panelsCloseupSky,
+          id: "katsushika",
+          heading: "葛飾区で太陽光発電を設置するときの注意点",
+          image: images.katsushikaStreetSunset,
           body: (
             <>
-              <p>太陽光発電システムは、屋根の<strong>太陽電池モジュール（パネル）</strong>、直流を家庭用の交流に変える<strong>パワーコンディショナ</strong>、家の各回路へ電気を分ける<strong>分電盤</strong>、発電量と売電量を測る<strong>電力量計</strong>で構成されます。</p>
-              <p>昼間に発電した電気は、まず自宅の冷蔵庫・エアコン・照明などに使われます。使い切れなかった分が電力会社の系統へ流れ、売電になります。夜間や雨天で発電が足りないときは、これまでどおり電力会社から買います。</p>
-              <p>蓄電池を組み合わせると、昼に余った電気を夜に回せるため、買う電気をさらに減らせます。詳しくは<Link href="/solar-battery">太陽光＋蓄電池のページ</Link>をご覧ください。</p>
-            </>
-          ),
-        },
-        {
-          id: "fit",
-          heading: "売電の考え方：2026年度のFIT価格",
-          figure: <FitStepChart />,
-          body: (
-            <>
-              <p>FIT（固定価格買取制度）では、住宅用（10kW未満）の余剰電力を10年間、決められた単価で買い取ってもらえます。2026年度の単価は<strong>最初の4年間が24円/kWh、5〜10年目が8.3円/kWh</strong>です（経済産業省の公表資料、{formatDateJa(fit.lastVerified)}時点）。</p>
-              <p>前半を高く・後半を低くする「初期投資支援スキーム」により、導入初期に回収を前倒しできる一方、5年目以降は売るより使うほうが有利になります。つまり、長期的には<strong>自家消費を増やす設計</strong>が重要です。</p>
-              <p>仕組みと価格の詳細は<Link href="/guide/selling-electricity">売電とFIT価格のガイド</Link>、10年後の選択肢は<Link href="/guide/post-fit">卒FIT後の選択肢</Link>で解説しています。</p>
+              <p>葛飾区には、立石・四つ木・堀切地域のように、木造の建物が密集する地域として東京都の計画で「整備地域」に指定されている地域があります（葛飾区公式サイト）。隣の建物との距離が近い敷地では、影の影響を現地で確認し、屋根の形に合わせて配置を決めます。</p>
+              <p>また、区の半分近くが海抜ゼロメートル地帯で水害リスクがあります。パワーコンディショナや蓄電池の設置場所は、ハザードマップの浸水想定を踏まえて検討します。停電時の備えとしての考え方は<Link href="/guide/blackout">停電時の太陽光・蓄電池</Link>で解説しています。</p>
+              <p>区の助成は工事着工4週間前までの事前協議が原則です。契約から着工までの期間に申請を組み込む必要があるため、<Link href="/flow">導入までの流れ</Link>をご確認ください。</p>
             </>
           ),
         },
@@ -106,30 +157,29 @@ export default function SolarPage() {
                 <li><strong>電気の使用量と時間帯</strong>：昼に使う量が多いほど大きめの容量が活きる</li>
                 <li><strong>補助金の区分と上限</strong>：葛飾区は6万円/kWで上限30万円（5kWで上限）。東京都の既存住宅は3.75kWを境に単価が15万円→12万円に変わる</li>
               </ol>
-              <p>「大きければ得」ではなく、使い切れる容量と制度の区分を見て決めるのが基本です。費用の考え方は<Link href="/guide/solar-cost">太陽光発電の費用</Link>をご覧ください。</p>
+              <p>「大きければ得」ではなく、使い切れる容量と制度の区分を見て決めるのが基本です。</p>
             </>
           ),
         },
         {
-          id: "longterm",
-          heading: "寿命・保証・メンテナンス",
-          image: images.iconPanelWrench,
+          id: "fit",
+          heading: "売電の考え方：2026年度のFIT価格",
+          figure: <FitStepChart />,
           body: (
             <>
-              <p>太陽光発電協会（JPEA）によると、太陽電池モジュールの耐用年数は20年以上、パワーコンディショナは10〜15年といわれています。パワーコンディショナの交換は、長期の維持費として見込んでおきます。</p>
-              <p>設置後は、発電量のモニタリングで異常に気づけるようにし、定期的な点検で配線・架台・パネルの状態を確認します。詳しくは<Link href="/guide/solar-lifespan">太陽光パネルの寿命</Link>と<Link href="/guide/maintenance">メンテナンス</Link>のガイドへ。</p>
+              <p>住宅用（10kW未満）の余剰電力の買取価格は、2026年度は<strong>最初の4年間が24円/kWh、5〜10年目が8.3円/kWh</strong>です（経済産業省の公表資料、{formatDateJa(fit.lastVerified)}時点）。5年目以降は売るより使うほうが有利になるため、<strong>自家消費を増やす設計</strong>が基本です。</p>
+              <p>仕組みは<Link href="/guide/selling-electricity">売電とFIT価格のガイド</Link>、10年後の選択肢は<Link href="/guide/post-fit">卒FIT後の選択肢</Link>で解説しています。</p>
             </>
           ),
         },
         {
-          id: "katsushika",
-          heading: "葛飾区で太陽光を導入するときの考え方",
-          image: images.katsushikaStreetSunset,
+          id: "how",
+          heading: "太陽光発電の仕組みと、長く使うための備え",
+          image: images.panelsCloseupSky,
           body: (
             <>
-              <p>葛飾区には、立石・四つ木・堀切地域のように、木造の建物が密集する地域として東京都の計画で「整備地域」に指定されている地域があります（葛飾区公式サイト）。隣の建物との距離が近い敷地では、影の影響を現地で確認し、屋根の形に合わせて配置を決めます。</p>
-              <p>また、区の半分近くが海抜ゼロメートル地帯で水害リスクがあります。パワーコンディショナや蓄電池の設置場所は、ハザードマップの浸水想定を踏まえて検討します。停電時の備えとしての考え方は<Link href="/guide/blackout">停電時の太陽光・蓄電池</Link>で解説しています。</p>
-              <p>区の助成は工事着工4週間前までの事前協議が原則です。契約から着工までの期間に申請を組み込む必要があるため、<Link href="/flow">導入までの流れ</Link>をご確認ください。</p>
+              <p>屋根のパネルで発電した直流の電気を、<strong>パワーコンディショナ</strong>で家庭用の交流に変えて使います。使い切れなかった分は電力会社へ売り、夜間など発電が足りないときは買います。蓄電池を組み合わせると、昼に余った電気を夜に回せます（<Link href="/solar-battery">太陽光＋蓄電池</Link>）。</p>
+              <p>太陽光発電協会（JPEA）によると、太陽電池モジュールの耐用年数は20年以上、パワーコンディショナは10〜15年といわれています。交換の費用は長期の維持費として見込みます。詳しくは<Link href="/guide/solar-lifespan">太陽光パネルの寿命</Link>と<Link href="/guide/maintenance">メンテナンス</Link>のガイドへ。</p>
             </>
           ),
         },
@@ -138,6 +188,7 @@ export default function SolarPage() {
       subsidyNote={<p>葛飾区の住宅では、区と東京都の両方の制度が検討対象になります。併用できますが、補助金の合計は助成対象経費が上限です。</p>}
       faq={faqsByIds(["solar-roof", "cost-payback", "solar-lifespan", "solar-blackout"])}
       sources={[
+        verified.jpeaCost,
         verified.jpeaLifespan,
         verified.katsushikaSeibi,
         { name: "経済産業省「再生可能エネルギーのFIT制度・FIP制度における2026年度以降の買取価格等と2026年度の賦課金単価を設定します」", url: "https://www.meti.go.jp/press/2025/03/20260319004/20260319004.html", verifiedAt: "2026-10-01" },

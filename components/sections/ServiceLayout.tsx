@@ -16,6 +16,7 @@ import { LastUpdated } from "@/components/ui/LastUpdated";
 import { SourceList, type SourceItem } from "@/components/ui/SourceList";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
+import { ServiceQuickActions } from "@/components/sections/ServiceQuickActions";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { RelatedArticles } from "@/components/blog/RelatedArticles";
 import { WorksCard } from "@/components/works/WorksCard";
@@ -44,7 +45,9 @@ function isSiteImage(x: ServiceSection["image"]): x is SiteImage {
 
 /**
  * サービスページ共通レイアウト（太陽光／蓄電池／太陽光＋蓄電池／V2H／HEMS）。
- * 構成：見出し → 結論 → 目次 → 本文セクション（写真・イラスト・図解つき） → 補助金 → FAQ → 出典 → 関連ページ → CTA
+ * 構成：見出し（quickActions：対応エリア・無料・相談・試算・電話） → 結論 → 目次
+ *       → 費用と補助金の目安（cost） → 施工事例 → 本文セクション（写真・イラスト・図解つき） → 補助金 → FAQ → 出典 → 関連ページ → CTA
+ * 費用と施工事例を本文の前に置くのは、「葛飾区で設置を頼む」ページとして、知りたいこと（いくら・実例）を先に見せるため（2026-12-14）。
  */
 export async function ServiceLayout({
   path,
@@ -68,6 +71,8 @@ export async function ServiceLayout({
   updatedAt,
   pageName,
   description,
+  quickActions = false,
+  cost,
 }: {
   path: string;
   crumbs: Crumb[];
@@ -92,20 +97,26 @@ export async function ServiceLayout({
   updatedAt?: string;
   pageName: string;
   description: string;
+  /** 見出しの下に、対応エリア・無料・相談・試算・電話の案内を出す（components/sections/ServiceQuickActions.tsx） */
+  quickActions?: boolean;
+  /** 費用と補助金の目安（目次の次に出す）。金額は確認できたものだけ。確かめられない値は出さない */
+  cost?: { heading: string; body: ReactNode };
 }) {
   const posts = await getPostsForPillar(relatedCategories, 3, { path });
   const modified = updatedAt ?? routeUpdatedAt(path);
   const headlineSubsidies = subsidies.filter((s) => s.rule && s.status === "open");
   const toc = [
+    ...(cost ? [{ id: "cost", label: cost.heading }] : []),
+    ...(works && works.items.length > 0 ? [{ id: "works", label: `${works.label}の施工事例` }] : []),
     ...sections.map((s) => ({ id: s.id, label: s.heading })),
     ...(subsidies.length > 0 ? [{ id: "subsidy", label: "関連する補助金" }] : []),
-    ...(works && works.items.length > 0 ? [{ id: "works", label: `${works.label}の施工事例` }] : []),
     ...(faq.length > 0 ? [{ id: "faq", label: "よくある質問" }] : []),
   ];
   return (
     <>
       <PageHeader crumbs={crumbs} eyebrow={eyebrow} title={title} lead={lead} image={heroImage}>
         <LastUpdated updatedAt={modified} className="mt-5" />
+        {quickActions && <ServiceQuickActions className="mt-6" />}
       </PageHeader>
 
       <Container className="py-10 sm:py-14">
@@ -118,6 +129,37 @@ export async function ServiceLayout({
           )}
           <Toc items={toc} className="mt-8" />
         </div>
+
+        {cost && (
+          <section id="cost" aria-labelledby="cost-h" className="cv-block mx-auto mt-16 max-w-4xl scroll-mt-24">
+            <h2 id="cost-h" className="text-[24px] leading-[1.45] font-black text-navy-900 sm:text-[30px]">
+              {cost.heading}
+            </h2>
+            <div className="prose-ss mt-5">{cost.body}</div>
+          </section>
+        )}
+
+        {works && works.items.length > 0 && (
+          <section id="works" aria-labelledby="works-h" className="cv-block mt-16 scroll-mt-24">
+            <h2 id="works-h" className="text-center text-[24px] font-black text-navy-900 sm:text-[30px]" {...reveal()}>
+              {works.label}の<span className="marker">施工事例</span>
+            </h2>
+            <p className="mx-auto mt-4 max-w-3xl text-center text-base leading-[1.9] text-ink-2">掲載の許可をいただいたお客様の事例です。お名前はイニシャル、地域は市区までの掲載です。</p>
+            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {works.items.map((w, i) => (
+                <li key={w.slug} {...reveal(i * 90)}>
+                  <WorksCard work={w} />
+                </li>
+              ))}
+            </ul>
+            <p className="mx-auto mt-4 max-w-4xl text-[13px] leading-[1.8] text-ink-2">※ {WORK_BILL_NOTE}</p>
+            <div className="mt-6 flex justify-center">
+              <LinkButton href="/works" variant="secondary">
+                施工事例をすべて見る <ArrowIcon />
+              </LinkButton>
+            </div>
+          </section>
+        )}
 
         <div className="mt-16 space-y-16 sm:space-y-24">
           {sections.map((s, i) => {
@@ -208,28 +250,6 @@ export async function ServiceLayout({
       )}
 
       <Container className="py-14 sm:py-20">
-        {works && works.items.length > 0 && (
-          <section id="works" aria-labelledby="works-h" className="cv-block mb-16 scroll-mt-24">
-            <h2 id="works-h" className="text-center text-[24px] font-black text-navy-900 sm:text-[30px]" {...reveal()}>
-              {works.label}の<span className="marker">施工事例</span>
-            </h2>
-            <p className="mx-auto mt-4 max-w-3xl text-center text-base leading-[1.9] text-ink-2">掲載の許可をいただいたお客様の事例です。お名前はイニシャル、地域は市区までの掲載です。</p>
-            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {works.items.map((w, i) => (
-                <li key={w.slug} {...reveal(i * 90)}>
-                  <WorksCard work={w} />
-                </li>
-              ))}
-            </ul>
-            <p className="mx-auto mt-4 max-w-4xl text-[13px] leading-[1.8] text-ink-2">※ {WORK_BILL_NOTE}</p>
-            <div className="mt-6 flex justify-center">
-              <LinkButton href="/works" variant="secondary">
-                施工事例をすべて見る <ArrowIcon />
-              </LinkButton>
-            </div>
-          </section>
-        )}
-
         {faq.length > 0 && (
           <section id="faq" aria-labelledby="faq-h" className="cv-block mx-auto max-w-4xl scroll-mt-24">
             <h2 id="faq-h" className="text-center text-[24px] font-black text-navy-900 sm:text-[30px]" {...reveal()}>

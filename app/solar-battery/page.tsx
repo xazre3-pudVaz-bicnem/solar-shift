@@ -1,9 +1,9 @@
 import { EnergyFlowFigure } from "@/components/sections/EnergyFlowFigure";
-import { ProseTable } from "@/components/ui/ProseTable";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { getSubsidy } from "@/data/subsidies";
+import { sources as verified } from "@/data/sources";
 import { faqsByIds } from "@/data/faq";
 import { simulate } from "@/lib/subsidy-calc";
 import { ServiceLayout } from "@/components/sections/ServiceLayout";
@@ -11,28 +11,41 @@ import { worksWithEquipment } from "@/data/works";
 import { siteConfig } from "@/lib/site";
 import { images } from "@/data/images";
 import { SubsidyBars } from "@/components/subsidy/SubsidyBars";
+import { SubsidyExampleTable } from "@/components/subsidy/SubsidyExampleTable";
+import { SourceNote } from "@/components/ui/SourceNote";
 
 const PATH = "/solar-battery";
+/** 東京都の太陽光の助成の「既存システムの一部として増設されたものではないこと」を、公式ページで確かめた日（docs/VERIFIED_FACTS.md の「東京都の太陽光の事業のページで確認したこと」） */
+const EXPANSION_RULE_VERIFIED = "2026-12-02";
 const DESC =
-  "太陽光と蓄電池はセットで導入すべきか。同時導入の利点（工事1回・ハイブリッド型・葛飾区の併設加算5万円）と注意点、後付けとの違い、葛飾区・東京都の補助金を踏まえた判断基準を整理。SOLAR SHIFT（株式会社サイプレス）。";
+  "葛飾区で太陽光と蓄電池をセットで導入するなら。同時導入の利点、葛飾区の併設加算（一律5万円）、すでに太陽光がある家への蓄電池の後付け、太陽光パネルの増設で確かめること、区と都の補助金を整理。現地調査・見積もり無料。";
 
+/**
+ * 太陽光＋蓄電池のサービスページ。2026-12-14 から「葛飾区で太陽光＋蓄電池をセット導入」のページにした（施主の改善指示書 P0-2）。
+ * 検索で表示されている「太陽光 増設」「蓄電池のみ設置」に答えるため、後付けと増設の見出しを置く。
+ * 増設について書くのは、公式の案内で確かめたことだけ（docs/VERIFIED_FACTS.md）。
+ */
 export const metadata: Metadata = buildMetadata({
-  title: "太陽光＋蓄電池のセット導入｜利点・注意点・葛飾区の併設加算",
+  // 「＋」を半角にしているのは、題名の幅（全角2・半角1で数えて70まで）に収めるため
+  title: "葛飾区で太陽光+蓄電池をセット導入｜併設加算・後付け・増設｜SOLAR SHIFT",
   description: DESC,
   path: PATH,
-  keywords: ["太陽光 蓄電池 セット", "太陽光 蓄電池 同時 導入", "太陽光 蓄電池 補助金", "葛飾区 太陽光 蓄電池", "太陽光 蓄電池 セット お得"],
+  keywords: ["葛飾区 太陽光 蓄電池 セット", "太陽光 蓄電池 セット", "蓄電池 後付け", "太陽光 増設", "蓄電池のみ設置", "太陽光 蓄電池 併設加算"],
+  rawTitle: true,
 });
 
 export default function SolarBatteryPage() {
   const ids = ["katsushika-solar", "katsushika-battery", "katsushika-solar-battery-addon", "tokyo-solar-existing", "tokyo-battery"];
   const subsidies = ids.map((id) => getSubsidy(id)!).filter(Boolean);
   const addon = getSubsidy("katsushika-solar-battery-addon")!;
+  const tBattery = getSubsidy("tokyo-battery")!;
+  const batteryExpansion = tBattery.notes.find((n) => n.startsWith("蓄電池ユニットの増設"));
   const ex = simulate({ area: "katsushika", housing: "existing", solarKw: 5, batteryKwh: 7, v2h: false, hems: false });
 
   return (
     <ServiceLayout
       path={PATH}
-      pageName="太陽光＋蓄電池のセット導入"
+      pageName="葛飾区で太陽光＋蓄電池をセット導入"
       description={DESC}
       crumbs={[
         { name: "ホーム", href: "/" },
@@ -40,9 +53,10 @@ export default function SolarBatteryPage() {
       ]}
       eyebrow="太陽光＋蓄電池"
       heroImage={images.houseBatterySunset}
+      quickActions
       tip={{ title: "葛飾区の併設加算", body: <>葛飾区では、太陽光と蓄電池を併設すると<strong className="marker">併設加算（一律5万円）</strong>の対象になります。同時に設置する場合も、すでにある機器に足す場合も対象です。</>, image: images.poseOk }}
-      title={<>太陽光＋蓄電池のセット導入<span className="block text-[0.7em] text-ink-2">つくった電気を、ためて使う</span></>}
-      lead="太陽光発電と蓄電池を組み合わせると、昼につくった電気を夜に使えるようになり、買う電気を減らしながら停電にも備えられます。同時に導入するか、後から追加するかで、工事・機器・補助金の扱いが変わります。"
+      title={<>葛飾区で太陽光＋蓄電池をセット導入<span className="block text-[0.7em] text-ink-2">つくった電気を、ためて使う</span></>}
+      lead="太陽光発電と蓄電池を組み合わせると、昼につくった電気を夜に使えるようになり、買う電気を減らしながら停電にも備えられます。同時に導入するか、すでにある太陽光に蓄電池を後から足すかで、工事・機器・補助金の扱いが変わります。"
       conclusion={`太陽光と蓄電池の同時導入は、工事を1回にまとめられること、ハイブリッド型パワーコンディショナで機器を集約できることが主な利点です。葛飾区の併設加算（${addon.amount}）は、同時に設置する場合も、すでにある機器に足す場合も対象になります。同時導入は初期費用が大きくなるため、「夜に使う電気の量」と「停電への備えの必要性」で判断します。既に太陽光がある家は、パワコンの交換時期に合わせた後付けも選択肢です。`}
       points={[
         "同時導入の利点：工事が1回で済む・ハイブリッド型で機器を集約できる",
@@ -52,6 +66,18 @@ export default function SolarBatteryPage() {
         "2026年度のFITは5年目以降8.3円/kWh。売るより使う設計に蓄電池が効く",
         "葛飾区の助成は着工4週間前の事前協議、東京都の蓄電池助成はSII登録機器が条件",
       ]}
+      cost={{
+        heading: "補助金の目安：既存住宅に太陽光5kW＋蓄電池7kWh",
+        body: (
+          <>
+            <p>葛飾区の既存住宅で、太陽光5kWと蓄電池7kWhを同時導入した場合の想定助成額を、制度ごとに分けて示します（{formatDateJa(addon.lastVerified)}時点の公式情報による概算。区と都は合算していません）。</p>
+            <SubsidyBars result={ex} />
+            <SubsidyExampleTable result={ex} label="既存住宅に太陽光5kW＋蓄電池7kWhを同時導入した場合の想定助成額" />
+            <p>葛飾区の蓄電池は対象経費の1/4のため、経費が未確定の段階では上限額で示しています。区と都は併用できますが、補助金の合計は助成対象経費が上限です。ご自宅の条件での試算は<Link href="/simulation">補助金シミュレーター</Link>をご利用ください。</p>
+            {/* TODO: 要確認 — 太陽光＋蓄電池の費用の目安（SOLAR SHIFT の見積もりの目安）は、オーナーの確認のあとに足す */}
+          </>
+        ),
+      }}
       sections={[
         {
           id: "why",
@@ -89,49 +115,27 @@ export default function SolarBatteryPage() {
         },
         {
           id: "later",
-          heading: "後付けの場合：既に太陽光がある家",
+          heading: "すでに太陽光がある家に蓄電池を後付けする",
           image: images.batDayNight,
           body: (
             <>
               <p>既に太陽光がある家に蓄電池を後付けする場合、既設のパワーコンディショナを残して蓄電池専用の単機能型を追加するか、パワーコンディショナごとハイブリッド型に交換するかの2通りがあります。</p>
               <p>太陽光発電協会によると、パワーコンディショナの耐用年数は10〜15年といわれます。<strong>交換時期と蓄電池の導入を合わせる</strong>と、工事を一度にまとめられます。FITの買取期間（10年）が終わる「卒FIT」のタイミングも、自家消費に切り替える節目になります。</p>
-              <p>葛飾区の併設加算は、すでにある太陽光に蓄電池を足す場合も対象です（区の案内）。その場合は、電力会社が発行した、売電を確認できる書類の写しを添えて申し込みます。卒FIT後の考え方は<Link href="/guide/post-fit">卒FIT後の選択肢</Link>へ。</p>
+              <p>葛飾区の併設加算は、すでにある太陽光に蓄電池を足す場合も対象です（区の案内）。その場合は、電力会社が発行した、売電を確認できる書類の写しを添えて申し込みます。蓄電池だけを設置する場合の容量の決め方と補助金は<Link href="/battery">家庭用蓄電池の設置</Link>、卒FIT後の考え方は<Link href="/guide/post-fit">卒FIT後の選択肢</Link>へ。</p>
             </>
           ),
         },
         {
-          id: "example",
-          heading: "導入例：既存住宅に太陽光5kW＋蓄電池7kWh",
-          figure: <SubsidyBars result={ex} />,
+          id: "expand",
+          heading: "太陽光パネルを増設する",
+          image: images.roofPanelsFront,
           body: (
             <>
-              <p>葛飾区の既存住宅で、太陽光5kWと蓄電池7kWhを同時導入した場合の想定助成額を、制度ごとに分けて示します（{addon.lastVerified.replace(/-/g, "/")} 時点の公式情報による概算。区と都は合算していません）。</p>
-              <ProseTable>
-                <thead>
-                  <tr>
-                    <th>自治体</th>
-                    <th>制度・メニュー</th>
-                    <th>計算式</th>
-                    <th>想定額</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ex.areas.flatMap((a) =>
-                    a.lines.map((l) => (
-                      <tr key={l.subsidy.id}>
-                        <td>{a.label}</td>
-                        <td>{l.subsidy.name}</td>
-                        <td>{l.formula}</td>
-                        <td>
-                          {l.amount === null ? "—" : `${l.amount.toLocaleString("ja-JP")}円`}
-                          {l.isCapOnly ? "（上限額）" : ""}
-                        </td>
-                      </tr>
-                    )),
-                  )}
-                </tbody>
-              </ProseTable>
-              <p>葛飾区の蓄電池は対象経費の1/4のため、経費が未確定の段階では上限額で示しています。ご自宅の条件での試算は<Link href="/simulation">補助金シミュレーター</Link>をご利用ください。</p>
+              <p>すでにある太陽光にパネルを足す「増設」は、補助金の扱いに注意が必要です。東京都の太陽光の助成は、要件の1つに「既存システムの一部として増設されたものではないこと」があり、既設の太陽光にパネルを足す工事は対象になりません（{formatDateJa(EXPANSION_RULE_VERIFIED)}に公式ページで確認）。</p>
+              <SourceNote sources={[{ name: verified.tokyoSolarPage.name, url: verified.tokyoSolarPage.url, verifiedAt: EXPANSION_RULE_VERIFIED }]} className="mt-2" />
+              {/* TODO: 要確認 — 増設したときの FIT（買取価格・期間）の扱いと、葛飾区の助成で増設が対象になるかは、公式の案内で確かめてから書く */}
+              <p>増設を考えるときは、屋根に残っている面積、既設のパワーコンディショナの容量、既設の機器の保証の条件を、現地調査で確かめてから計画します。買取価格の扱いや区の助成の対象になるかは、計画の前に公式の案内で確かめます。</p>
+              {batteryExpansion && <p>蓄電池の容量を足す場合は、東京都の蓄電池の助成に「蓄電池ユニットの増設」のメニューがあります（{batteryExpansion.replace("蓄電池ユニットの増設は", "")}）。詳しくは<Link href="/subsidy/tokyo">東京都の補助金</Link>をご覧ください。</p>}
             </>
           ),
         },

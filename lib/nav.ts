@@ -26,9 +26,9 @@ const allHeaderNav: NavGroup[] = [
   {
     label: "サービス",
     links: [
-      { href: "/solar", label: "太陽光発電", description: "住宅用太陽光発電の基礎と導入の考え方" },
-      { href: "/battery", label: "家庭用蓄電池", description: "役割・容量の決め方・選び方" },
-      { href: "/solar-battery", label: "太陽光＋蓄電池", description: "セット導入の利点と注意点" },
+      { href: "/solar", label: "太陽光発電", description: "葛飾区での設置・費用・容量の決め方" },
+      { href: "/battery", label: "家庭用蓄電池", description: "葛飾区での設置・容量の選び方・補助金" },
+      { href: "/solar-battery", label: "太陽光＋蓄電池", description: "セット導入・後付け・増設" },
       { href: "/v2h", label: "V2H", description: "電気自動車の電気を家で使う" },
       { href: "/hems", label: "HEMS", description: "エネルギーの見える化と制御" },
     ],
