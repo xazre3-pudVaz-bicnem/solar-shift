@@ -74,7 +74,7 @@ const addon = getSubsidy("katsushika-solar-battery-addon")!;
 const DESCRIPTION = `葛飾区の太陽光・蓄電池補助金（${P.fiscalYear.split("（")[0]}かつしかエコ助成金）を公式資料で確認して解説。太陽光${solar.amount}・${solar.maxAmount}、蓄電池${battery.amount.replace("助成対象経費の", "対象経費の")}・${battery.maxAmount}、併設加算${addon.amount.replace("一律", "")}。申請の流れ、必要書類、着工前のチェックまで。`;
 
 export const metadata: Metadata = buildMetadata({
-  title: "葛飾区の太陽光・蓄電池補助金2026｜かつしかエコ助成金の金額・条件・申請",
+  title: "葛飾区の太陽光・蓄電池補助金2026｜令和8年度かつしかエコ助成金の金額",
   description: DESCRIPTION,
   path: PATH,
   keywords: ["葛飾区 太陽光 補助金", "葛飾区 太陽光発電 補助金", "葛飾区 蓄電池 補助金", "かつしかエコ助成金"],
@@ -399,10 +399,10 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── 容量別 */}
           <section id="capacity" aria-labelledby="capacity-h" className="cv-block scroll-mt-24">
             <h2 id="capacity-h" className={H2} {...reveal()}>
-              容量別の助成額：太陽光3〜6kW、蓄電池5〜10kWh
+              容量別の助成額：太陽光パネル3〜6kW、蓄電池5〜10kWh
             </h2>
             <p className={LEAD}>
-              太陽光は容量（kW）で、蓄電池は費用（助成対象経費）で金額が決まります。既存住宅の場合の早見表です。東京都の助成は別の制度なので、列を分けています。
+              太陽光は載せるソーラーパネルの容量（kW）で、蓄電池は費用（助成対象経費）で金額が決まります。既存住宅の場合の早見表です。東京都の助成は別の制度なので、列を分けています。
             </p>
             <SubsidyMatrix className="mt-6" />
 
