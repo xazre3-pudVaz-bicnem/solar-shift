@@ -38,6 +38,7 @@ import { Callout } from "@/components/ui/Callout";
 import { StaffTip } from "@/components/ui/StaffTip";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
+import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, articleSchema, financialIncentiveSchema, supervisorReviewSchemas } from "@/lib/schema";
@@ -547,6 +548,13 @@ export default async function KatsushikaSubsidyPage() {
                 </li>
               </ul>
             </Callout>
+            {/* 申請の流れを読んだところで、見積もりの依頼へ（GA4 の link_location は subsidy） */}
+            <CostQuoteCta
+              className="mt-10 max-w-3xl"
+              location="subsidy"
+              title="事前協議の前に、見積もりと書類の準備を"
+              note="事前協議には、内訳の分かる見積書や、パネルの割付図などが要ります。SOLAR SHIFT は、制度の整理・申請スケジュールの逆算・必要書類の準備をサポートします。現地調査・お見積もりは無料です。相見積もりの1社としても、お気軽にご依頼ください。"
+            />
           </section>
 
           {/* ───────── 着工前のチェック */}

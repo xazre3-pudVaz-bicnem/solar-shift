@@ -11,11 +11,13 @@ import { PhoneIcon } from "@/components/ui/PhoneIcon";
  * - 対応エリアは data/areas.ts から出す（ここに区の名前を書かない）。
  * - GA4 の link_location は hero（docs/analytics.md）。
  * - 見出しの中（LCP になり得る場所）なので、表示のアニメーションは付けない。
+ * - 電話の下に、受付時間（lib/site.ts の hours・businessDays）を出す（「いま電話してよいか」で迷わせない）。
  */
 export function ServiceQuickActions({ className = "" }: { className?: string }) {
   const primary = primaryAreas.map((a) => a.name).join("・");
   const secondary = secondaryAreas.map((a) => a.name).join("・");
   const tel: string = siteConfig.contact.tel;
+  const { hours, businessDays } = siteConfig.contact;
   return (
     <div data-ga-location="hero" className={`rounded-3xl border-2 border-orange-200 bg-white p-4 shadow-card sm:p-5 ${className}`}>
       <ul className="space-y-1.5 text-[15px] leading-[1.6] text-ink">
@@ -51,6 +53,12 @@ export function ServiceQuickActions({ className = "" }: { className?: string }) 
           </a>
         )}
       </div>
+      {tel && hours && (
+        <p className="mt-2.5 text-[13px] leading-[1.6] text-ink-2">
+          お電話の受付：{hours}
+          {businessDays ? `（${businessDays}）` : ""}
+        </p>
+      )}
     </div>
   );
 }
