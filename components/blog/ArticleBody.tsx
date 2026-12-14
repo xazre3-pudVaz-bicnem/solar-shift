@@ -1,7 +1,11 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Element, ElementContent, Root, RootContent } from "hast";
+
+/** 記事の途中の入口（inlineCta）を、何番目の大見出しの前に差し込むか。大見出しがこれより少ない記事には出さない */
+const INLINE_CTA_BEFORE_HEADING = 3;
 
 /**
  * 記事の ## 見出しの一覧（目次用）。id は本文側（rehypeSections）が付ける番号と同じ並びになる。
@@ -25,8 +29,11 @@ export function articleHeadings(markdown: string): { id: string; label: string }
  * 記事は 2,000〜3,000 字あり、分けないと最初の描画で全文の文字組みをすることになる。
  * 最初の h2 より前（導入文）は、そのまま残す。
  * 見出しには sec-1, sec-2 … の id を付ける（目次からのページ内リンク用）。
+ * asideBefore を渡すと、その番号の見出しの区画の手前に空の <aside> を1つ置く（記事の途中の入口の場所。描画は ArticleBody）。
+ * Markdown の生の HTML は描画しない設定なので、本文から <aside> が来ることはない。
  */
-function rehypeSections() {
+function rehypeSections(options: { asideBefore?: number } = {}) {
+  const asideBefore = options.asideBefore ?? 0;
   return (tree: Root) => {
     const out: RootContent[] = [];
     let current: Element | null = null;
@@ -34,6 +41,7 @@ function rehypeSections() {
     for (const node of tree.children) {
       if (node.type === "element" && (node.tagName === "h2" || node.tagName === "h1")) {
         n += 1;
+        if (n === asideBefore) out.push({ type: "element", tagName: "aside", properties: {}, children: [] });
         node.properties = { ...(node.properties ?? {}), id: `sec-${n}` };
         current = { type: "element", tagName: "section", properties: { className: ["cv-block"] }, children: [node] };
         out.push(current);
@@ -47,14 +55,19 @@ function rehypeSections() {
   };
 }
 
-/** Markdown 本文の描画。内部リンクは next/link、外部リンクは別タブ＋noopener。 */
-export function ArticleBody({ markdown }: { markdown: string }) {
+/**
+ * Markdown 本文の描画。内部リンクは next/link、外部リンクは別タブ＋noopener。
+ * inlineCta を渡すと、3つ目の大見出しの手前に1回だけ描く（components/blog/ArticleInlineCta.tsx）。
+ */
+export function ArticleBody({ markdown, inlineCta }: { markdown: string; inlineCta?: ReactNode }) {
   return (
     <div className="prose-ss">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeSections]}
+        rehypePlugins={[[rehypeSections, { asideBefore: inlineCta ? INLINE_CTA_BEFORE_HEADING : 0 }]]}
         components={{
+          // rehypeSections が置いた場所に、記事の途中の入口を描く
+          aside: () => <>{inlineCta}</>,
           a: ({ href, children }) => {
             const h = href ?? "#";
             if (h.startsWith("/")) return <Link href={h}>{children}</Link>;
