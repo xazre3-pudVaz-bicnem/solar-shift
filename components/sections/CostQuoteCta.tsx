@@ -39,7 +39,7 @@ export function CostQuoteCta({
     <div data-ga-location={location} className={`rounded-3xl border-2 border-orange-200 bg-cream p-5 sm:p-6 ${className}`}>
       <p className="phrase font-heading text-[19px] leading-[1.5] font-black text-navy-900">{title}</p>
       {/* 「SOLAR SHIFT」が行の終わりで「SOLAR／SHIFT」に分かれないように、間を改行しない空白にする */}
-      <p className="phrase mt-2 text-base leading-[1.85] text-ink-2">{note.replaceAll("SOLAR SHIFT", "SOLAR SHIFT")}</p>
+      <p className="phrase mt-2 text-base leading-[1.85] text-ink-2">{note.replaceAll("SOLAR SHIFT", "SOLAR\u00A0SHIFT")}</p>
       <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
         <LinkButton href="/contact" variant="accent" size="md">
           無料で見積もりを依頼する
