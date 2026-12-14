@@ -7,8 +7,11 @@ import { parseSimulationHandoff, handoffAreaLabel, handoffMessage } from "@/lib/
 
 /**
  * お問い合わせフォーム。
- * 基本項目：お名前・電話番号・メールアドレス・ご住所のエリア・ご相談内容
+ * 基本項目：お名前・電話番号・メールアドレス・ご住所のエリア・ご相談の種類・ご相談内容
  * 任意項目：月の電気代・太陽光の有無・蓄電池の有無（折りたたみの中。書かなくても送れる）
+ * 必須は「お名前」と「電話番号かメールアドレスのどちらか」の2か所だけ（2026-12-14 から。ご相談内容は書かなくても送れる。
+ * 相談の種類は選択肢で届くので、文章を考える手間で送るのをやめないようにする）。
+ * どのページから来たかで「ご相談の種類」を先に選んでおく（TOPIC_BY_SERVICE。お客様が選び直せる）。
  *
  * 送信先は /api/contact（Resend 設定時のみメール送信。未設定なら案内メッセージを返す）。
  * 未設定のときと、サーバー側で送れなかったとき・通信できなかったときは、
@@ -27,6 +30,27 @@ const HAS = ["あり", "なし", "わからない"];
 
 const initial = { name: "", email: "", tel: "", area: AREAS[0], town: "", topic: TOPICS[0], message: "", bill: "", hasSolar: "", hasBattery: "", website: "" };
 
+/**
+ * お問い合わせページへのリンクを押したページ（lib/analytics.ts の contactEntry。service はパスから決まる）から、
+ * 「ご相談の種類」を先に選んでおく。費用の節の「無料で見積もりを依頼する」（link_location が cost）から来たときは見積もり。
+ * 当てはまらないとき（直接来た・ブログなど）は、最初の選択肢のまま。
+ */
+const TOPIC_BY_SERVICE: Record<string, string> = {
+  solar: "太陽光発電について",
+  battery: "蓄電池について",
+  "solar-battery": "太陽光＋蓄電池について",
+  v2h: "V2H・HEMSについて",
+  hems: "V2H・HEMSについて",
+  subsidy: "補助金について",
+  simulation: "補助金について",
+};
+
+function topicFromEntry(): string | null {
+  const entry = contactEntry();
+  if (entry.link_location === "cost") return "現地調査・見積もり";
+  return TOPIC_BY_SERVICE[entry.service] ?? null;
+}
+
 export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fallbackEmail: string; tel?: string; telDisplay?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string>("");
@@ -35,9 +59,15 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
 
   // 補助金シミュレーターの「この金額で見積もりを依頼する」から来たときは、選んだ条件を書き込んで開く（lib/simulation-handoff.ts）。
   // 表示のあとで URL を読む（サーバーで描いた HTML と食い違わないように）。お客様が入力を始めていたら上書きしない
+  // シミュレーターから来たのでなければ、押したページに合わせて「ご相談の種類」だけを先に選んでおく（お客様が選び直していたら変えない）
   useEffect(() => {
     const h = parseSimulationHandoff(window.location.search);
-    if (!h) return;
+    if (!h) {
+      const topic = topicFromEntry();
+      if (!topic) return;
+      const frame = requestAnimationFrame(() => setValues((v) => (v.topic === initial.topic ? { ...v, topic } : v)));
+      return () => cancelAnimationFrame(frame);
+    }
     const frame = requestAnimationFrame(() => {
       setValues((v) => (v.message ? v : { ...v, area: handoffAreaLabel(h), topic: "現地調査・見積もり", message: handoffMessage(h) }));
       setFromSimulation(true);
@@ -59,8 +89,8 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (!values.name.trim() || !values.message.trim()) {
-      setError("お名前とご相談内容は必須です。");
+    if (!values.name.trim()) {
+      setError("お名前をご記入ください。");
       return;
     }
     if (!values.email.trim() && !values.tel.trim()) {
@@ -111,7 +141,7 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
     `蓄電池：${values.hasBattery || "（未選択）"}`,
     "",
     "ご相談内容：",
-    values.message.slice(0, 1500),
+    values.message.trim() ? values.message.slice(0, 1500) : "（記入なし）",
   ].join("\r\n");
 
   if (status === "done") {
@@ -178,9 +208,17 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
 
   return (
     <form onSubmit={onSubmit} onFocus={onFormFocus} className="space-y-5" noValidate>
-      {fromSimulation && (
+      {fromSimulation ? (
         <p role="status" className="rounded-xl border-l-8 border-green-600 bg-green-50 px-4 py-2.5 text-[15px] leading-[1.7] text-ink">
           補助金シミュレーターで選んだ条件を、「ご相談内容」に入れました。お名前とご連絡先を書いて、そのまま送れます。書き換えても構いません。
+        </p>
+      ) : (
+        <p className="phrase flex items-start gap-2.5 rounded-xl bg-green-50 px-4 py-3 text-[15px] leading-[1.7] text-ink">
+          <CheckIcon className="mt-[3px] h-[18px] w-[18px] shrink-0 text-green-700" />
+          <span>
+            <span className="font-bold text-navy-900">入力は最短2か所です。</span>
+            お名前と、電話番号かメールアドレスのどちらかだけで送れます。
+          </span>
         </p>
       )}
       <div className="grid gap-5 sm:grid-cols-2">
@@ -212,8 +250,8 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
           ))}
         </select>
       </Field>
-      <Field label="ご相談内容" required hint="「補助金の対象になるか知りたい」「見積もりがほしい」など、ひとことでも構いません。">
-        <textarea name="message" rows={5} value={values.message} onChange={onChange("message")} required className={`${inputCls} h-auto py-3`} />
+      <Field label="ご相談内容" hint="書かなくても送れます。「補助金の対象になるか知りたい」「見積もりがほしい」など、ひとことでも構いません。">
+        <textarea name="message" rows={4} value={values.message} onChange={onChange("message")} className={`${inputCls} h-auto py-3`} />
       </Field>
 
       <details className="group overflow-hidden rounded-2xl border-2 border-dashed border-orange-200 bg-cream">
@@ -290,9 +328,22 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
         disabled={status === "sending"}
         className="inline-flex h-14 w-full items-center justify-center rounded-full bg-cta px-10 font-heading text-[17px] font-bold text-white shadow-pill transition-transform duration-200 hover:-translate-y-0.5 hover:bg-cta-dark disabled:opacity-60 sm:w-auto min-h-14"
       >
-        {status === "sending" ? "送信中…" : "この内容で送信する"}
+        {status === "sending" ? "送信中…" : "無料で相談する"}
       </button>
+      <p className="phrase -mt-2 flex items-start gap-2 text-[14px] leading-[1.7] text-ink-2">
+        <CheckIcon className="mt-[3px] h-4 w-4 shrink-0 text-green-700" />
+        <span>ご相談・現地調査・お見積もりは無料です。</span>
+      </p>
     </form>
+  );
+}
+
+function CheckIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="10" r="9" fill="currentColor" opacity="0.14" />
+      <path d="m6 10.2 2.6 2.6L14 7.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

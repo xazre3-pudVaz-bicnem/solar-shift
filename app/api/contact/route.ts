@@ -11,8 +11,8 @@ import { siteConfig, contactEmail } from "@/lib/site";
  *          「noreply」は、Resend の届きやすさの点検で「信頼を下げる」と指摘されるので使わない
  * 返信先 … お客様がメールアドレスを書いたときは、そのアドレス（届いたメールにそのまま返信できる）
  *
- * 必須：お名前・ご相談内容・連絡先（メールアドレスか電話番号のどちらか）
- * 任意：町名・月の電気代・太陽光の有無・蓄電池の有無
+ * 必須：お名前・連絡先（メールアドレスか電話番号のどちらか）
+ * 任意：ご相談内容（2026-12-14 から任意。書かれていなければ本文に「（記入なし）」。相談の種類は選択肢で届く）・町名・月の電気代・太陽光の有無・蓄電池の有無
  */
 
 export const dynamic = "force-dynamic";
@@ -63,8 +63,8 @@ export async function POST(req: Request) {
   const hasSolar = clean(data.hasSolar, 20);
   const hasBattery = clean(data.hasBattery, 20);
 
-  if (!name || !message) {
-    return NextResponse.json({ error: "お名前とご相談内容は必須です。" }, { status: 400 });
+  if (!name) {
+    return NextResponse.json({ error: "お名前をご記入ください。" }, { status: 400 });
   }
   if (!email && !tel) {
     return NextResponse.json({ error: "ご連絡先として、メールアドレスか電話番号のどちらかをご記入ください。" }, { status: 400 });
@@ -96,7 +96,7 @@ export async function POST(req: Request) {
     `蓄電池: ${hasBattery || "（未選択）"}`,
     "",
     "ご相談内容:",
-    message,
+    message || "（記入なし）",
   ].join("\n");
 
   const res = await fetch("https://api.resend.com/emails", {
