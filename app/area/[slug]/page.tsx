@@ -11,6 +11,7 @@ import { siteConfig, addressWithPostal, companyMapUrl, companyMapEmbedUrl } from
 import { areasWithPage, areaPageTitle, areaPageLabel, getArea, secondaryAreas } from "@/data/areas";
 import { getWardProgram, contractorFor } from "@/data/ward-programs";
 import { NeighborAreaPage } from "@/components/area/NeighborAreaPage";
+import { ServiceLinksText } from "@/components/area/ServiceLinksText";
 import { PublicSolarFigure } from "@/components/area/PublicSolarFigure";
 import { getSubsidy, subsidySources } from "@/data/subsidies";
 import { KATSUSHIKA_PRE_CONSULTATION_WEEKS } from "@/data/subsidies/katsushika-details";
@@ -231,7 +232,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
                   term: "対応エリア",
                   description: `${area.prefecture}${area.name}（全域）。周辺の${secondaryAreas.map((a) => a.name).join("・")}にも対応しています。`,
                 },
-                { term: "対応内容", description: "住宅用太陽光発電、家庭用蓄電池、太陽光＋蓄電池、V2H、HEMS、補助金の活用のご相談、現地調査、お見積もり、導入後のご相談" },
+                { term: "対応内容", description: <ServiceLinksText suffix="、補助金の活用のご相談、現地調査、お見積もり、導入後のご相談" /> },
                 { term: "現地調査・お見積もり", description: "無料" },
                 ...(siteConfig.contact.telDisplay
                   ? [

@@ -30,6 +30,7 @@ import { CtaSection } from "@/components/sections/CtaSection";
 import { AuthorBox } from "@/components/blog/AuthorBox";
 import { WorksCard } from "@/components/works/WorksCard";
 import { ApplyOrderFigure } from "@/components/area/ApplyOrderFigure";
+import { ServiceLinksText } from "@/components/area/ServiceLinksText";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, serviceSchema, webPageSchema, wardIncentiveSchema } from "@/lib/schema";
 
@@ -240,7 +241,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
                     { term: "運営会社", description: `${c.name}（${c.representativeTitle} ${c.representative}）` },
                     { term: "拠点", description: c.address.locality },
                     { term: "対応エリア", description: `${area.name}は、葛飾区の周辺対応エリアです。` },
-                    { term: "対応内容", description: "住宅用太陽光発電、家庭用蓄電池、太陽光＋蓄電池、V2H、HEMS、補助金の活用のご相談、現地調査、お見積もり、導入後のご相談" },
+                    { term: "対応内容", description: <ServiceLinksText suffix="、補助金の活用のご相談、現地調査、お見積もり、導入後のご相談" /> },
                     { term: "現地調査・お見積もり", description: "無料" },
                     ...(siteConfig.contact.telDisplay
                       ? [
@@ -548,7 +549,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
               rows={[
                 { term: "運営会社", description: c.name },
                 { term: "拠点", description: c.address.locality },
-                { term: "対応内容", description: "住宅用太陽光発電・家庭用蓄電池・V2H・HEMSの導入と、補助金のご相談" },
+                { term: "対応内容", description: <ServiceLinksText suffix="の導入と、補助金のご相談" /> },
                 { term: "現地調査・お見積もり", description: "無料" },
               ]}
             />
