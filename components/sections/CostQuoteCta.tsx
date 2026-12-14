@@ -11,17 +11,35 @@ import { PhoneIcon } from "@/components/ui/PhoneIcon";
  * - SOLAR SHIFT の料金はまだ載せていない。施主から金額と条件（税込・容量・機器・工事の範囲）が届いたら、費用の表に載せる。
  * - 見積もりの出し方の文言は、/guide/solar-cost の「SOLAR SHIFT の見積もりの出し方」と同じ内容にする。
  * - GA4 の link_location は cost（docs/analytics.md）。
+ * - 補助金のページ（/subsidy/katsushika・/subsidy/tokyo）の申請の流れの下にも、title・note を差し替えて置く。
+ *   そのときの link_location は subsidy（location）。
+ *   申請について書けるのは data/faq.ts（subsidy-guarantee）と同じ「制度の整理・申請スケジュールの逆算・必要書類の準備をサポート」まで。
+ *   交付の保証や、申請の代行は書かない。
+ * - 電話の下に、受付時間（lib/site.ts の hours・businessDays）を出す。
  */
+const DEFAULT_TITLE = "わが家の金額は、無料のお見積もりで";
 const DEFAULT_NOTE =
   "SOLAR SHIFT は現地調査のうえで、内訳を分けたお見積もりと、葛飾区・東京都の制度ごとの想定助成額をお出しします。現地調査・お見積もりは無料です。相見積もりの1社としても、お気軽にご依頼ください。";
 
 /** note：直前の本文で見積もりの出し方を説明しているページでは、短い文に差し替える */
-export function CostQuoteCta({ className = "", note = DEFAULT_NOTE }: { className?: string; note?: string }) {
+export function CostQuoteCta({
+  className = "",
+  title = DEFAULT_TITLE,
+  note = DEFAULT_NOTE,
+  location = "cost",
+}: {
+  className?: string;
+  title?: string;
+  note?: string;
+  location?: "cost" | "subsidy";
+}) {
   const tel: string = siteConfig.contact.tel;
+  const { hours, businessDays } = siteConfig.contact;
   return (
-    <div data-ga-location="cost" className={`rounded-3xl border-2 border-orange-200 bg-cream p-5 sm:p-6 ${className}`}>
-      <p className="phrase font-heading text-[19px] leading-[1.5] font-black text-navy-900">わが家の金額は、無料のお見積もりで</p>
-      <p className="phrase mt-2 text-base leading-[1.85] text-ink-2">{note}</p>
+    <div data-ga-location={location} className={`rounded-3xl border-2 border-orange-200 bg-cream p-5 sm:p-6 ${className}`}>
+      <p className="phrase font-heading text-[19px] leading-[1.5] font-black text-navy-900">{title}</p>
+      {/* 「SOLAR SHIFT」が行の終わりで「SOLAR／SHIFT」に分かれないように、間を改行しない空白にする */}
+      <p className="phrase mt-2 text-base leading-[1.85] text-ink-2">{note.replaceAll("SOLAR SHIFT", "SOLAR SHIFT")}</p>
       <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
         <LinkButton href="/contact" variant="accent" size="md">
           無料で見積もりを依頼する
@@ -38,6 +56,12 @@ export function CostQuoteCta({ className = "", note = DEFAULT_NOTE }: { classNam
           </a>
         )}
       </div>
+      {tel && hours && (
+        <p className="mt-2.5 text-[13px] leading-[1.6] text-ink-2">
+          お電話の受付：{hours}
+          {businessDays ? `（${businessDays}）` : ""}
+        </p>
+      )}
     </div>
   );
 }

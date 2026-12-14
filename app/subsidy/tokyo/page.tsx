@@ -19,6 +19,7 @@ import { changeLogFor } from "@/data/subsidies/changelog";
 import { Callout } from "@/components/ui/Callout";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
+import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, articleSchema, supervisorReviewSchemas } from "@/lib/schema";
@@ -179,6 +180,13 @@ export default async function TokyoSubsidyPage() {
           <Callout tone="warn" title="2026年10月1日以降の事前申込は、SII登録機器に限定" className="mt-6">
             東京都の公式案内には「令和8年10月1日以降に事前申込をする場合においては、補助対象機器としてSIIが登録している機器に限る」と記載されています。検討中の蓄電池が登録済みかどうか、型番でメーカー・施工店に確認し、SIIの登録一覧でも確かめてから事前申込を行ってください。
           </Callout>
+          {/* 想定額の表を見たところで、見積もりの依頼へ（GA4 の link_location は subsidy） */}
+          <CostQuoteCta
+            className="mt-10 max-w-3xl"
+            location="subsidy"
+            title="都と区の申請の順番を、見積もりと一緒に"
+            note="東京都と葛飾区の助成は、窓口も手続きも別です。SOLAR SHIFT は、制度の整理・申請スケジュールの逆算・必要書類の準備をサポートします。現地調査・お見積もりは無料です。相見積もりの1社としても、お気軽にご依頼ください。"
+          />
         </section>
 
         <section className="cv-block cv-tall mt-16" aria-labelledby="solar-detail">

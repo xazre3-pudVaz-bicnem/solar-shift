@@ -48,9 +48,11 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | `footer` | フッター |
 | `simulation_result` | シミュレーターの結果の「この金額で見積もりを依頼する」 |
 | `cost` | 費用の節のすぐ下の「無料で見積もりを依頼する」と電話（太陽光・蓄電池・太陽光＋蓄電池のページの費用の表の下、費用のガイド2本。`components/sections/CostQuoteCta.tsx`）。2026-12-14 から |
+| `subsidy` | 補助金のページの途中の「無料で見積もりを依頼する」と電話（/subsidy/katsushika の申請の流れの下、/subsidy/tokyo の蓄電池の想定額の下。部品は `cost` と同じ `CostQuoteCta`）。2026-12-14 から |
+| `article` | ブログ記事の途中（3つ目の大見出しの前）の「無料で相談・見積もり」「補助金を試算する」（`components/blog/ArticleInlineCta.tsx`。大見出しが2つ以下の記事には出ない）。2026-12-14 から |
 | `area_page` | 地域ページの会社情報の電話番号 |
 | `company_page` | 運営会社のページの電話番号 |
-| `contact_page` | お問い合わせページの電話番号 |
+| `contact_page` | お問い合わせページの電話番号（右の列と、スマホだけフォームの上の1行） |
 | `contact_form` | お問い合わせフォームの送信後の案内 |
 | `chat` | チャットの中 |
 | `body` | 上のどれにも入らない、本文の中のリンク |
@@ -119,3 +121,4 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | --- | --- |
 | 2026-11-16 | GA4 を入れた。`contact_tel`・`generate_lead` |
 | 2026-12-14 | `contact_tel` に `link_page`・`service` を足した（指示書の `page_path` は gtag の予約語のため、この名前にした）。`form_start`・`simulation_start`・`simulation_complete`・`simulation_to_contact` を足した。`generate_lead` に入口（`link_page`・`link_location`・`service`）を足した。スマホの固定バーの `link_location` を `floating_dock` から `sticky` に変えた |
+| 2026-12-14（午後） | `link_location` に `cost`・`subsidy`・`article` を足した。フォームの「ご相談内容」を任意にした（必須はお名前と連絡先だけ）。入口のページに合わせて「ご相談の種類」を先に選ぶので、`generate_lead` の `topic` は、お客様が選び直さなければ入口に合わせた値になる（太陽光・蓄電池・太陽光＋蓄電池・V2H／HEMS のページ → その機器、`cost` → 現地調査・見積もり） |
