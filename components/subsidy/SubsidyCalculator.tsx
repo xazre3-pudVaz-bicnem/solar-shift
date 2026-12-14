@@ -1,9 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { simulate, type SimulationInput } from "@/lib/subsidy-calc";
+import { track } from "@/lib/analytics";
+import { simulationContactHref as contactHref } from "@/lib/simulation-handoff";
+import { buttonClass, ArrowIcon } from "@/components/ui/Button";
 import { statusLabel } from "@/data/subsidies";
 import { images } from "@/data/images";
 import { formatDateJa } from "@/lib/seo";
@@ -29,10 +32,60 @@ function yen(n: number) {
   return `${n.toLocaleString("ja-JP")}円`;
 }
 
+/** GA4 の equipment パラメータ。「solar」「battery」「solar-battery」に、V2H・HEMS を「+」でつなぐ（例：solar-battery+v2h） */
+function equipmentOf(i: SimulationInput): string {
+  const main = i.solarKw > 0 && i.batteryKwh > 0 ? "solar-battery" : i.solarKw > 0 ? "solar" : i.batteryKwh > 0 ? "battery" : "";
+  const parts = [main, i.v2h ? "v2h" : "", i.hems ? "hems" : ""].filter(Boolean);
+  return parts.length > 0 ? parts.join("+") : "none";
+}
+
+/** 試算の結果が「見られた」とみなすまでの時間（最後に条件を変えてから、結果が画面に出ている時間） */
+const COMPLETE_AFTER_MS = 1200;
+
 export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
   const [input, setInput] = useState<SimulationInput>(DEFAULT);
   const [batteryCost, setBatteryCost] = useState<string>("");
   const [v2hCost, setV2hCost] = useState<string>("");
+
+  // GA4：条件を初めて変えたら simulation_start、そのあと結果（棒グラフ）が画面に出た状態で落ち着いたら simulation_complete。
+  // どちらも、ページを開いている間に1回だけ。送るのは選んだ条件の種類だけ（金額や入力した経費は送らない）。docs/analytics.md
+  const [changes, setChanges] = useState(0);
+  const started = useRef(false);
+  const completed = useRef(false);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const markChange = (next: SimulationInput) => {
+    if (!started.current) {
+      started.current = true;
+      track("simulation_start", { area: next.area, housing: next.housing });
+    }
+    setChanges((n) => n + 1);
+  };
+  useEffect(() => {
+    const el = resultRef.current;
+    if (changes === 0 || completed.current || !el || !("IntersectionObserver" in window)) return;
+    let timer: number | undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          timer ??= window.setTimeout(() => {
+            if (completed.current) return;
+            completed.current = true;
+            track("simulation_complete", { equipment: equipmentOf(input), area: input.area, housing: input.housing });
+            io.disconnect();
+          }, COMPLETE_AFTER_MS);
+        } else if (timer !== undefined) {
+          window.clearTimeout(timer);
+          timer = undefined;
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [changes, input]);
 
   const result = useMemo(() => {
     const bc = Number(batteryCost.replace(/[^\d]/g, ""));
@@ -44,7 +97,11 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
     });
   }, [input, batteryCost, v2hCost]);
 
-  const set = <K extends keyof SimulationInput>(k: K, v: SimulationInput[K]) => setInput((s) => ({ ...s, [k]: v }));
+  const set = <K extends keyof SimulationInput>(k: K, v: SimulationInput[K]) => {
+    const next = { ...input, [k]: v };
+    setInput(next);
+    markChange(next);
+  };
   const hasCapOnly = result.areas.some((a) => a.hasCapOnly);
 
   return (
@@ -100,7 +157,15 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
             label="蓄電池の助成対象経費（税抜・任意）"
             hint={input.area === "katsushika" ? "葛飾区は対象経費の1/4で計算します。東京都は経費が上限です。未入力なら上限額を表示します。" : "東京都の助成は、経費（税抜）が上限です。"}
           >
-            <CostInput value={batteryCost} onChange={setBatteryCost} placeholder="例：1500000" label="蓄電池の助成対象経費" />
+            <CostInput
+              value={batteryCost}
+              onChange={(v) => {
+                setBatteryCost(v);
+                markChange(input);
+              }}
+              placeholder="例：1500000"
+              label="蓄電池の助成対象経費"
+            />
           </Field>
         )}
 
@@ -112,7 +177,15 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
         </Field>
         {input.v2h && (
           <Field label="V2H本体価格（任意）" hint="葛飾区は本体価格の1/3で計算します。未入力なら上限額を表示します。">
-            <CostInput value={v2hCost} onChange={setV2hCost} placeholder="例：600000" label="V2H本体価格" />
+            <CostInput
+              value={v2hCost}
+              onChange={(v) => {
+                setV2hCost(v);
+                markChange(input);
+              }}
+              placeholder="例：600000"
+              label="V2H本体価格"
+            />
           </Field>
         )}
 
@@ -122,6 +195,7 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
             setInput(DEFAULT);
             setBatteryCost("");
             setV2hCost("");
+            markChange(DEFAULT);
           }}
           className="min-h-11 px-1 text-[14px] text-ink-2 underline underline-offset-4"
         >
@@ -140,7 +214,9 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
           </p>
         </div>
 
-        <SubsidyBars result={result} caption={hasCapOnly ? "※ 経費を入力していない項目（葛飾区の蓄電池・V2H）は上限額で計算しています。" : undefined} />
+        <div ref={resultRef}>
+          <SubsidyBars result={result} caption={hasCapOnly ? "※ 経費を入力していない項目（葛飾区の蓄電池・V2H）は上限額で計算しています。" : undefined} />
+        </div>
 
         <p className="rounded-2xl border-l-8 border-orange-500 bg-orange-50 px-4 py-3 text-[14px] leading-[1.8] text-ink">
           {input.area === "katsushika" ? (
@@ -157,6 +233,23 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
             </>
           )}
         </p>
+
+        {/* 見積もりの依頼へ。条件を URL に入れて、お問い合わせフォームに書き込んだ状態で開く（金額・経費は入れない） */}
+        <div data-ga-location="simulation_result" className="flex flex-col gap-3 rounded-3xl border-2 border-green-500 bg-white p-5 shadow-card sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <p className="text-[14px] leading-[1.8] text-ink-2">
+            <strong className="block font-heading text-[16px] font-black text-navy-900">この条件で、見積もりを依頼できます</strong>
+            選んだ条件をお問い合わせフォームに入れて開きます。現地調査・お見積もりは無料です。
+          </p>
+          <Link
+            href={contactHref(input)}
+            rel="nofollow"
+            onClick={() => track("simulation_to_contact", { equipment: equipmentOf(input), area: input.area, housing: input.housing })}
+            className={buttonClass("accent", "md", "shrink-0")}
+          >
+            この金額で見積もりを依頼する
+            <ArrowIcon />
+          </Link>
+        </div>
 
         {result.areas.map((a, ai) => (
           <section key={a.area} aria-labelledby={`result-${a.area}`} className="cv-block space-y-4">

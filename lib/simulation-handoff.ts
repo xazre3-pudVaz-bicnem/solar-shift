@@ -1,0 +1,67 @@
+/**
+ * 補助金シミュレーターの条件を、お問い合わせフォームへ渡す（/contact?from=simulation&...）。
+ *
+ * - 渡すのは、選んだ条件だけ（住所エリア・住宅区分・容量・V2H・HEMS）。想定助成額・入力した経費は渡さない。
+ * - フォームは、受け取った条件を「ご相談内容」に書き込んで開く。お客様は送る前に書き換えられる。
+ * - URL に入るのは選択肢と数字だけなので、個人の情報は入らない。
+ * - このファイルはお問い合わせフォーム（クライアント）からも読むので、ほかのモジュールを import しない（配信する JS を増やさない）。
+ */
+
+export interface SimulationHandoff {
+  area: "katsushika" | "tokyo-other";
+  housing: "existing" | "new";
+  solarKw: number;
+  batteryKwh: number;
+  v2h: boolean;
+  hems: boolean;
+}
+
+export function simulationContactHref(i: SimulationHandoff): string {
+  const q = new URLSearchParams({
+    from: "simulation",
+    area: i.area,
+    housing: i.housing,
+    solar: String(i.solarKw),
+    battery: String(i.batteryKwh),
+    v2h: i.v2h ? "1" : "0",
+    hems: i.hems ? "1" : "0",
+  });
+  return `/contact?${q.toString()}`;
+}
+
+/** 容量は 0〜50 に収め、小数第2位までにする（シミュレーターの入力の範囲と同じ） */
+function capacity(v: string | null): number | null {
+  if (v === null || v.trim() === "") return null;
+  const n = Number(v);
+  if (!Number.isFinite(n)) return null;
+  return Math.round(Math.min(50, Math.max(0, n)) * 100) / 100;
+}
+
+/** URL の検索部分から条件を読む。シミュレーターから来たのでなければ null */
+export function parseSimulationHandoff(search: string): SimulationHandoff | null {
+  const q = new URLSearchParams(search);
+  if (q.get("from") !== "simulation") return null;
+  const area = q.get("area");
+  const housing = q.get("housing");
+  const solarKw = capacity(q.get("solar"));
+  const batteryKwh = capacity(q.get("battery"));
+  if ((area !== "katsushika" && area !== "tokyo-other") || (housing !== "existing" && housing !== "new") || solarKw === null || batteryKwh === null) return null;
+  return { area, housing, solarKw, batteryKwh, v2h: q.get("v2h") === "1", hems: q.get("hems") === "1" };
+}
+
+/** フォームの「ご住所のエリア」の選択肢 */
+export function handoffAreaLabel(h: SimulationHandoff): string {
+  return h.area === "katsushika" ? "葛飾区" : "その他の東京都内";
+}
+
+/** 「ご相談内容」に書き込む文 */
+export function handoffMessage(h: SimulationHandoff): string {
+  return [
+    "補助金シミュレーターで試算した条件で、見積もりを依頼します。",
+    `・住所エリア：${h.area === "katsushika" ? "東京都葛飾区" : "東京都（葛飾区以外）"}`,
+    `・住宅区分：${h.housing === "existing" ? "既存住宅" : "新築住宅"}`,
+    `・太陽光発電：${h.solarKw > 0 ? `${h.solarKw}kW` : "導入しない"}`,
+    `・蓄電池：${h.batteryKwh > 0 ? `${h.batteryKwh}kWh` : "導入しない"}`,
+    `・V2H：${h.v2h ? "導入する" : "導入しない"}／HEMS：${h.hems ? "導入する" : "導入しない"}`,
+  ].join("\n");
+}

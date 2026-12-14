@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { track } from "@/lib/analytics";
+import { track, contactEntry } from "@/lib/analytics";
+import { parseSimulationHandoff, handoffAreaLabel, handoffMessage } from "@/lib/simulation-handoff";
 
 /**
  * お問い合わせフォーム。
@@ -30,6 +31,27 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string>("");
   const [values, setValues] = useState(initial);
+  const [fromSimulation, setFromSimulation] = useState(false);
+
+  // 補助金シミュレーターの「この金額で見積もりを依頼する」から来たときは、選んだ条件を書き込んで開く（lib/simulation-handoff.ts）。
+  // 表示のあとで URL を読む（サーバーで描いた HTML と食い違わないように）。お客様が入力を始めていたら上書きしない
+  useEffect(() => {
+    const h = parseSimulationHandoff(window.location.search);
+    if (!h) return;
+    const frame = requestAnimationFrame(() => {
+      setValues((v) => (v.message ? v : { ...v, area: handoffAreaLabel(h), topic: "現地調査・見積もり", message: handoffMessage(h) }));
+      setFromSimulation(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  // GA4：フォームに初めて触れたときに1回だけ form_start を送る（入力された内容は送らない）
+  const started = useRef(false);
+  const onFormFocus = () => {
+    if (started.current) return;
+    started.current = true;
+    track("form_start", { form_type: "contact", ...contactEntry() });
+  };
 
   const onChange = (k: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setValues((v) => ({ ...v, [k]: e.target.value }));
@@ -68,9 +90,9 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
         return;
       }
       setStatus("done");
-      // GA4：送信が成功したときだけ、1回送る。送るのは相談の種類（選択肢の値）だけ。入力された内容は送らない。
+      // GA4：送信が成功したときだけ、1回送る。送るのは相談の種類（選択肢の値）と入口（どのページのどこから来たか）だけ。入力された内容は送らない。
       // ハニーポット（website）に値があるのは自動送信なので、数えない
-      if (!values.website) track("generate_lead", { form_type: "contact", topic: values.topic });
+      if (!values.website) track("generate_lead", { form_type: "contact", topic: values.topic, ...contactEntry() });
     } catch {
       // 通信できなかったときも同じ案内を出す
       setStatus("failed");
@@ -155,7 +177,12 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5" noValidate>
+    <form onSubmit={onSubmit} onFocus={onFormFocus} className="space-y-5" noValidate>
+      {fromSimulation && (
+        <p role="status" className="rounded-xl border-l-8 border-green-600 bg-green-50 px-4 py-2.5 text-[15px] leading-[1.7] text-ink">
+          補助金シミュレーターで選んだ条件を、「ご相談内容」に入れました。お名前とご連絡先を書いて、そのまま送れます。書き換えても構いません。
+        </p>
+      )}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="お名前" required>
           <input type="text" name="name" autoComplete="name" value={values.name} onChange={onChange("name")} required className={inputCls} />
