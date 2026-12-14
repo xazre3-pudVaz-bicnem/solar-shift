@@ -531,7 +531,7 @@ export default async function HomePage() {
               <li key={r.title} className="relative flex flex-col rounded-3xl bg-white p-5 shadow-card sm:p-6" {...reveal(i * 110)}>
                 <span className="absolute -top-3 left-6 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 font-en text-[15px] font-extrabold text-navy-900 shadow-sm">{i + 1}</span>
                 <div className="overflow-hidden rounded-2xl">
-                  <Image src={r.image.src} alt="" width={r.image.width} height={r.image.height} sizes="(max-width: 1023px) 100vw, 33vw" className="aspect-[16/9] h-auto w-full object-cover" />
+                  <Image src={r.image.src} alt={r.image.alt} width={r.image.width} height={r.image.height} sizes="(max-width: 1023px) 100vw, 33vw" className="aspect-[16/9] h-auto w-full object-cover" />
                 </div>
                 <h3 className="mt-4 text-[19px] leading-[1.5] font-black text-navy-900">{r.title}</h3>
                 <p className="mt-2 flex-1 text-base leading-[1.85] text-ink-2">{r.body}</p>
