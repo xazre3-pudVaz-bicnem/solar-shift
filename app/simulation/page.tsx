@@ -31,6 +31,8 @@ export const metadata: Metadata = buildMetadata({
 
 export default async function SimulationPage() {
   const tb = tokyoBatteryProgram.menus[0];
+  // 3つの制度の年度が同じときだけ「いずれも○年度」と書く
+  const programYears = [...new Set([katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram].map((p) => p.fiscalYear))];
   const crumbs = [
     { name: "ホーム", href: "/" },
     { name: "補助金シミュレーター", href: PATH },
@@ -62,6 +64,11 @@ export default async function SimulationPage() {
         <div className="mt-12 rounded-3xl bg-beige p-6 text-[14px] leading-[1.9] text-ink-2">
           <p className="text-[15px] font-bold text-navy-900">この試算の前提</p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
+            {/* 対象の制度を名前で示す（2026-12-14 の改善指示書 P1-2）。名前と年度は data/subsidies の値 */}
+            <li>
+              計算する制度：{katsushikaProgram.issuer}「{katsushikaProgram.programName}」、東京都「{tokyoSolarProgram.programName}」「{tokyoBatteryProgram.programName}」
+              {programYears.length === 1 && `（いずれも${programYears[0]}）`}。国の制度は参考として表示し、自動計算の対象外です。
+            </li>
             <li>金額は {formatDateJa(siteConfig.subsidyInfoDate)} 時点の公式情報（下記出典）をもとに、制度のルールをそのまま計算した概算です。</li>
             <li>葛飾区の蓄電池（対象経費の1/4）とV2H（本体価格の1/3）は、経費を入力しない場合は上限額で表示します。</li>
             <li>東京都の助成は助成対象経費（税抜）が上限です。DR実証参加による加算、機能性PV認定の上乗せ、陸屋根の架台・防水工事の追加助成は含んでいません。</li>
