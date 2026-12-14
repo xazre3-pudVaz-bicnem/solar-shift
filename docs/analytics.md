@@ -11,22 +11,26 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | イベント | いつ送るか | パラメータ | 送っている場所 |
 | --- | --- | --- | --- |
 | `page_view` | ページを開いたとき（2ページ目からは GA4 の拡張計測） | `page_location`・`page_title` | `lib/ga-snippet.ts` |
-| `contact_tel` | 電話番号のリンク（`tel:`）を押したとき | `link_location`・`page_path`・`service` | `components/analytics/ContactEvents.tsx` |
-| `contact_line` | LINE のリンクを押したとき（いまはリンクが無い） | `link_location`・`page_path`・`service` | 同上 |
-| `form_start` | お問い合わせフォームの入力欄に、初めて触れたとき（ページを開いている間に1回） | `form_type`・`page_path`・`link_location`・`service` | `components/sections/ContactForm.tsx` |
-| `generate_lead` | お問い合わせフォームの送信が成功したとき（1回） | `form_type`・`topic`・`page_path`・`link_location`・`service` | 同上 |
+| `contact_tel` | 電話番号のリンク（`tel:`）を押したとき | `link_location`・`link_page`・`service` | `components/analytics/ContactEvents.tsx` |
+| `contact_line` | LINE のリンクを押したとき（いまはリンクが無い） | `link_location`・`link_page`・`service` | 同上 |
+| `form_start` | お問い合わせフォームの入力欄に、初めて触れたとき（ページを開いている間に1回） | `form_type`・`link_page`・`link_location`・`service` | `components/sections/ContactForm.tsx` |
+| `generate_lead` | お問い合わせフォームの送信が成功したとき（1回） | `form_type`・`topic`・`link_page`・`link_location`・`service` | 同上 |
 | `simulation_start` | 補助金シミュレーターの条件を、初めて変えたとき（1回） | `area`・`housing` | `components/subsidy/SubsidyCalculator.tsx` |
 | `simulation_complete` | 条件を変えたあと、結果の棒グラフが画面に出た状態で 1.2 秒たったとき（1回） | `equipment`・`area`・`housing` | 同上 |
 | `simulation_to_contact` | シミュレーターの結果の「この金額で見積もりを依頼する」を押したとき | `equipment`・`area`・`housing` | 同上 |
 
-### フォームのイベントの `page_path` について
+### `link_page` について（指示書の `page_path`）
 
-`form_start` と `generate_lead` は、いつもお問い合わせページ（/contact）で起きます。そこで、この2つの `page_path`・`link_location`・`service` には「**お問い合わせページへのリンクを押したページと、そのページのどこで押したか**」を入れています（入口）。
+指示書では `page_path` という名前でしたが、**`page_path` は gtag の予約語**で、送るとイベントのパラメータ（`ep.page_path`）ではなく `dp`（ページのパス）という別の項目に変わります。これでは GA4 のカスタムディメンションに登録できず、レポート上のページのパスを入口のページで上書きするおそれもあるため、**`link_page`（リンクを押したページのパス）** という名前で送っています（2026-12-14 に、手元で送信の中身を受け止めて確かめました）。
+
+### フォームのイベントの `link_page` について
+
+`form_start` と `generate_lead` は、いつもお問い合わせページ（/contact）で起きます。そこで、この2つの `link_page`・`link_location`・`service` には「**お問い合わせページへのリンクを押したページと、そのページのどこで押したか**」を入れています（入口）。
 
 - リンクを押したときに、`sessionStorage`（そのタブの中だけ・閉じると消える）にパスと場所の名前だけを覚えます（`lib/analytics.ts` の `rememberContactEntry`）。
-- 30分より前に押したリンクや、お問い合わせページに直接来た場合は、`page_path=/contact`・`link_location=direct`・`service=contact` です。
+- 30分より前に押したリンクや、お問い合わせページに直接来た場合は、`link_page=/contact`・`link_location=direct`・`service=contact` です。
 
-`contact_tel` の `page_path` は、電話番号を押したページそのものです。
+`contact_tel` の `link_page` は、電話番号を押したページそのものです。
 
 ## 2. パラメータの値
 
@@ -97,11 +101,13 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 2. **Search Console とリンクする**：管理 → サービスとのリンク →「Search Console のリンク」で、`https://www.solarshift.jp/` のプロパティを選ぶ。
 3. **データの保持期間を 14 か月にする**：管理 → データの収集と修正 →「データの保持」で、イベントデータの保持を「14 か月」にする（初めは 2 か月）。
 4. **`simulation_complete` をキーイベントにする**：本番で一度でも届いたあと、管理 → イベントで `simulation_complete` を「キーイベントとしてマーク」する。
-5. **カスタムディメンションを登録する**：レポートでパラメータの値を見るために、管理 → カスタム定義で、イベントスコープのカスタムディメンションとして `link_location`・`page_path`・`service`・`topic`・`form_type`・`equipment`・`area`・`housing` を登録する（登録した日より前のデータには付かない）。
+5. **カスタムディメンションを登録する**：レポートでパラメータの値を見るために、管理 → カスタム定義で、イベントスコープのカスタムディメンションとして `link_location`・`link_page`・`service`・`topic`・`form_type`・`equipment`・`area`・`housing` を登録する（登録した日より前のデータには付かない）。
+6. **拡張計測の「フォームの操作」をオフにする**：管理 →（データストリーム）→ 拡張計測機能の設定で「フォームの操作」をオフにする。このサイトは `form_start` を自分で送っているため、オンのままだと GA4 が自動で送る `form_start`（`form_id` などが付く）と二重に数えます。オンのままにする場合は、レポートで `form_type` = `contact` に絞ってください（サイトが送るものだけに付きます）。
 
 ## 5. 確かめ方
 
 - 手元：`NEXT_PUBLIC_GA_ID=G-LOCALTEST1` でビルドし、ブラウザの開発ツールで `dataLayer` を見る。イベントの名前とパラメータが順に入る。
+- 送信の中身：開発ツールのネットワークで `/g/collect` を見る。パラメータは `ep.link_location`・`ep.link_page` のように `ep.` が付いて届く（`ep.` が付かない名前は、gtag が別の意味に使っている予約語）。
 - 本番：GA4 のリアルタイム、または DebugView。
 - **本番のフォームから試しに送らない**（オーナーに本物のメールが届く）。フォームの確認は、手元で `/api/contact` を差し替えて行う。
 - 電話のタップは、スマホの実機で確かめる。
@@ -111,4 +117,4 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | 日付 | 変更 |
 | --- | --- |
 | 2026-11-16 | GA4 を入れた。`contact_tel`・`generate_lead` |
-| 2026-12-14 | `contact_tel` に `page_path`・`service` を足した。`form_start`・`simulation_start`・`simulation_complete`・`simulation_to_contact` を足した。`generate_lead` に入口（`page_path`・`link_location`・`service`）を足した。スマホの固定バーの `link_location` を `floating_dock` から `sticky` に変えた |
+| 2026-12-14 | `contact_tel` に `link_page`・`service` を足した（指示書の `page_path` は gtag の予約語のため、この名前にした）。`form_start`・`simulation_start`・`simulation_complete`・`simulation_to_contact` を足した。`generate_lead` に入口（`link_page`・`link_location`・`service`）を足した。スマホの固定バーの `link_location` を `floating_dock` から `sticky` に変えた |
