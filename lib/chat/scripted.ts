@@ -1,6 +1,7 @@
 import { faqs, type FaqItem } from "../../data/faq";
 import { siteConfig, addressWithPostal, contactEmail } from "../site";
 import type { ChatLink } from "./types";
+import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "../../data/subsidies";
 
 /**
  * AI を呼ばずに返す「決まった案内文」と、よくある質問（data/faq.ts）との照合。
@@ -86,7 +87,7 @@ export const scriptedAnswers: ScriptedAnswer[] = [
       "補助金シミュレーターで、住宅区分・太陽光の容量・蓄電池の容量などを選ぶと、葛飾区と東京都それぞれの想定助成額を試算できます。区と都の金額は別々に表示し、合算はしていません。試算は概算で、交付を保証するものではありません。",
     links: [
       { href: "/simulation", label: "補助金シミュレーター" },
-      { href: "/subsidy/katsushika", label: "葛飾区の補助金" },
+      { href: "/subsidy/katsushika", label: KATSUSHIKA_SUBSIDY_LINK_LABEL },
     ],
   },
   {

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { publishedProducts, getProduct, priceLabel, productCategoryLabel, productsByCategory } from "@/data/products";
 import { getManufacturer } from "@/data/manufacturers";
-import { subsidiesByEquipment } from "@/data/subsidies";
+import { subsidiesByEquipment, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { ImagePlaceholder } from "@/components/ui/ImagePlaceholder";
@@ -195,7 +195,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               <p className="font-bold text-navy-900">関連ページ</p>
               <ul className="mt-2 space-y-1.5">
                 <li><Link href={listHref} className="text-navy-600 underline underline-offset-4">{productCategoryLabel[p.category]}一覧</Link></li>
-                <li><Link href="/subsidy/katsushika" className="text-navy-600 underline underline-offset-4">葛飾区の補助金</Link></li>
+                <li><Link href="/subsidy/katsushika" className="text-navy-600 underline underline-offset-4">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link></li>
                 <li><Link href="/subsidy/tokyo" className="text-navy-600 underline underline-offset-4">東京都の補助金</Link></li>
                 <li><Link href="/flow" className="text-navy-600 underline underline-offset-4">導入までの流れ</Link></li>
               </ul>

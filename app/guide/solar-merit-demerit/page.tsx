@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { getGuide } from "@/data/guides";
-import { getSubsidy } from "@/data/subsidies";
+import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 
 const entry = getGuide("solar-merit-demerit")!;
@@ -102,7 +102,7 @@ export default function Page() {
                 <li><strong>足場の組み方</strong>：敷地が狭い場合、足場や搬入経路に工夫が要り、費用に影響する</li>
                 <li><strong>屋根の形</strong>：寄棟で面が分かれる場合は、枚数と架台の選び方が変わる</li>
               </ul>
-              <p>一方で、葛飾区にはかつしかエコ助成金があり、太陽光・蓄電池・HEMS・V2Hの各メニューが用意されています。申請には工事着工4週間前までの事前協議が原則必要なので、スケジュールを逆算して動くことが大切です。制度の内容は<Link href="/subsidy/katsushika">葛飾区の補助金ページ</Link>で整理しています。</p>
+              <p>一方で、葛飾区にはかつしかエコ助成金があり、太陽光・蓄電池・HEMS・V2Hの各メニューが用意されています。申請には工事着工4週間前までの事前協議が原則必要なので、スケジュールを逆算して動くことが大切です。制度の内容は<Link href="/subsidy/katsushika">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link>で整理しています。</p>
             </>
           ),
         },

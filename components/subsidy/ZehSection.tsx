@@ -3,6 +3,10 @@ import { zehPrograms } from "@/data/subsidies/zeh";
 import { formatDateJa } from "@/lib/seo";
 import { reveal } from "@/lib/reveal";
 import { SourceNote } from "@/components/ui/SourceNote";
+import { getPost } from "@/lib/blog";
+
+/** 区の「高断熱住宅」の助成を説明した記事（毎日の自動投稿。Vercel Blob にある。無いとき・読めないときはリンクを出さない） */
+const HIGH_INSULATION_POST = "katsushika-new-house-high-insulation-subsidy";
 
 const H2 = "border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900 sm:text-[28px]";
 const LEVEL_STYLE: Record<string, string> = {
@@ -15,8 +19,10 @@ const LEVEL_STYLE: Record<string, string> = {
  * 葛飾区で家を新築して ZEH・高断熱にするときの補助金（区・都・国）。中身は data/subsidies/zeh.ts。
  * 検索：「zeh 補助金 葛飾区」「zeh 補助金申請 葛飾区」。区の制度は建てたあとに申請し、都と国は設計の段階から建築会社と進める、を先に答える。
  * 金額は制度ごとに示し、合算しない。
+ * 住宅ローン控除（減税）は、公式の情報で確かめていないので書かない（TODO: 要確認）。
  */
-export function ZehSection({ className = "" }: { className?: string }) {
+export async function ZehSection({ className = "" }: { className?: string }) {
+  const highInsulation = await getPost(HIGH_INSULATION_POST);
   const verifiedAt = zehPrograms.map((z) => z.lastVerified).sort()[0];
   const allSources = Array.from(new Map(zehPrograms.flatMap((z) => z.sources).map((s) => [s.url, s])).values());
   return (
@@ -60,7 +66,17 @@ export function ZehSection({ className = "" }: { className?: string }) {
           </li>
         ))}
       </ul>
-      <p className="mt-6 max-w-3xl text-base leading-[1.9] text-ink-2">
+      {highInsulation && (
+        <p className="mt-6 max-w-3xl text-base leading-[1.9] text-ink-2">
+          区の「高断熱住宅」の助成をいつ申請するかは
+          <Link href={`/blog/${highInsulation.slug}`} className="mx-1 inline-block py-1 font-bold text-navy-600 underline underline-offset-4 hover:text-accent-text">
+            {highInsulation.title}
+          </Link>
+          で説明しています。
+        </p>
+      )}
+      {/* TODO: 要確認 — 新築の ZEH と住宅ローン控除（減税）の関係は、国税庁・国土交通省などの公式の情報で確かめてから書く */}
+      <p className="mt-4 max-w-3xl text-base leading-[1.9] text-ink-2">
         太陽光・蓄電池が付いた建売住宅を買う場合は、上の「高断熱住宅」とは別に、太陽光・蓄電池などの区の助成で、建物の引き渡しの4週間前までに事前協議の申し込みが必要です。詳しくは
         <Link href="/blog/katsushika-subsidy-new-build-with-solar" className="mx-1 inline-block py-1 font-bold text-navy-600 underline underline-offset-4 hover:text-accent-text">
           太陽光付きの建売住宅と、区の助成

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { secondaryAreas, areaPageLabel } from "@/data/areas";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
-import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, nationalPrograms, allSubsidies, getSubsidy, statusLabel } from "@/data/subsidies";
+import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, nationalPrograms, allSubsidies, getSubsidy, statusLabel, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { combination } from "@/data/subsidies/combination";
 import { KATSUSHIKA_PRE_CONSULTATION_WEEKS } from "@/data/subsidies/katsushika-details";
 import { faqsByIds } from "@/data/faq";
@@ -116,7 +116,7 @@ export default async function SubsidyIndexPage() {
       q: "葛飾区の家に、これから太陽光・蓄電池を付ける",
       a: `区の「かつしかエコ助成金」と、東京都の助成の両方を検討します。区は着工の${KATSUSHIKA_PRE_CONSULTATION_WEEKS}週間前までに事前協議、都はWebでの事前申込が必要です。`,
       links: [
-        { href: "/subsidy/katsushika", label: "葛飾区の補助金" },
+        { href: "/subsidy/katsushika", label: KATSUSHIKA_SUBSIDY_LINK_LABEL },
         { href: "/subsidy/tokyo", label: "東京都の補助金" },
         { href: "/simulation", label: "助成額を試算する" },
       ],

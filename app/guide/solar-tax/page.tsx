@@ -5,6 +5,7 @@ import { getGuide } from "@/data/guides";
 import { sources as verified } from "@/data/sources";
 import { reveal } from "@/lib/reveal";
 import { GuideArticle } from "@/components/sections/GuideArticle";
+import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 
 /**
  * 売電収入と税金のガイド。
@@ -187,7 +188,7 @@ export default function Page() {
               <p>
                 国税庁の所得税基本通達（34-1）は、この取扱いを受けない補助金を、一時所得の例に挙げています。国税庁のタックスアンサー No.1490 によると、一時所得は、総収入金額から、収入を得るために支出した金額と特別控除額（最高50万円）を引いて計算し、その2分の1をほかの所得と合計して税額を計算します。
               </p>
-              <p>補助金の扱いは、申告のしかたで変わります。区や都の補助金を受けた年の申告は、税務署に確かめてください。補助金の金額と申請の流れは、<Link href="/subsidy/katsushika">葛飾区の補助金</Link>と<Link href="/subsidy/tokyo">東京都の補助金</Link>のページにまとめています。</p>
+              <p>補助金の扱いは、申告のしかたで変わります。区や都の補助金を受けた年の申告は、税務署に確かめてください。補助金の金額と申請の流れは、<Link href="/subsidy/katsushika">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link>と<Link href="/subsidy/tokyo">東京都の補助金</Link>のページにまとめています。</p>
             </>
           ),
         },

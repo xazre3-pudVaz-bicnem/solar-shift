@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { productsByCategory } from "@/data/products";
-import { getSubsidy } from "@/data/subsidies";
+import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { sources as verified } from "@/data/sources";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -102,7 +102,7 @@ export default function ProductsSolarPage() {
               </Link>
               、補助金の条件は
               <Link href="/subsidy/katsushika" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
-                葛飾区の補助金
+                {KATSUSHIKA_SUBSIDY_LINK_LABEL}
               </Link>
               をご覧ください。
             </p>

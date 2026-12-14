@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
-import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram } from "@/data/subsidies";
+import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { faqsByIds } from "@/data/faq";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -71,7 +71,7 @@ export default async function SimulationPage() {
             </li>
           </ul>
           <p className="mt-3">
-            制度の詳細は<Link href="/subsidy/katsushika" className="mx-1 text-navy-600 underline underline-offset-4">葛飾区の補助金</Link>・<Link href="/subsidy/tokyo" className="mx-1 text-navy-600 underline underline-offset-4">東京都の補助金</Link>のページをご覧ください。
+            制度の詳細は<Link href="/subsidy/katsushika" className="mx-1 text-navy-600 underline underline-offset-4">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link>・<Link href="/subsidy/tokyo" className="mx-1 text-navy-600 underline underline-offset-4">東京都の補助金</Link>のページをご覧ください。
           </p>
         </div>
 
@@ -100,7 +100,7 @@ export default async function SimulationPage() {
       <CtaSection
         title="試算結果をもとに、わが家の条件で確かめませんか。"
         body="屋根に載る容量、必要な蓄電池の容量、SII登録機器かどうか。現地調査のうえで、制度ごとの想定助成額を整理した見積もりをお出しします。相談は無料です。"
-        secondary={{ href: "/subsidy/katsushika", label: "葛飾区の補助金を詳しく見る" }}
+        secondary={{ href: "/subsidy/katsushika", label: `${KATSUSHIKA_SUBSIDY_LINK_LABEL}を詳しく見る` }}
       />
 
       <JsonLd

@@ -1,5 +1,5 @@
 import { sources, type VerifiedSource } from "./sources";
-import { getSubsidy } from "./subsidies";
+import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "./subsidies";
 import { KATSUSHIKA_PRE_CONSULTATION_WEEKS, KATSUSHIKA_REPORT_DEADLINE, KATSUSHIKA_REPORT_WITHIN_MONTHS } from "./subsidies/katsushika-details";
 import { fit } from "./fit";
 import { solarAssumptions } from "./solar-assumptions";
@@ -47,7 +47,7 @@ export const glossary: GlossaryTerm[] = [
     reading: "かつしかえこじょせいきん",
     group: "subsidy",
     definition: `葛飾区が、太陽光発電システムや蓄電池などを導入する費用の一部を助成する制度です。個人住宅用の${ks.fiscalYear.split("（")[0]}の助成額は、太陽光発電が${ks.amount}（${ks.maxAmount}）、蓄電池が${kb.amount}（${kb.maxAmount}）です。`,
-    link: { href: "/subsidy/katsushika", label: "葛飾区の補助金" },
+    link: { href: "/subsidy/katsushika", label: KATSUSHIKA_SUBSIDY_LINK_LABEL },
     source: sources.katsushikaPage,
   },
   {

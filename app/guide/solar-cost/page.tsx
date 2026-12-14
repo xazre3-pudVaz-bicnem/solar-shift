@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { getGuide } from "@/data/guides";
-import { getSubsidy, subsidySources } from "@/data/subsidies";
+import { getSubsidy, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 
@@ -102,7 +102,7 @@ export default function Page() {
               </ProseTable>
               <SourceNote sources={subsidySources([kSolar, tSolar])} className="mt-2" />
               <p>葛飾区の助成は上限30万円のため、5kWを超えると助成額は増えません。東京都の既存住宅向け助成は3.75kWを境に単価が変わります。容量を決めるときは、屋根に載る枚数と電気の使用量だけでなく、制度の区分も踏まえて検討します。</p>
-              <p>葛飾区の助成は東京都の助成と併用できますが、補助金の合計は助成対象経費が上限です。想定額の目安は<Link href="/simulation">補助金シミュレーター</Link>で、制度の詳細は<Link href="/subsidy/katsushika">葛飾区の補助金ページ</Link>で確認できます。</p>
+              <p>葛飾区の助成は東京都の助成と併用できますが、補助金の合計は助成対象経費が上限です。想定額の目安は<Link href="/simulation">補助金シミュレーター</Link>で、制度の詳細は<Link href="/subsidy/katsushika">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link>で確認できます。</p>
             </>
           ),
         },

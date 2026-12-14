@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
-import { getSubsidy } from "@/data/subsidies";
+import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { faqsByIds } from "@/data/faq";
 import { ServiceLayout } from "@/components/sections/ServiceLayout";
 import { images } from "@/data/images";
@@ -77,7 +77,7 @@ export default function HemsPage() {
           body: (
             <>
               <p>葛飾区の「かつしかエコ助成金」では、HEMSが{hems.amount}、太陽光発電システムとHEMSを併せて導入する場合の併設加算が{addon.amount}です。併設加算は、一方が既設の機器に併設する場合も、両方を同時に設置する場合も対象です。対象になるHEMSは、ECHONET Lite を標準的なインターフェースとして搭載しているものです（区の案内）。</p>
-              <p>他の機器と同様、工事着工4週間前までの事前協議が原則必要です。太陽光と一緒に導入する場合は、ひとつの申請にまとめて計画します。詳細は<Link href="/subsidy/katsushika">葛飾区の補助金ページ</Link>へ。</p>
+              <p>他の機器と同様、工事着工4週間前までの事前協議が原則必要です。太陽光と一緒に導入する場合は、ひとつの申請にまとめて計画します。詳細は<Link href="/subsidy/katsushika">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link>へ。</p>
             </>
           ),
         },
@@ -101,7 +101,7 @@ export default function HemsPage() {
       subsidies={subsidies}
       faq={faqsByIds(["hems-what", "subsidy-pre-consultation"])}
       related={[
-        { href: "/subsidy/katsushika", label: "葛飾区の補助金", description: "HEMSと併設加算の条件" },
+        { href: "/subsidy/katsushika", label: KATSUSHIKA_SUBSIDY_LINK_LABEL, description: "HEMSと併設加算の条件" },
         { href: "/solar", label: "太陽光発電", description: "HEMSで効果を見える化" },
         { href: "/battery", label: "家庭用蓄電池", description: "制御の対象になる設備" },
         { href: "/guide/all-electric", label: "オール電化との相性", description: "エコキュートの制御と相性" },

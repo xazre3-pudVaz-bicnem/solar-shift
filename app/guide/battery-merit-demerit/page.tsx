@@ -3,7 +3,7 @@ import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { getGuide } from "@/data/guides";
 import { sources as verified } from "@/data/sources";
-import { getSubsidy } from "@/data/subsidies";
+import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { fit } from "@/data/fit";
 import { surcharge, surchargeYen } from "@/data/surcharge";
 import { solarAssumptions as A } from "@/data/solar-assumptions";
@@ -213,7 +213,7 @@ export default function Page() {
                 葛飾区のかつしかエコ助成金は、蓄電池が{kb.amount}（{kb.maxAmount}）です。東京都の家庭向けの助成は、蓄電池が{tb.amount}で、{tb.maxAmount}です。葛飾区と東京都の蓄電池の助成は、どちらもSIIに登録された機器が対象です。区と都の制度は併用できますが、金額は合算せずに、それぞれの条件で確かめます。
               </p>
               <p>
-                金額と条件は<Link href="/subsidy/katsushika">葛飾区の補助金</Link>と<Link href="/subsidy/tokyo">東京都の補助金</Link>のページに、区と都を分けた試算は<Link href="/simulation">補助金シミュレーター</Link>にあります。
+                金額と条件は<Link href="/subsidy/katsushika">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link>と<Link href="/subsidy/tokyo">東京都の補助金</Link>のページに、区と都を分けた試算は<Link href="/simulation">補助金シミュレーター</Link>にあります。
               </p>
             </>
           ),

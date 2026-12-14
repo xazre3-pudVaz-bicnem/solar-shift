@@ -43,6 +43,13 @@ export function getSubsidy(id: string): Subsidy | undefined {
 }
 
 /**
+ * 葛飾区の補助金ページ（/subsidy/katsushika）へのリンクの文言。サイト内（本文・関連ページ・ブログの基本ページ・チャット）でこれにそろえる
+ * （2026-12-14 の改善指示書 P0-3）。年度は制度のデータの年度から作るので、年度が変わったら data/subsidies/katsushika.ts を直せばよい。
+ * ヘッダー・フッターのメニューは短い「葛飾区の補助金」のまま（lib/nav.ts）。
+ */
+export const KATSUSHIKA_SUBSIDY_LINK_LABEL = `葛飾区の太陽光・蓄電池補助金（${katsushikaProgram.fiscalYear.match(/(\d{4})年度/)?.[1] ?? ""}年度）`;
+
+/**
  * メニュー（または制度）の出典を、画面に出す形（名前・URL・確認日）にする。同じ URL はまとめる。
  * 金額のすぐ近くに出典を置くときに使う（components/ui/SourceNote.tsx）。
  */

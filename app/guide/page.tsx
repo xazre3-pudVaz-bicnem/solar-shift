@@ -13,6 +13,7 @@ import { CtaSection } from "@/components/sections/CtaSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, itemListSchema, webPageSchema } from "@/lib/schema";
 import { reveal } from "@/lib/reveal";
+import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 
 const PATH = "/guide";
 const DESC =
@@ -204,7 +205,7 @@ export default function GuideIndexPage() {
         </StaffTip>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <LinkButton href="/subsidy/katsushika" variant="green">
-            葛飾区の補助金 <ArrowIcon />
+            {KATSUSHIKA_SUBSIDY_LINK_LABEL} <ArrowIcon />
           </LinkButton>
           <LinkButton href="/subsidy/tokyo" variant="secondary">
             東京都の補助金 <ArrowIcon />
