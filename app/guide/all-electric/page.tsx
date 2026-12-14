@@ -5,6 +5,7 @@ import { getGuide } from "@/data/guides";
 import { getSubsidy } from "@/data/subsidies";
 import { sources as verified } from "@/data/sources";
 import { GuideArticle } from "@/components/sections/GuideArticle";
+import { PartnerBeforeAfter } from "@/components/works/PartnerWorks";
 
 const entry = getGuide("all-electric")!;
 
@@ -72,6 +73,8 @@ export default function Page() {
               <p>注意点は、昼間に沸かした湯を夜まで保つ間に放熱で温度が下がること、天気が悪い日は余剰が足りずに買った電気で沸かすことです。天気連動で自動的に切り替える機能のある機種なら、この点を補えます。</p>
             </>
           ),
+          // 提携の施工店が施工した、電気温水器からエコキュートへの交換の写真（data/partner-works.ts）
+          figure: <PartnerBeforeAfter />,
         },
         {
           id: "battery",

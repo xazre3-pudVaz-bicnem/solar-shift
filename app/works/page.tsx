@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Callout } from "@/components/ui/Callout";
 import { WorksCard } from "@/components/works/WorksCard";
+import { PartnerWorksSection } from "@/components/works/PartnerWorks";
 import { CtaSection } from "@/components/sections/CtaSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema, itemListSchema } from "@/lib/schema";
@@ -96,6 +97,8 @@ export default function WorksPage() {
             </ul>
           </div>
         )}
+        {/* 提携の施工店のエコキュートの交換（太陽光・蓄電池の事例とは別の区画。data/partner-works.ts） */}
+        <PartnerWorksSection className="mt-16 border-t-2 border-dashed border-line pt-12" />
       </Container>
       <CtaSection title="ご自宅の条件で、設備と補助金を整理します。" body="屋根の形と電気の使い方を伺い、容量の候補と、葛飾区・東京都それぞれの想定助成額を整理してお伝えします。現地調査・お見積もりは無料です。" />
       <JsonLd

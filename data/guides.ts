@@ -123,7 +123,7 @@ export const guides: GuideEntry[] = [
     intent: "オール電化 蓄電池 必要",
     related: ["/solar-battery", "/hems"],
     publishedAt: "2026-10-01",
-    updatedAt: "2026-11-16",
+    updatedAt: "2026-12-14",
   },
   {
     slug: "roof-conditions",

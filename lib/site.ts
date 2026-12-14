@@ -148,9 +148,13 @@ export const siteConfig = {
    *           qualifications: "第二種電気工事士 ◯名"
    */
   trust: {
-    /** 施工体制（自社で施工するのか、提携する施工会社なのか） */
-    construction: null as string | null,
-    /** 施工会社（名称を出す場合は、先方の許可を得る） */
+    /**
+     * 施工体制（自社で施工するのか、提携する施工会社なのか）。
+     * 2026-12-14 に運営者から：SOLAR SHIFT の工事は、提携の施工会社に入ってもらっている。施工会社の名前は、SOLAR SHIFT では出さない
+     * （contractor は null のまま）。提携の施工会社の施工事例は data/partner-works.ts
+     */
+    construction: "提携する施工会社が施工します" as string | null,
+    /** 施工会社（名称を出す場合は、先方の許可を得る。2026-12-14 に運営者から「名前は使わないで」） */
     contractor: null as string | null,
     /** 建設業許可・電気工事業の登録などの許認可（番号まで） */
     licenses: null as string | null,

@@ -84,6 +84,15 @@ const MAP = [
   //   ev-charging.jpg → battery/ev-charging-portrait ／ energy-efficient-home.jpg → scene/bright-living-room
   //   family-solar-living.jpg → scene/family-at-home ／ katsushika-riverside-area.jpg → scene/riverside-town
   //   solar-savings-consultation.jpg → scene/savings-consultation-tablet
+  // 2026-12-14 追加：提携の施工店が施工した現場の写真（実写。エコキュートの交換。data/partner-works.ts）
+  //   元は、施工店のほうで書き出し済みの WebP（人・まわりの家・持ち物・銘板の番号は、もう切り落としてある）。施工店のシールが写っていない写真だけ。
+  //   イメージ写真ではないので、data/images.ts の alt は写っている物をそのまま書く。使うのは施工事例の区画だけ（提携の施工店の施工であることを、説明文に書く）
+  ["partner/ecocute-two-units-panasonic-cover.webp", "partner/ecocute-two-units", 1200],
+  ["partner/ecocute-mitsubishi-srt-nt377-cover.webp", "partner/ecocute-mitsubishi-heatpump", 1200],
+  ["partner/ecocute-panasonic-he-c30nq-cover.webp", "partner/ecocute-condo-balcony", 1200],
+  ["partner/ecocute-daikin-txn377afv-cover.webp", "partner/ecocute-daikin-heatpump", 1200],
+  ["partner/ecocute-mitsubishi-srt-nt377-before-heater.webp", "partner/electric-heater-before", 1200],
+  ["partner/ecocute-mitsubishi-srt-nt377-after-system.webp", "partner/ecocute-after-system", 1200],
 ];
 
 /**

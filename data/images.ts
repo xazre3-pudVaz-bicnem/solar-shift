@@ -6,6 +6,7 @@
  *   scene/         … 暮らし・相談・街並みの写真
  *   icons/         … 設備のアイコン（サービスの説明に使う）
  *   illustrations/ … 人物・ポーズ・蓄電池のイラスト（よくある質問・相談・流れに使う）
+ *   partner/       … 提携の施工店が施工した現場の写真（実写。エコキュートの交換。data/partner-works.ts）
  * 写真・アイコン・人物イラストは scripts/prepare-images.mjs、ポーズ・蓄電池イラストは
  * scripts/prepare-illustrations.mjs（1枚のシートから切り出し）が作る。
  *
@@ -13,6 +14,8 @@
  * 「-portrait」など 322×458 の小さな写真は、小さなサムネイル専用（大きく引き伸ばさない）。
  *
  * - alt は「イメージ」であることが分かる書き方にし、実在の場所・人物・施工実績を断定しない。
+ *   例外は partner/ の実写だけ（写っている物をそのまま書く。施工会社の名前・地域は書かない）。partner/ は施工事例の区画にだけ使い、
+ *   提携の施工店の施工であることを、区画の説明文や図の説明に書く（ほかの区画の飾りや、SOLAR SHIFT の太陽光・蓄電池の事例の写真として使わない）。
  * - decorative: true のものは装飾扱い（alt を空にして読み上げ対象から外す）。
  * - white: true のものは背景が白のまま（透過ではない）。白いカードの上でだけ使う。
  */
@@ -144,6 +147,14 @@ export const images = {
   batEv: bat("illustrations/bat-ev", "蓄電池と電気自動車のイラスト", 378),
   batCabinet: bat("illustrations/bat-cabinet", "蓄電池の筐体のイラスト", 397),
   batApp: bat("illustrations/bat-app", "蓄電池とスマートフォンのアプリ画面のイラスト", 378),
+
+  // ───────── 提携の施工店が施工した現場の写真（実写。2026-12-14。data/partner-works.ts・scripts/prepare-images.mjs の partner/）
+  partnerEcocuteTwoUnits: photo("partner/ecocute-two-units", "壁ぎわに並ぶ、パナソニックのエコキュートの貯湯ユニット", 800, 600),
+  partnerEcocuteMitsubishiHeatpump: photo("partner/ecocute-mitsubishi-heatpump", "外壁ぎわの地面に置いた、三菱電機のエコキュートのヒートポンプユニット", 1080, 810),
+  partnerEcocuteCondoBalcony: photo("partner/ecocute-condo-balcony", "マンションのベランダに置いた、パナソニックのエコキュートのヒートポンプユニットと貯湯ユニット", 892, 669),
+  partnerEcocuteDaikinHeatpump: photo("partner/ecocute-daikin-heatpump", "外壁ぎわに置いた、ダイキンのエコキュートのヒートポンプユニット", 1027, 770),
+  partnerElectricHeaterBefore: photo("partner/electric-heater-before", "交換前の電気温水器。家の横の通路に置かれた、東芝の縦長のタンク", 470, 880),
+  partnerEcocuteAfterSystem: photo("partner/ecocute-after-system", "交換後のエコキュート。奥に三菱電機の貯湯ユニット、手前にヒートポンプユニット", 576, 1200),
 } as const;
 
 export type ImageKey = keyof typeof images;
