@@ -7,6 +7,7 @@ import { getGuide } from "@/data/guides";
 import { getSubsidy, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { GuideArticle } from "@/components/sections/GuideArticle";
+import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
 
 const entry = getGuide("solar-cost")!;
 
@@ -129,6 +130,8 @@ export default function Page() {
               <p>現地調査・見積もりは無料です。屋根の状況と電気の使い方を伺ってから、容量の候補を複数お出しします。</p>
             </>
           ),
+          // 見積もりの依頼の入口（「最安値」とは書かない。components/sections/CostQuoteCta.tsx）
+          figure: <CostQuoteCta note="ほかの施工店のお見積もりと比べたい方も、相見積もりの1社としてお気軽にご依頼ください。" />,
         },
       ]}
       faq={[

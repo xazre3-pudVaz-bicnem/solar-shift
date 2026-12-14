@@ -6,6 +6,7 @@ import { getGuide } from "@/data/guides";
 import { getSubsidy, subsidySources } from "@/data/subsidies";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { GuideArticle } from "@/components/sections/GuideArticle";
+import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
 
 const entry = getGuide("battery-cost")!;
 
@@ -117,6 +118,8 @@ export default function Page() {
               <p>加えて、保証の年数と条件（サイクル数や年数で区切られる容量保証）、停電時に使える範囲、設置後のサポート体制も比較の材料になります。安さだけで選ぶと、停電時に使いたい機器が動かない、保証が薄い、といった問題が後から出てきます。</p>
             </>
           ),
+          // 見積もりの依頼の入口（「最安値」とは書かない。components/sections/CostQuoteCta.tsx）
+          figure: <CostQuoteCta />,
         },
         {
           id: "timing",

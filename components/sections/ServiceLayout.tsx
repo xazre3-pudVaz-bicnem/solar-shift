@@ -17,6 +17,7 @@ import { SourceList, type SourceItem } from "@/components/ui/SourceList";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
 import { ServiceQuickActions } from "@/components/sections/ServiceQuickActions";
+import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { RelatedArticles } from "@/components/blog/RelatedArticles";
 import { WorksCard } from "@/components/works/WorksCard";
@@ -136,6 +137,8 @@ export async function ServiceLayout({
               {cost.heading}
             </h2>
             <div className="prose-ss mt-5">{cost.body}</div>
+            {/* 費用を読んだ人の次の一歩（見積もりの依頼）。「最安値」とは書かない（components/sections/CostQuoteCta.tsx） */}
+            <CostQuoteCta className="mt-8" />
           </section>
         )}
 
