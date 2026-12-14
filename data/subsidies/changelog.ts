@@ -24,6 +24,19 @@ export interface ChangeLogEntry {
 
 export const subsidyChangeLog: ChangeLogEntry[] = [
   {
+    date: "2026-12-14",
+    area: "katsushika",
+    kind: "掲載の更新",
+    text: "葛飾区：交付額確定通知書の発送までの目安を、区の案内（2026年11月26日時点で約2か月）に更新",
+    source: { name: sources.katsushikaNoticePeriod.name, url: sources.katsushikaNoticePeriod.url },
+  },
+  {
+    date: "2026-12-14",
+    area: "all",
+    kind: "公式情報の再確認",
+    text: "葛飾区・東京都・国の制度を、公式ページで確かめ直した。助成額・申込期限の変更はなし",
+  },
+  {
     date: "2026-11-16",
     area: "katsushika",
     kind: "掲載の更新",

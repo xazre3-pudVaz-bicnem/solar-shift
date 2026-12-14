@@ -1,7 +1,7 @@
 import type { SubsidyProgram } from "./types";
 import { sources } from "../sources";
 
-const LAST_VERIFIED = "2026-11-04";
+const LAST_VERIFIED = "2026-12-14";
 const FISCAL_YEAR = "令和8年度（2026年度）";
 
 const SOLAR_SOURCE_URL = "https://www.tokyo-co2down.jp/subsidy/fam_solar/r8/";

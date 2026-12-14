@@ -3,7 +3,7 @@ import { sources } from "../sources";
 
 const SOURCE_URL = "https://www.city.katsushika.lg.jp/kurashi/1000062/1023018/1035385/1030818.html";
 const SOURCE_NAME = "葛飾区公式サイト「令和8年度《個人住宅用》かつしかエコ助成金のご案内」";
-const LAST_VERIFIED = "2026-11-04";
+const LAST_VERIFIED = "2026-12-14";
 /** 申込期間・事前協議・公式の案内（PDF）・有効期限。どのメニューも同じ */
 const SCHEDULE = {
   applicationStart: "2026-04-01",
