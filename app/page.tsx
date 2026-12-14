@@ -42,7 +42,7 @@ import { routeUpdatedAt } from "@/lib/routes";
  * - 狙う検索語は「葛飾区 太陽光／太陽光発電／蓄電池」。補助金の詳しい話は /subsidy/katsushika、
  *   業者・施工の話は /area/katsushika に任せる（同じ説明を TOP で繰り返さない）。lib/seo-map.ts を参照。
  * - 補助金額は data/subsidies から出す（ここに数字を書かない）。区と都の金額は別々に示し、合算しない。
- * - ヒーローには CTA を置かない。最初の導線は、ヒーロー直下の「まず補助金だけ確認したい方へ」。
+ * - ヒーローには CTA を置かない。最初の導線は、ヒーロー直下の3つの入口（補助金でいくら安くなるか／施工事例／無料の現地調査。文字リンク）。
  * - 見た目は、クリーム地・白い角丸カード・オレンジの数字・緑の補助色。人物イラストとアイコンを各区画に添える。
  * - 運営者について書くのは、確認できていることだけ（運営会社・拠点・対応エリア・相談と現地調査が無料であること）。
  */
@@ -180,6 +180,13 @@ export default async function HomePage() {
     },
   ];
 
+  // ヒーロー直下の3つの入口（補助金でいくら安くなるか／施工事例／無料の現地調査）
+  const firstEntries = [
+    { href: "/simulation", lead: "葛飾区と東京都の想定額を、別々に試算", label: "補助金でいくら安くなるか" },
+    { href: "/works", lead: "設置した機器と容量の例", label: "施工事例を見る" },
+    { href: "/contact", lead: "屋根と設置場所を見てから、お見積もり", label: "無料の現地調査を申し込む" },
+  ];
+
   const faqItems = faqsByIds(["subsidy-katsushika-overview", "subsidy-pre-consultation", "subsidy-combination", "battery-set", "service-area"]);
   const posts = await getLatestPosts(3);
   // TOP から入口を出す導入ガイド（検索の多いテーマを先に）
@@ -209,22 +216,24 @@ export default async function HomePage() {
         ]}
       />
 
-      {/* ───────── ヒーロー直下：いちばん敷居の低い導線（文字リンクにして、強いボタンはこの後の 4 に任せる） */}
-      <section aria-label="補助金の確認" className="bg-white">
+      {/* ───────── ヒーロー直下：最初の画面の3つの入口（2026-12-14 の改善指示書 P2）。
+          ヒーローの中には CTA を置かない決まりのため、ヒーローの外に文字リンクで置く。強いボタンはこの後の 4 に任せる。
+          計測では、ここから問い合わせに進んだ場合の link_location を "hero"（最初の画面）にする */}
+      <section aria-label="はじめに確かめられること" className="bg-white" data-ga-location="hero">
         <Container className="pt-2 pb-2 sm:pt-4">
-          <div className="mx-auto flex max-w-4xl items-center gap-3 rounded-3xl border-2 border-dashed border-orange-200 bg-white px-4 py-3 sm:gap-5 sm:px-6" {...reveal()}>
-            <Image src={images.poseCalc.src} alt="" width={images.poseCalc.width} height={images.poseCalc.height} sizes="72px" className="hidden h-auto w-14 shrink-0 self-end sm:block" />
-            <div className="flex flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-              <p className="text-base leading-[1.7] text-ink-2">
-                <strong className="font-heading font-black text-navy-900">まず補助金だけ確認したい方へ。</strong>
-                <span className="sm:ml-1">条件を選ぶと、葛飾区と東京都の想定額を別々に試算できます。</span>
-              </p>
-              <Link href="/simulation" className="group inline-flex min-h-11 shrink-0 items-center gap-2 font-heading text-base font-bold text-navy-900 underline decoration-orange-400 decoration-2 underline-offset-4 hover:text-accent-text">
-                補助金シミュレーターを使う
-                <ArrowIcon />
-              </Link>
-            </div>
-          </div>
+          <ul className="mx-auto grid max-w-5xl gap-1 rounded-3xl border-2 border-dashed border-orange-200 bg-white p-2 sm:grid-cols-3 sm:gap-0 sm:divide-x-2 sm:divide-dashed sm:divide-orange-200" {...reveal()}>
+            {firstEntries.map((e) => (
+              <li key={e.href} className="flex">
+                <Link href={e.href} className="group flex min-h-11 flex-1 items-center justify-between gap-3 rounded-2xl px-3 py-2 transition-colors hover:bg-orange-50 sm:px-5 sm:py-3">
+                  <span>
+                    <span className="block text-[13px] leading-[1.6] text-ink-3">{e.lead}</span>
+                    <span className="font-heading text-base font-bold text-navy-900 underline decoration-orange-400 decoration-2 underline-offset-4 group-hover:text-accent-text">{e.label}</span>
+                  </span>
+                  <ArrowIcon />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 
