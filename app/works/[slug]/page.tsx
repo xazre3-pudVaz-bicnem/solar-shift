@@ -17,6 +17,7 @@ import { WorksCard, workIcon } from "@/components/works/WorksCard";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, articleSchema } from "@/lib/schema";
+import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 
 /**
  * 施工事例の詳細。
@@ -55,7 +56,7 @@ function relatedLinks(w: Work): { href: string; label: string; description: stri
   if (w.hasBattery) links.push({ href: "/battery", label: "家庭用蓄電池の選び方", description: "容量と、停電時に使える範囲" });
   if (w.evCharger || w.v2h) links.push({ href: "/v2h", label: "V2H", description: "電気自動車の電気を家で使う仕組み" });
   if (w.housingType?.includes("オール電化")) links.push({ href: "/guide/all-electric", label: "オール電化と太陽光・蓄電池", description: "電気を多く使う家での組み合わせ" });
-  if (w.city === "葛飾区") links.push({ href: "/subsidy/katsushika", label: "葛飾区の補助金", description: "かつしかエコ助成金の金額と申請の流れ" });
+  if (w.city === "葛飾区") links.push({ href: "/subsidy/katsushika", label: KATSUSHIKA_SUBSIDY_LINK_LABEL, description: "かつしかエコ助成金の金額と申請の流れ" });
   links.push({ href: "/simulation", label: "補助金シミュレーター", description: "ご自宅の条件で想定助成額を試算" });
   return links.slice(0, 4);
 }

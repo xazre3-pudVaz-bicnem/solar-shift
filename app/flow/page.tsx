@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
-import { getSubsidy } from "@/data/subsidies";
+import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { faqsByIds } from "@/data/faq";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -175,7 +175,7 @@ export default async function FlowPage() {
 
         <nav className="mt-10 grid gap-3 sm:grid-cols-3" aria-label="関連ページ">
           {[
-            { href: "/subsidy/katsushika", label: "葛飾区の補助金" },
+            { href: "/subsidy/katsushika", label: KATSUSHIKA_SUBSIDY_LINK_LABEL },
             { href: "/subsidy/tokyo", label: "東京都の補助金" },
             { href: "/guide/solar-cost", label: "太陽光発電の費用" },
           ].map((l) => (

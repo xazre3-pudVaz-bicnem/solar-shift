@@ -8,6 +8,7 @@ import { CtaSection } from "@/components/sections/CtaSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, blogSchema, itemListSchema, webPageSchema } from "@/lib/schema";
 import { images } from "@/data/images";
+import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 
 export const BLOG_PATH = "/blog";
 export const BLOG_TITLE = "葛飾区の太陽光・蓄電池・補助金の最新情報";
@@ -79,7 +80,7 @@ export async function BlogIndex({ page }: { page: number }) {
             <div className="rounded-3xl border-2 border-green-200 bg-white p-5">
               <h2 className="font-heading text-[15px] font-black text-navy-900">まず読むページ</h2>
               <ul className="mt-3 space-y-1 text-[14px]">
-                <li><Link href="/subsidy/katsushika" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11">葛飾区の補助金</Link></li>
+                <li><Link href="/subsidy/katsushika" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link></li>
                 <li><Link href="/subsidy/tokyo" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11">東京都の補助金</Link></li>
                 <li><Link href="/simulation" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11">補助金シミュレーター</Link></li>
                 <li><Link href="/guide" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11">導入ガイド一覧</Link></li>

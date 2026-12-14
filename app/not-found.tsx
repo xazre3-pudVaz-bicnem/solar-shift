@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { images } from "@/data/images";
+import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 
 export const metadata: Metadata = {
   title: "ページが見つかりません | SOLAR SHIFT",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 const LINKS = [
   { href: "/", label: "トップページ" },
-  { href: "/subsidy/katsushika", label: "葛飾区の太陽光・蓄電池補助金" },
+  { href: "/subsidy/katsushika", label: KATSUSHIKA_SUBSIDY_LINK_LABEL },
   { href: "/simulation", label: "補助金シミュレーター" },
   { href: "/solar", label: "太陽光発電について" },
   { href: "/battery", label: "家庭用蓄電池について" },

@@ -8,6 +8,7 @@
 
 import { siteConfig } from "../lib/site";
 import { formatDateJa } from "../lib/seo";
+import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "./subsidies";
 
 /** 補助金・制度の情報の基準日（公式情報を確かめた日）。答えの中の「◯時点」に使う */
 const INFO_DATE = formatDateJa(siteConfig.subsidyInfoDate);
@@ -49,7 +50,7 @@ export const faqs: FaqItem[] = [
     scope: "general",
     q: "葛飾区で太陽光発電を導入すると補助金はいくらもらえますか？",
     a: `葛飾区の「かつしかエコ助成金（個人住宅用）」では、${INFO_DATE}時点の公式情報で太陽光発電システムが6万円/kW（上限30万円）、蓄電池が助成対象経費の1/4（上限20万円）、太陽光と蓄電池の併設加算が一律5万円とされています。これとは別に東京都の助成制度もあります。実際の交付額は住宅条件・機器・申請時期で変わるため、最新情報は葛飾区の公式サイトでご確認ください。`,
-    link: { href: "/subsidy/katsushika", label: "葛飾区の補助金を詳しく見る" },
+    link: { href: "/subsidy/katsushika", label: `${KATSUSHIKA_SUBSIDY_LINK_LABEL}を詳しく見る` },
   },
   {
     id: "subsidy-pre-consultation",

@@ -13,6 +13,7 @@ import { FaqSection } from "@/components/sections/FaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/schema";
 import { images } from "@/data/images";
+import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 
 const PATH = "/contact";
 const DESC = `葛飾区の太陽光発電・蓄電池の無料相談・見積もり依頼。V2H・補助金のご相談、現地調査・お見積もりの依頼を、フォーム・メール${siteConfig.contact.telDisplay ? `・お電話（${siteConfig.contact.telDisplay}）` : ""}で受け付けています。補助金のことだけのご相談もお受けしています。`;
@@ -111,7 +112,7 @@ export default function ContactPage() {
                 </li>
                 <li>
                   <Link href="/subsidy/katsushika" className={TEXT_LINK}>
-                    葛飾区の補助金 →
+                    {KATSUSHIKA_SUBSIDY_LINK_LABEL} →
                   </Link>
                 </li>
                 <li>

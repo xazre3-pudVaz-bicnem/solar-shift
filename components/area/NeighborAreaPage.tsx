@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Area } from "@/data/areas";
 import { areas, areaPageLabel } from "@/data/areas";
 import { wardPrograms, contractorFor, type WardProgram } from "@/data/ward-programs";
-import { getSubsidy, subsidySources } from "@/data/subsidies";
+import { getSubsidy, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { KATSUSHIKA_PRE_CONSULTATION_WEEKS } from "@/data/subsidies/katsushika-details";
 import { worksInCity } from "@/data/works";
 import { images } from "@/data/images";
@@ -397,7 +397,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
             <p className="mt-3 text-[13px] leading-[1.8] text-ink-3">
               ※ {formatDateJa(verifiedAt)}に、各区の公式ページで確認した内容です。条件の詳細と最新の受付状況は、各区の公式ページでご確認ください。葛飾区の制度は
               <Link href="/subsidy/katsushika" className="mx-1 inline-block py-1 text-navy-600 underline underline-offset-4">
-                葛飾区の補助金のページ
+                {KATSUSHIKA_SUBSIDY_LINK_LABEL}
               </Link>
               にまとめています。
             </p>

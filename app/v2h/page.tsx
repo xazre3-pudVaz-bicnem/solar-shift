@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { subsidiesByEquipment, getSubsidy, nationalPrograms } from "@/data/subsidies";
+import { subsidiesByEquipment, getSubsidy, nationalPrograms, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { faqsByIds } from "@/data/faq";
 import { ServiceLayout } from "@/components/sections/ServiceLayout";
 import { images } from "@/data/images";
@@ -110,7 +110,7 @@ export default function V2hPage() {
       subsidyNote={<p>国のCEV補助金は受付終了中です。葛飾区の助成は受付中ですが、着工4週間前までの事前協議が原則必要です。</p>}
       faq={faqsByIds(["v2h-what", "subsidy-national", "solar-blackout"])}
       related={[
-        { href: "/subsidy/katsushika", label: "葛飾区の補助金", description: "V2Hを含む助成額と条件" },
+        { href: "/subsidy/katsushika", label: KATSUSHIKA_SUBSIDY_LINK_LABEL, description: "V2Hを含む助成額と条件" },
         { href: "/subsidy/national", label: "国の補助制度", description: "CEV補助金の現状" },
         { href: "/battery", label: "家庭用蓄電池", description: "V2Hとの違いと役割分担" },
         { href: "/guide/post-fit", label: "卒FIT後の選択肢", description: "V2Hで自家消費に切り替える" },

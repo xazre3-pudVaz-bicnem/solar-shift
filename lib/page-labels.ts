@@ -1,4 +1,5 @@
 import { headerNav, footerNav, legalNav } from "./nav";
+import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "../data/subsidies";
 
 /**
  * パス → 表示名。リンクのアンカーテキストに URL をそのまま出さないための対応表。
@@ -10,6 +11,8 @@ const labels = new Map<string, string>([
   ["/contact", "お問い合わせ・無料相談"],
   ["/simulation", "補助金シミュレーター"],
   ["/subsidy", "補助金の総合ページ"],
+  // 葛飾区の補助金ページへのリンクの文言は、メニュー（短い「葛飾区の補助金」）ではなく、これにそろえる（data/subsidies の KATSUSHIKA_SUBSIDY_LINK_LABEL）
+  ["/subsidy/katsushika", KATSUSHIKA_SUBSIDY_LINK_LABEL],
   ["/products", "商品の選び方"],
 ]);
 

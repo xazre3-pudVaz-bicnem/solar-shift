@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { fit } from "@/data/fit";
-import { subsidiesByEquipment, getSubsidy, subsidySources } from "@/data/subsidies";
+import { subsidiesByEquipment, getSubsidy, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { faqsByIds } from "@/data/faq";
 import { simulate } from "@/lib/subsidy-calc";
 import { ServiceLayout } from "@/components/sections/ServiceLayout";
@@ -195,7 +195,7 @@ export default function SolarPage() {
       ]}
       related={[
         { href: "/solar-battery", label: "太陽光＋蓄電池", description: "つくった電気をためて使う組み合わせ" },
-        { href: "/subsidy/katsushika", label: "葛飾区の補助金", description: "かつしかエコ助成金の金額・条件・申請" },
+        { href: "/subsidy/katsushika", label: KATSUSHIKA_SUBSIDY_LINK_LABEL, description: "かつしかエコ助成金の金額・条件・申請" },
         { href: "/guide/solar-merit-demerit", label: "メリット・デメリット", description: "導入前に両面から確認" },
         { href: "/products/solar", label: "太陽光パネルの比べ方", description: "比べる項目と、取扱メーカー" },
         { href: "/area/katsushika", label: "葛飾区の太陽光・蓄電池業者", description: "区内の対応エリアと、相談の進め方" },

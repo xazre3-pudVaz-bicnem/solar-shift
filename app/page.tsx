@@ -4,8 +4,9 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig, addressWithPostal } from "@/lib/site";
-import { getSubsidy, katsushikaProgram, subsidySources } from "@/data/subsidies";
+import { getSubsidy, katsushikaProgram, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { SourceNote } from "@/components/ui/SourceNote";
+import { ProseTable } from "@/components/ui/ProseTable";
 import { primaryAreas, secondaryAreas, areasWithPage, areaPageLabel } from "@/data/areas";
 import { AreaMapFigure } from "@/components/area/AreaMapFigure";
 import { faqsByIds } from "@/data/faq";
@@ -45,12 +46,14 @@ import { routeUpdatedAt } from "@/lib/routes";
  * - 見た目は、クリーム地・白い角丸カード・オレンジの数字・緑の補助色。人物イラストとアイコンを各区画に添える。
  * - 運営者について書くのは、確認できていることだけ（運営会社・拠点・対応エリア・相談と現地調査が無料であること）。
  */
+// 題名と説明文は、施主の改善指示書（2026-12-14）P0-3 の文言。「太陽光 補助金 葛飾区」で TOP が表示されているため、補助金の年度と金額を前に出す。
+// 制度の名前（かつしかエコ助成金）と年度（2026年度）は /subsidy/katsushika と同じにする
 export const metadata: Metadata = buildMetadata({
-  title: "葛飾区の太陽光発電・蓄電池なら SOLAR SHIFT｜補助金の相談・見積もり無料",
+  title: "葛飾区の太陽光・蓄電池｜補助金2026の金額と申請サポート｜SOLAR SHIFT",
   description:
-    "葛飾区の太陽光発電・蓄電池の導入をサポートするSOLAR SHIFT（株式会社サイプレス運営）。葛飾区・東京都の補助金を一次情報で確認し、住まいに合う設備と申請の順番を整理します。現地調査・お見積もりは無料。",
+    "葛飾区（かつしかエコ助成金）と東京都の太陽光・蓄電池の補助金を、2026年度の金額・条件・申請の順番まで整理。補助金シミュレーターで想定額を確認でき、現地調査・見積もりは無料です。",
   path: "/",
-  keywords: ["葛飾区 太陽光", "葛飾区 太陽光発電", "葛飾区 蓄電池"],
+  keywords: ["葛飾区 太陽光", "葛飾区 太陽光発電", "葛飾区 蓄電池", "葛飾区 太陽光 補助金 2026"],
   rawTitle: true,
 });
 
@@ -148,6 +151,8 @@ export default async function HomePage() {
   const solar = s("katsushika-solar");
   const battery = s("katsushika-battery");
   const addon = s("katsushika-solar-battery-addon");
+  const tSolar = s("tokyo-solar-existing");
+  const tBattery = s("tokyo-battery");
   const hSolar = headline(solar)!;
   const hBattery = headline(battery)!;
 
@@ -157,7 +162,7 @@ export default async function HomePage() {
       title: "区の助成と、都の助成がある",
       body: `葛飾区の「かつしかエコ助成金」と、東京都の家庭向けの助成があります。別々の制度のため金額は合算せず、それぞれの条件と申請の順番を確認します。`,
       href: "/subsidy/katsushika",
-      label: "葛飾区の補助金",
+      label: KATSUSHIKA_SUBSIDY_LINK_LABEL,
     },
     {
       image: images.solarHomeRoofPortrait,
@@ -296,7 +301,7 @@ export default async function HomePage() {
                 葛飾区の<span className="marker">太陽光・蓄電池の補助金</span>
               </span>
             }
-            lead={`葛飾区の「${katsushikaProgram.programName}」の、いちばん大事なところだけをまとめました。条件・必要書類・申請の流れは、補助金のページで説明しています。`}
+            lead={`葛飾区の「${katsushikaProgram.programName}」と東京都の助成の、いちばん大事なところだけをまとめました。区と都は別の制度なので、金額は合算せずに並べています。条件・必要書類・申請の流れは、補助金のページで説明しています。`}
           />
           <BigNumbers
             className="mt-10"
@@ -307,31 +312,58 @@ export default async function HomePage() {
             ]}
           />
 
-          <div className="mx-auto mt-8 grid max-w-4xl items-end gap-3 sm:grid-cols-[6.5rem_1fr] sm:gap-5" {...reveal(0, "left")}>
-            <Image src={images.poseIdea.src} alt="" width={images.poseIdea.width} height={images.poseIdea.height} sizes="112px" className="mx-auto hidden h-auto w-24 sm:block" />
-            <dl className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border-2 border-orange-500 bg-white px-5 py-4 shadow-card">
-                <dt>
-                  <span className="inline-block rounded-full bg-orange-500 px-3 py-[2px] text-[12px] font-bold text-navy-900">事前の手続き</span>
-                </dt>
-                <dd className="mt-2 font-heading text-[17px] leading-[1.6] font-black text-navy-900">原則、工事着工の4週間前までに事前協議</dd>
-              </div>
-              <div className="rounded-2xl border-2 border-green-500 bg-white px-5 py-4 shadow-card">
-                <dt>
-                  <span className="inline-block rounded-full bg-green-600 px-3 py-[2px] text-[12px] font-bold text-white">申込期間</span>
-                </dt>
-                <dd className="mt-2 font-heading text-[17px] leading-[1.6] font-black text-navy-900">{solar.applicationPeriod}</dd>
-              </div>
-            </dl>
+          {/* 金額のまとめ（4行）。区と都は別の列にして、合算した行は作らない。金額は data/subsidies から出す */}
+          <div className="prose-ss mx-auto mt-8 max-w-4xl" {...reveal()}>
+            <ProseTable label="葛飾区と東京都の太陽光・蓄電池の補助金（2026年度）">
+              <caption className="sr-only">葛飾区と東京都の太陽光・蓄電池の補助金（2026年度）。区と都の金額は合算していません</caption>
+              <thead>
+                <tr>
+                  <th scope="col">設備・手続き</th>
+                  <th scope="col">葛飾区（{solar.programName}）</th>
+                  <th scope="col">東京都</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">太陽光発電</th>
+                  <td>
+                    {solar.amount}（{solar.maxAmount}）
+                  </td>
+                  <td>
+                    {tSolar.name.includes("既存住宅") ? "既存住宅：" : ""}
+                    {tSolar.amount}
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">蓄電池</th>
+                  <td>
+                    {battery.amount}（{battery.maxAmount}）
+                  </td>
+                  <td>
+                    {tBattery.amount}。{tBattery.maxAmount}
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">太陽光＋蓄電池の併設加算</th>
+                  <td>{addon.amount}</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <th scope="row">申請の時期</th>
+                  <td>原則、工事着工の4週間前までに事前協議（申込期間：{solar.applicationPeriod}）</td>
+                  <td>{tSolar.preApplicationNote}</td>
+                </tr>
+              </tbody>
+            </ProseTable>
           </div>
 
           <p className="mx-auto mt-5 max-w-4xl text-[13px] leading-[1.8] text-ink-3">
-            ※ {infoDate}時点の葛飾区公式情報。対象可否・助成額は住宅条件・機器・申請時期で異なります。東京都の助成は別の制度です。併用できますが、補助金の合計は助成対象経費が上限です。
+            ※ {infoDate}時点の公式情報。対象可否・助成額は住宅条件・機器・申請時期で異なります。区と都の助成は別の制度です。併用できますが、補助金の合計は助成対象経費が上限です。
           </p>
-          <SourceNote sources={subsidySources([solar, battery, addon])} className="mx-auto mt-1 max-w-4xl" />
+          <SourceNote sources={subsidySources([solar, battery, addon, tSolar, tBattery])} className="mx-auto mt-1 max-w-4xl" />
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-            <LinkButton href="/subsidy/katsushika" variant="primary">
-              葛飾区の補助金を詳しく見る
+            <LinkButton href="/subsidy/katsushika" variant="primary" size="lg">
+              {KATSUSHIKA_SUBSIDY_LINK_LABEL}を詳しく見る
               <ArrowIcon />
             </LinkButton>
             <LinkButton href="/subsidy/tokyo" variant="ghost">

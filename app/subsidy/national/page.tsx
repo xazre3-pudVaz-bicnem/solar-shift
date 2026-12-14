@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
-import { nationalPrograms, getSubsidy, statusLabel } from "@/data/subsidies";
+import { nationalPrograms, getSubsidy, statusLabel, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { TOKYO_DR_ADDON } from "@/data/subsidies/tokyo";
 import { reveal } from "@/lib/reveal";
 import { faqsByIds } from "@/data/faq";
@@ -160,7 +160,7 @@ export default async function NationalSubsidyPage() {
             国の制度が受付終了中でも、葛飾区の「かつしかエコ助成金」と東京都（クール・ネット東京）の家庭向け助成は{date}時点で受付中です。葛飾区の制度は工事着工4週間前までの事前協議が原則必要です。
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <LinkButton href="/subsidy/katsushika" variant="primary">葛飾区の補助金を見る <ArrowIcon /></LinkButton>
+            <LinkButton href="/subsidy/katsushika" variant="primary">{KATSUSHIKA_SUBSIDY_LINK_LABEL}を見る <ArrowIcon /></LinkButton>
             <LinkButton href="/subsidy/tokyo" variant="secondary">東京都の補助金を見る <ArrowIcon /></LinkButton>
           </div>
         </section>

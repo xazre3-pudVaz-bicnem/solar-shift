@@ -3,7 +3,7 @@ import { TableScroll } from "@/components/ui/TableScroll";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { tokyoSolarProgram, tokyoBatteryProgram, getSubsidy, subsidySources } from "@/data/subsidies";
+import { tokyoSolarProgram, tokyoBatteryProgram, getSubsidy, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { faqsByIds } from "@/data/faq";
 import { simulate } from "@/lib/subsidy-calc";
 import { Container } from "@/components/ui/Container";
@@ -201,7 +201,7 @@ export default async function TokyoSubsidyPage() {
             {combination.tokyo}{combination.short}{combination.order}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <LinkButton href="/subsidy/katsushika" variant="secondary">葛飾区の補助金を見る <ArrowIcon /></LinkButton>
+            <LinkButton href="/subsidy/katsushika" variant="secondary">{KATSUSHIKA_SUBSIDY_LINK_LABEL}を見る <ArrowIcon /></LinkButton>
             <LinkButton href="/simulation" variant="ghost">東京都の蓄電池・太陽光の補助金を試算する <ArrowIcon /></LinkButton>
           </div>
         </section>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { getGuide } from "@/data/guides";
-import { getSubsidy } from "@/data/subsidies";
+import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { sources as verified } from "@/data/sources";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { PartnerBeforeAfter } from "@/components/works/PartnerWorks";
@@ -151,7 +151,7 @@ export default function Page() {
                 <li><strong>HEMS</strong>：見える化と自動制御で、昼間にずらせる電気を増やす。</li>
                 <li><strong>料金プラン</strong>：導入後の使い方に合わせて見直す。</li>
               </ol>
-              <p>太陽光と蓄電池を同時に導入する構成は<Link href="/solar-battery">太陽光＋蓄電池のページ</Link>で、各機器の助成は<Link href="/subsidy/katsushika">葛飾区の補助金ページ</Link>で整理しています。現地調査では、エコキュートの機種と設定、分電盤の構成も確認します。</p>
+              <p>太陽光と蓄電池を同時に導入する構成は<Link href="/solar-battery">太陽光＋蓄電池のページ</Link>で、各機器の助成は<Link href="/subsidy/katsushika">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link>で整理しています。現地調査では、エコキュートの機種と設定、分電盤の構成も確認します。</p>
             </>
           ),
         },

@@ -2,7 +2,7 @@ import { EnergyFlowFigure } from "@/components/sections/EnergyFlowFigure";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { getSubsidy } from "@/data/subsidies";
+import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { sources as verified } from "@/data/sources";
 import { faqsByIds } from "@/data/faq";
 import { simulate } from "@/lib/subsidy-calc";
@@ -160,7 +160,7 @@ export default function SolarBatteryPage() {
       subsidyNote={<p>太陽光と蓄電池を併設すると、葛飾区の併設加算の対象になります（既設の機器に足す場合も対象）。区と都は併用できますが、補助金の合計は助成対象経費が上限です。</p>}
       faq={faqsByIds(["battery-set", "battery-capacity", "subsidy-combination", "cost-payback"])}
       related={[
-        { href: "/subsidy/katsushika", label: "葛飾区の補助金", description: "併設加算を含む金額・条件" },
+        { href: "/subsidy/katsushika", label: KATSUSHIKA_SUBSIDY_LINK_LABEL, description: "併設加算を含む金額・条件" },
         { href: "/subsidy/tokyo", label: "東京都の補助金", description: "太陽光・蓄電池の助成額" },
         { href: "/simulation", label: "補助金シミュレーター", description: "区と都を分けて試算" },
         { href: "/guide/all-electric", label: "オール電化との相性", description: "電気を使う家ほど効く組み合わせ" },

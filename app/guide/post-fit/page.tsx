@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { getGuide } from "@/data/guides";
-import { getSubsidy } from "@/data/subsidies";
+import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { SourceNote } from "@/components/ui/SourceNote";
 
@@ -139,7 +139,7 @@ export default function Page() {
                 <li><strong>選択肢を比較する</strong>：売電継続の条件、蓄電池・V2Hの見積もり、エコキュートの設定変更の可否。</li>
                 <li><strong>助成の申請時期を逆算する</strong>：葛飾区の助成は着工4週間前までの事前協議が原則必要です。</li>
               </ol>
-              <p>蓄電池やV2Hは、葛飾区の{kBattery.programName}や東京都の助成の対象になり得ます。制度の内容は<Link href="/subsidy/katsushika">葛飾区の補助金ページ</Link>でご確認ください。SOLAR SHIFT では、卒FITを控えたご家庭の電気の使い方を伺い、何もしない場合も含めた選択肢を並べてご説明します。</p>
+              <p>蓄電池やV2Hは、葛飾区の{kBattery.programName}や東京都の助成の対象になり得ます。制度の内容は<Link href="/subsidy/katsushika">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link>でご確認ください。SOLAR SHIFT では、卒FITを控えたご家庭の電気の使い方を伺い、何もしない場合も含めた選択肢を並べてご説明します。</p>
             </>
           ),
         },
