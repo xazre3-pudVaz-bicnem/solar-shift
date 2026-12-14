@@ -25,7 +25,7 @@ export const STATIC_ROUTES: StaticRoute[] = [
   { path: "/subsidy/katsushika", priority: 1.0, changeFrequency: "weekly", ogTitle: "葛飾区の太陽光・蓄電池補助金｜かつしかエコ助成金の金額・条件・申請", updatedAt: "2026-11-16" },
   { path: "/subsidy/tokyo", priority: 0.9, changeFrequency: "weekly", ogTitle: "東京都の太陽光・蓄電池補助金｜クール・ネット東京の家庭向け助成", updatedAt: "2026-11-04" },
   { path: "/subsidy/national", priority: 0.7, changeFrequency: "weekly", ogTitle: "国の太陽光・蓄電池補助金｜DR補助金・CEV補助金・みらいエコ住宅の現状", updatedAt: "2026-11-04" },
-  { path: "/simulation", priority: 0.9, changeFrequency: "weekly", ogTitle: "東京都の蓄電池・太陽光 補助金シミュレーション｜葛飾区の助成額も試算", updatedAt: "2026-11-18" },
+  { path: "/simulation", priority: 0.9, changeFrequency: "weekly", ogTitle: "東京都の蓄電池・太陽光 補助金シミュレーション｜葛飾区の助成額も試算", updatedAt: "2026-12-14" },
   { path: "/solar", priority: 0.8, changeFrequency: "monthly", ogTitle: "葛飾区の太陽光発電の設置｜費用・補助金・容量の決め方", updatedAt: "2026-12-14" },
   { path: "/battery", priority: 0.8, changeFrequency: "monthly", ogTitle: "葛飾区の家庭用蓄電池の設置｜容量の選び方・費用・補助金", updatedAt: "2026-12-14" },
   { path: "/solar-battery", priority: 0.8, changeFrequency: "monthly", ogTitle: "葛飾区で太陽光＋蓄電池をセット導入｜併設加算・後付け・増設", updatedAt: "2026-12-14" },
