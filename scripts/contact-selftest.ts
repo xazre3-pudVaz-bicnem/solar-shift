@@ -76,6 +76,12 @@ const post = async (payload: unknown) => {
   r = await post({ ...valid, email: "", tel: "090-0000-0000" });
   ok(r.status === 200 && sent.length === 1 && sent[0].body.reply_to === undefined, "電話番号だけのときは、返信先を付けない", JSON.stringify(sent[0]?.body.reply_to));
 
+  // ── 3b. ご相談内容が空のとき（2026-12-14 から任意）。送って、本文に「（記入なし）」と相談の種類を入れる
+  sent.length = 0;
+  r = await post({ ...valid, message: "" });
+  ok(r.status === 200 && sent.length === 1, "ご相談内容が空でも送れる（任意）", `status=${r.status} sent=${sent.length}`);
+  ok(Boolean(sent[0]?.body.text.includes("（記入なし）") && sent[0].body.text.includes(valid.topic)), "そのときの本文に「（記入なし）」と相談の種類", sent[0]?.body.text);
+
   // ── 4. 環境変数で上書き
   sent.length = 0;
   process.env.CONTACT_EMAIL_FROM = "SOLAR SHIFT <form@solarshift.jp>";
@@ -88,7 +94,7 @@ const post = async (payload: unknown) => {
   // ── 5. 入力の不備
   sent.length = 0;
   ok((await post({ ...valid, name: "" })).status === 400, "お名前が無ければ 400");
-  ok((await post({ ...valid, message: "" })).status === 400, "相談内容が無ければ 400");
+  ok((await post({ ...valid, name: "   ", message: "" })).status === 400, "お名前が空白だけなら 400");
   ok((await post({ ...valid, email: "", tel: "" })).status === 400, "連絡先が無ければ 400");
   ok((await post({ ...valid, email: "not-an-email" })).status === 400, "メールアドレスの形が違えば 400");
   ok((await post({ ...valid, email: "", tel: "abc" })).status === 400, "電話番号の形が違えば 400");
