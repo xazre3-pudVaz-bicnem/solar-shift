@@ -42,12 +42,29 @@ export default function ContactPage() {
         title="無料相談・見積もりのお問い合わせ"
         lead="現地調査・お見積もりは無料です。「補助金について聞きたい」「わが家が対象か知りたい」だけでも構いません。お問い合わせいただいた内容に応じて、ご案内します。"
         image={images.peopleCoupleTalk}
+        // スマホでは挿絵を省いて、フォームを最初の画面に近づける（PC は右の列に出す）
+        imageFromLg
       />
       <Container className="py-10 sm:py-14">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
           <div>
             <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900">お問い合わせフォーム</h2>
             <p className="mt-2 text-[14px] text-ink-2">{siteConfig.contact.formNote}</p>
+            {/* スマホでは電話の案内（右の列）がフォームの下になるので、フォームの上にも1行だけ出す。PC は右の列に出ている */}
+            {siteConfig.contact.telDisplay && (
+              <p data-ga-location="contact_page" className="mt-1 text-[14px] leading-[1.7] text-ink-2 lg:hidden">
+                お電話でも受け付けています：
+                <a href={`tel:${siteConfig.contact.tel}`} className="inline-flex min-h-11 items-center font-en text-[17px] font-extrabold tracking-[0.02em] text-navy-900 underline underline-offset-4">
+                  {siteConfig.contact.telDisplay}
+                </a>
+                {siteConfig.contact.hours && (
+                  <span className="whitespace-nowrap">
+                    （{siteConfig.contact.hours}
+                    {siteConfig.contact.businessDays ? `・${siteConfig.contact.businessDays}` : ""}）
+                  </span>
+                )}
+              </p>
+            )}
             <div className="mt-6">
               <ContactForm fallbackEmail={email} tel={siteConfig.contact.tel} telDisplay={siteConfig.contact.telDisplay} />
             </div>
