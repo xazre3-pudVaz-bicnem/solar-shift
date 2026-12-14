@@ -12,6 +12,8 @@ import type { SiteImage } from "@/data/images";
  *   - 白背景のイラスト（蓄電池）… 白い角丸カードに入れる
  *   - 写真 … 角丸で切り抜く
  * h1 は LCP になり得るので、ここにはスクロールアニメーションを付けない。
+ * imageFromLg：画像を PC の幅（lg 以上）でだけ出す。スマホで見出しの下の画像を省き、本文（お問い合わせページではフォーム）を上げる。
+ *   スマホでは読み込まない（loading="lazy" と display:none）。
  */
 export function PageHeader({
   crumbs,
@@ -20,6 +22,7 @@ export function PageHeader({
   lead,
   children,
   image,
+  imageFromLg = false,
 }: {
   crumbs: Crumb[];
   eyebrow?: string;
@@ -27,9 +30,11 @@ export function PageHeader({
   lead?: ReactNode;
   children?: ReactNode;
   image?: SiteImage;
+  imageFromLg?: boolean;
 }) {
   const isPhoto = image && !image.decorative;
   const isWhite = image?.white;
+  const loading = imageFromLg ? { loading: "lazy" as const } : isPhoto ? { preload: true } : { loading: "eager" as const };
   return (
     <header className="relative overflow-hidden bg-cream">
       <span className="absolute top-10 right-[6%] hidden h-3 w-3 animate-twinkle rounded-full bg-orange-400 sm:block" aria-hidden="true" />
@@ -51,7 +56,7 @@ export function PageHeader({
           </div>
           {image && (
             <div
-              className={`relative mx-auto w-44 lg:mx-0 lg:w-full ${
+              className={`relative mx-auto w-44 lg:mx-0 lg:w-full ${imageFromLg ? "hidden lg:block" : ""} ${
                 isPhoto ? "w-full max-w-sm overflow-hidden rounded-3xl border-4 border-white shadow-pop" : isWhite ? "rounded-3xl bg-white p-4 shadow-card" : "animate-float-slow"
               }`}
             >
@@ -61,7 +66,8 @@ export function PageHeader({
                 width={image.width}
                 height={image.height}
                 sizes="(max-width: 1023px) 384px, 288px"
-                {...(isPhoto ? { preload: true, quality: 60 } : { loading: "eager" as const })}
+                {...loading}
+                {...(isPhoto ? { quality: 60 } : {})}
                 className={!isPhoto && !isWhite ? "mx-auto h-auto" : "h-auto w-full"}
                 style={!isPhoto && !isWhite ? { width: `min(100%, ${((16 * image.width) / image.height).toFixed(2)}rem)` } : undefined}
               />
