@@ -30,6 +30,9 @@ export async function generateMetadata({ params }: { params: Promise<{ page: str
     description: `SOLAR SHIFT のブログ記事一覧（${n}ページ目）。葛飾区・東京都の補助金、太陽光発電・蓄電池・V2Hの選び方、停電・防災、FIT・売電の記事を新しい順に掲載しています。`,
     path: blogPagePath(n),
     ogFrom: BLOG_PATH,
+    // 2ページ目以降は検索結果に出さない（noindex,follow。2026-12-14 の改善指示書 P2）。
+    // sitemap にはもともと載せていない。記事は sitemap・カテゴリ・関連記事からたどれるので、ここを noindex にしても記事は見つかる
+    noindex: true,
   });
 }
 
