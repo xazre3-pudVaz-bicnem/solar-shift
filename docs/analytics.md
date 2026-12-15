@@ -15,7 +15,7 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | `contact_line` | LINE のリンクを押したとき（いまはリンクが無い） | `link_location`・`link_page`・`service` | 同上 |
 | `form_start` | お問い合わせフォームの入力欄に、初めて触れたとき（ページを開いている間に1回） | `form_type`・`link_page`・`link_location`・`service` | `components/sections/ContactForm.tsx` |
 | `generate_lead` | お問い合わせフォームの送信が成功したとき（1回） | `form_type`・`topic`・`link_page`・`link_location`・`service` | 同上 |
-| `simulation_start` | 補助金シミュレーターの条件を、初めて変えたとき（1回） | `area`・`housing` | `components/subsidy/SubsidyCalculator.tsx` |
+| `simulation_start` | 補助金シミュレーターの条件を、初めて変えたとき（1回。「条件をリセット」だけでは送らない） | `area`・`housing` | `components/subsidy/SubsidyCalculator.tsx` |
 | `simulation_complete` | 条件を変えたあと、結果の棒グラフが画面に出た状態で 1.2 秒たったとき（1回） | `equipment`・`area`・`housing` | 同上 |
 | `simulation_to_contact` | シミュレーターの結果の「この金額で見積もりを依頼する」を押したとき | `equipment`・`area`・`housing` | 同上 |
 | `payback_start` | 回収年数の試算（/guide/solar-payback）の入力欄を、初めて変えたとき（1回。「入力をリセット」だけでは送らない） | なし | `components/guide/PaybackCalculator.tsx` |
@@ -146,7 +146,8 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | 2026-12-14 | `contact_tel` に `link_page`・`service` を足した（指示書の `page_path` は gtag の予約語のため、この名前にした）。`form_start`・`simulation_start`・`simulation_complete`・`simulation_to_contact` を足した。`generate_lead` に入口（`link_page`・`link_location`・`service`）を足した。スマホの固定バーの `link_location` を `floating_dock` から `sticky` に変えた |
 | 2026-12-14（午後） | `link_location` に `cost`・`subsidy`・`article` を足した。フォームの「ご相談内容」を任意にした（必須はお名前と連絡先だけ）。入口のページに合わせて「ご相談の種類」を先に選ぶので、`generate_lead` の `topic` は、お客様が選び直さなければ入口に合わせた値になる（太陽光・蓄電池・太陽光＋蓄電池・V2H／HEMS のページ → その機器、`cost` → 現地調査・見積もり） |
 | 2026-12-15 | `payback_start`・`payback_complete`（回収年数の試算。`outcome` は回収できる計算かどうかだけ）を足した。お問い合わせページの `?topic=`（`estimate`・`subsidy`・`quote-review`）で「ご相談の種類」を先に選ぶようにし、種類に「他社の見積もりについて相談したい」を足した。ページの種類に合わせて帯のボタンの文言を変えた（`lib/cta.ts`。`link_location` は `cta` のまま） |
-| 2026-12-15（午後） | 外からの入口の UTM の値を決めた（7節）。サイトが送るイベントは変えていない |
+| 2026-12-15（2回目） | 外からの入口の UTM の値を決めた（7節）。サイトが送るイベントは変えていない |
+| 2026-12-15（3回目） | 補助金シミュレーターで、「条件をリセット」を押しただけでも `simulation_start` が送られ、結果が見えれば `simulation_complete` も送られていたのを直した（回収年数の試算と同じく、リセットだけでは送らない） |
 
 ## 7. 外からの入口の UTM
 
