@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { calcPayback } from "@/lib/payback";
+import { track } from "@/lib/analytics";
 import { images } from "@/data/images";
 
 /**
@@ -30,6 +31,9 @@ export interface PaybackDefaults {
   /** 再エネ賦課金の単価（説明に出すだけ。data/surcharge.ts の値をページ側から渡す） */
   surcharge: { fiscalYear: string; yenPerKwh: string };
 }
+
+/** 試算の結果が「見られた」とみなすまでの時間（最後に入力を変えてから、結果が画面に出ている時間）。補助金シミュレーターと同じ */
+const COMPLETE_AFTER_MS = 1200;
 
 const num = (s: string): number => {
   const n = Number(String(s).replace(/[^\d.]/g, ""));
@@ -71,6 +75,20 @@ export function PaybackCalculator({ defaults }: { defaults: PaybackDefaults }) {
   const [postFit, setPostFit] = useState(String(defaults.postFitYenPerKwh));
 
   const ready = num(cost) > 0 && num(kw) > 0 && num(yearly) > 0 && num(retail) > 0;
+
+  // GA4：入力を初めて変えたら payback_start、そのあと結果（回収の目安）が画面に出た状態で落ち着いたら payback_complete。
+  // どちらも、ページを開いている間に1回だけ。入力した金額・容量・年数は送らない（送るのは回収できる計算かどうかだけ）。docs/analytics.md
+  const started = useRef(false);
+  const completed = useRef(false);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const edit = (set: (v: string) => void) => (v: string) => {
+    if (!started.current) {
+      started.current = true;
+      track("payback_start");
+    }
+    set(v);
+  };
+
   const result = useMemo(
     () =>
       calcPayback({
@@ -86,6 +104,34 @@ export function PaybackCalculator({ defaults }: { defaults: PaybackDefaults }) {
       }),
     [cost, subsidy, kw, yearly, selfUse, retail, postFit, defaults],
   );
+  const withinYears = result.paybackYear !== null;
+  useEffect(() => {
+    const el = resultRef.current;
+    if (!ready || completed.current || !el || !("IntersectionObserver" in window)) return;
+    let timer: number | undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          timer ??= window.setTimeout(() => {
+            if (completed.current) return;
+            completed.current = true;
+            track("payback_complete", { outcome: withinYears ? "within" : "beyond" });
+            io.disconnect();
+          }, COMPLETE_AFTER_MS);
+        } else if (timer !== undefined) {
+          window.clearTimeout(timer);
+          timer = undefined;
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [ready, result, withinYears]);
+
   const top = Math.max(result.netCost, result.years[result.years.length - 1]?.cumulative ?? 0, 1);
   const costLine = (result.netCost / top) * 100;
   const phases = [
@@ -101,16 +147,16 @@ export function PaybackCalculator({ defaults }: { defaults: PaybackDefaults }) {
         </p>
         <div className="space-y-5">
           <div className="grid gap-5 sm:grid-cols-3 sm:gap-4">
-          <Field step={1} label="設置費用" unit="万円" value={cost} onChange={setCost} placeholder="見積書の総額" />
+          <Field step={1} label="設置費用" unit="万円" value={cost} onChange={edit(setCost)} placeholder="見積書の総額" />
           <Field
             step={2}
             label="補助金の見込み額"
             unit="万円"
             value={subsidy}
-            onChange={setSubsidy}
+            onChange={edit(setSubsidy)}
             placeholder="無ければ空欄"
           />
-          <Field step={3} label="太陽光の容量" unit="kW" value={kw} onChange={setKw} placeholder="見積書の容量" />
+          <Field step={3} label="太陽光の容量" unit="kW" value={kw} onChange={edit(setKw)} placeholder="見積書の容量" />
           </div>
           <p className="text-[13px] leading-[1.7] text-ink-2">
             葛飾区と東京都の補助金の想定額は
@@ -129,10 +175,10 @@ export function PaybackCalculator({ defaults }: { defaults: PaybackDefaults }) {
               </span>
             </summary>
             <div className="mt-3 grid gap-4 pb-2 sm:grid-cols-2">
-              <Field label="1kWあたりの年間発電量" unit="kWh" value={yearly} onChange={setYearly} hint="初めの値は、太陽光発電協会の計算例です。屋根の向きや影で変わります。" />
-              <Field label="自宅で使う割合" unit="％" value={selfUse} onChange={setSelfUse} hint="初めの値は、国の委員会の想定です。昼に家で電気を使うほど、高くなります。" />
-              <Field label="買っている電気の単価" unit="円/kWh" value={retail} onChange={setRetail} hint={`初めの値は、国の委員会の資料にある値です（大手電力の、直近10年間の単価をもとにした値）。検針票で直すときは、電力量料金の単価に、燃料費調整額の単価を足し引きし、再エネ賦課金（${defaults.surcharge.fiscalYear}は${defaults.surcharge.yenPerKwh}円/kWh）を足します。`} />
-              <Field label="買取期間が終わったあとの売電単価" unit="円/kWh" value={postFit} onChange={setPostFit} hint="初めの値は、国の委員会の想定です。実際の単価は、電力会社によって違います。" />
+              <Field label="1kWあたりの年間発電量" unit="kWh" value={yearly} onChange={edit(setYearly)} hint="初めの値は、太陽光発電協会の計算例です。屋根の向きや影で変わります。" />
+              <Field label="自宅で使う割合" unit="％" value={selfUse} onChange={edit(setSelfUse)} hint="初めの値は、国の委員会の想定です。昼に家で電気を使うほど、高くなります。" />
+              <Field label="買っている電気の単価" unit="円/kWh" value={retail} onChange={edit(setRetail)} hint={`初めの値は、国の委員会の資料にある値です（大手電力の、直近10年間の単価をもとにした値）。検針票で直すときは、電力量料金の単価に、燃料費調整額の単価を足し引きし、再エネ賦課金（${defaults.surcharge.fiscalYear}は${defaults.surcharge.yenPerKwh}円/kWh）を足します。`} />
+              <Field label="買取期間が終わったあとの売電単価" unit="円/kWh" value={postFit} onChange={edit(setPostFit)} hint="初めの値は、国の委員会の想定です。実際の単価は、電力会社によって違います。" />
             </div>
           </details>
           <button
@@ -174,7 +220,7 @@ export function PaybackCalculator({ defaults }: { defaults: PaybackDefaults }) {
 
         {ready && (
           <>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div ref={resultRef} className="mt-5 grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl bg-cream px-4 py-3">
                 <p className="text-[12px] font-bold text-ink-2">実質の負担額</p>
                 <p className="mt-0.5">
