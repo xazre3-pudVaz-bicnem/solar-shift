@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { simulate, type SimulationInput } from "@/lib/subsidy-calc";
 import { track } from "@/lib/analytics";
+import { useResultSeen } from "@/lib/use-result-seen";
 import { simulationContactHref as contactHref } from "@/lib/simulation-handoff";
 import { buttonClass, ArrowIcon } from "@/components/ui/Button";
 import { statusLabel } from "@/data/subsidies";
@@ -39,19 +40,16 @@ function equipmentOf(i: SimulationInput): string {
   return parts.length > 0 ? parts.join("+") : "none";
 }
 
-/** 試算の結果が「見られた」とみなすまでの時間（最後に条件を変えてから、結果が画面に出ている時間） */
-const COMPLETE_AFTER_MS = 1200;
-
 export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
   const [input, setInput] = useState<SimulationInput>(DEFAULT);
   const [batteryCost, setBatteryCost] = useState<string>("");
   const [v2hCost, setV2hCost] = useState<string>("");
 
-  // GA4：条件を初めて変えたら simulation_start、そのあと結果（棒グラフ）が画面に出た状態で落ち着いたら simulation_complete。
+  // GA4：条件を初めて変えたら simulation_start、そのあと結果（棒グラフ）が画面に出た状態で落ち着いたら simulation_complete
+  // （lib/use-result-seen.ts：グラフの30%以上が見えていて、タブが表示されたまま、最後に条件を変えてから1.2秒）。
   // どちらも、ページを開いている間に1回だけ。送るのは選んだ条件の種類だけ（金額や入力した経費は送らない）。docs/analytics.md
   const [changes, setChanges] = useState(0);
   const started = useRef(false);
-  const completed = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const markChange = (next: SimulationInput) => {
     if (!started.current) {
@@ -60,32 +58,11 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
     }
     setChanges((n) => n + 1);
   };
-  useEffect(() => {
-    const el = resultRef.current;
-    if (changes === 0 || completed.current || !el || !("IntersectionObserver" in window)) return;
-    let timer: number | undefined;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          timer ??= window.setTimeout(() => {
-            if (completed.current) return;
-            completed.current = true;
-            track("simulation_complete", { equipment: equipmentOf(input), area: input.area, housing: input.housing });
-            io.disconnect();
-          }, COMPLETE_AFTER_MS);
-        } else if (timer !== undefined) {
-          window.clearTimeout(timer);
-          timer = undefined;
-        }
-      },
-      { threshold: 0.3 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      if (timer !== undefined) window.clearTimeout(timer);
-    };
-  }, [changes, input]);
+  useResultSeen(resultRef, {
+    active: changes > 0,
+    resetKey: changes,
+    onSeen: () => track("simulation_complete", { equipment: equipmentOf(input), area: input.area, housing: input.housing }),
+  });
 
   const result = useMemo(() => {
     const bc = Number(batteryCost.replace(/[^\d]/g, ""));
