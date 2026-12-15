@@ -8,9 +8,12 @@ import { useEffect, useRef, type RefObject } from "react";
  *
  * 見られた＝次の3つがそろった状態が ms ミリ秒続いた：
  *   - active が true（結果が出ている）
- *   - 要素の ratio（既定 30%）以上が画面に入っている（要素が画面より大きいときは、画面の高さの ratio 以上を占めている）
+ *   - 要素の ratio（既定 30%）以上が画面に入っている
  *   - タブが表示されている（別のタブに移ったら数えるのをやめ、戻ったら最初から数え直す）
  * resetKey が変わるたび（条件を変えるたび）に、最初から数え直す（最後に変えてから ms）。
+ *
+ * 見る要素は、画面より小さいもの（結果のカード・グラフ）にする。画面の高さの 1/ratio 倍より大きい要素は、
+ * ratio まで見えることが無いので、送られない（いまの対象：回収の目安のカード 約100px、補助金のグラフ 約530px）。
  */
 export function useResultSeen(
   ref: RefObject<HTMLElement | null>,
@@ -50,12 +53,12 @@ export function useResultSeen(
     const io = new IntersectionObserver(
       (entries) => {
         const e = entries[entries.length - 1];
-        // 要素の ratio 以上が見えている。要素が画面より大きいときは、画面の高さの ratio 以上を占めていればよい
-        inView = Boolean(e?.isIntersecting && (e.intersectionRatio >= ratio || (e.rootBounds !== null && e.intersectionRect.height >= e.rootBounds.height * ratio)));
+        // 要素の ratio 以上が見えている。通知は 0 と ratio をまたいだときに来るので、判定の境目と通知の境目が一致する
+        inView = Boolean(e?.isIntersecting && e.intersectionRatio >= ratio);
         if (inView) arm();
         else stop();
       },
-      { threshold: [...Array.from({ length: 11 }, (_, i) => i / 10), ratio] },
+      { threshold: [0, ratio] },
     );
     const onVisibility = () => {
       if (document.visibilityState === "visible") arm();
