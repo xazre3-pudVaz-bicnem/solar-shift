@@ -146,3 +146,29 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | 2026-12-14 | `contact_tel` に `link_page`・`service` を足した（指示書の `page_path` は gtag の予約語のため、この名前にした）。`form_start`・`simulation_start`・`simulation_complete`・`simulation_to_contact` を足した。`generate_lead` に入口（`link_page`・`link_location`・`service`）を足した。スマホの固定バーの `link_location` を `floating_dock` から `sticky` に変えた |
 | 2026-12-14（午後） | `link_location` に `cost`・`subsidy`・`article` を足した。フォームの「ご相談内容」を任意にした（必須はお名前と連絡先だけ）。入口のページに合わせて「ご相談の種類」を先に選ぶので、`generate_lead` の `topic` は、お客様が選び直さなければ入口に合わせた値になる（太陽光・蓄電池・太陽光＋蓄電池・V2H／HEMS のページ → その機器、`cost` → 現地調査・見積もり） |
 | 2026-12-15 | `payback_start`・`payback_complete`（回収年数の試算。`outcome` は回収できる計算かどうかだけ）を足した。お問い合わせページの `?topic=`（`estimate`・`subsidy`・`quote-review`）で「ご相談の種類」を先に選ぶようにし、種類に「他社の見積もりについて相談したい」を足した。ページの種類に合わせて帯のボタンの文言を変えた（`lib/cta.ts`。`link_location` は `cta` のまま） |
+| 2026-12-15（午後） | 外からの入口の UTM の値を決めた（7節）。サイトが送るイベントは変えていない |
+
+## 7. 外からの入口の UTM
+
+GBP・チラシ・SNS など、サイトの外に置く URL に付ける値（2026-12-15 に決めた）。
+
+- すべて小文字。サイトの中のリンクには付けない（GA4 の参照元が途中で書き換わり、最初の入口が分からなくなる）。
+- canonical は UTM の無い URL を指すので、検索の評価は割れない。
+- お客様の名前・住所・電話番号を入れない（チラシの配り先を分けるときも、地区の名前まで）。
+- Google の口コミを書くページへの QR・リンクには付けない（Google のページのため）。
+- 新しい入口を作ったら、この表に足す。
+
+| 入口 | URL | 値 |
+| --- | --- | --- |
+| GBP のウェブサイトの欄 | `https://www.solarshift.jp/?utm_source=google&utm_medium=organic&utm_campaign=gbp_website` | 既定のチャネルは Organic Search のまま。キャンペーンで分ける |
+| GBP の予約・問い合わせのリンク | `https://www.solarshift.jp/contact?utm_source=google&utm_medium=organic&utm_campaign=gbp_booking` | 同上 |
+| GBP の投稿のボタン | `https://www.solarshift.jp/<ページ>?utm_source=google&utm_medium=organic&utm_campaign=gbp_post&utm_content=<投稿の日付 YYYYMMDD>` | 投稿ごとに `utm_content` を日付にする |
+| チラシの QR コード | `https://www.solarshift.jp/?utm_source=flyer&utm_medium=qr&utm_campaign=<年_月_地区>` | 例 `2027_01_kameari`。既定のチャネルでは Unassigned になることがあるので、参照元／メディア／キャンペーンで見る |
+| 提携先（工務店・不動産会社など） | `https://www.solarshift.jp/?utm_source=<提携先の略称>&utm_medium=referral&utm_campaign=partner` | Referral |
+| Instagram のプロフィール | `https://www.solarshift.jp/?utm_source=instagram&utm_medium=social&utm_campaign=profile` | Organic Social |
+| YouTube の概要欄 | `https://www.solarshift.jp/?utm_source=youtube&utm_medium=social&utm_campaign=shorts` | Organic Social |
+| 施工後のお礼のカード（サイトへの QR） | `https://www.solarshift.jp/?utm_source=thanks_card&utm_medium=qr&utm_campaign=after_install` | ― |
+| 紹介のカード（既存のお客様からの紹介） | `https://www.solarshift.jp/?utm_source=referral_card&utm_medium=qr&utm_campaign=customer_referral` | ― |
+| 補助金の相談会の QR コード | `https://www.solarshift.jp/?utm_source=seminar&utm_medium=qr&utm_campaign=<年_月>` | ― |
+| 工事の前後の近隣への案内 | `https://www.solarshift.jp/?utm_source=neighbor_letter&utm_medium=qr&utm_campaign=install_notice` | ― |
+| Meta 広告（出稿する場合だけ。承認のあと） | `https://www.solarshift.jp/simulation?utm_source=facebook&utm_medium=paid_social&utm_campaign=<訴求>` | Paid Social（参照元は、GA4 の SNS の一覧にある `facebook` にする。Instagram に出る広告も同じ値） |
