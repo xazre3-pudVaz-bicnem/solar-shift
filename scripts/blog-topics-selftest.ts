@@ -21,7 +21,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { memoryBlobOps, parseRunPath, runPath, TOPICS_LOCK_PATH, TOPICS_STATE_PATH } from "../lib/blog-blob";
 import { BlobStore, LOCK_STALE_MS } from "../lib/blog-generator/store";
-import { allowedInternalPaths, generateArticle, pickTopic, unusedTopics } from "../lib/blog-generator/generate";
+import { allowedInternalPaths, generateArticle, isBuyerIntentTopic, pickTopic, unusedTopics } from "../lib/blog-generator/generate";
 import {
   anthropicTopicCall,
   readAutoTopicsState,
@@ -418,6 +418,14 @@ async function main() {
     check("人が書いた題材が残っていれば、そちらを選ぶ", Boolean(picked && picked.source !== "auto" && topics.some((t) => t.slug === picked.slug)), picked?.slug);
     const older = { ...auto[0], slug: "selftest-auto-older", title: "古い自動の題材", intent: "古い 題材 自動 試験", createdAt: "2026-12-01T00:00:00.000Z" };
     check("自動の題材は、足した日時の古い順", pickTopic(allWritten, [], [...auto, older])?.slug === "selftest-auto-older");
+
+    // 3日のうち2日は、導入を考えている人の疑問（費用・見積もり・業者・後付け・補助金・工事）の題材を先に選ぶ（2026-12-15 の指示書 §7）
+    const buyer = { ...auto[0], slug: "selftest-auto-buyer", title: "見積書の工事費の内訳を確かめる", intent: "太陽光 見積書 工事費 内訳 試験", createdAt: "2026-12-05T00:00:00.000Z" };
+    const pool = [older, buyer];
+    check("導入を考えている人の題材の判定（見積・工事）", isBuyerIntentTopic(buyer) && !isBuyerIntentTopic(older));
+    check("3で割り切れない日は、導入を考えている人の題材を先に選ぶ（新しくても）", pickTopic(allWritten, [], pool, "2026-12-16")?.slug === buyer.slug, pickTopic(allWritten, [], pool, "2026-12-16")?.slug);
+    check("3で割り切れる日は、古い順のまま", pickTopic(allWritten, [], pool, "2026-12-17")?.slug === older.slug, pickTopic(allWritten, [], pool, "2026-12-17")?.slug);
+    check("導入を考えている人の題材が無ければ、どの日も古い順", pickTopic(allWritten, [], [older, auto[0]], "2026-12-16")?.slug === older.slug);
   }
 
   // ── 30本以上あれば API を呼ばない

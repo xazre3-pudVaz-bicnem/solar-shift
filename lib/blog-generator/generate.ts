@@ -6,7 +6,6 @@ import { buildFactIndex, compactClaims, sourceTypeOf, type Claim, type FactIndex
 import { selectFacts } from "./fact-subset";
 import { formatQuality } from "./score";
 import { findCannibalPage } from "../seo-map";
-import { siteConfig } from "../site";
 import { formatDateJa } from "../seo";
 import { findPageLabel } from "../page-labels";
 import { blogCategories } from "../../data/blog-categories";
@@ -231,10 +230,27 @@ export function seasonDeferredTopics(existing: ExistingPost[], auto: readonly To
  * avoid … その日に検査・読み直しで落ちた題材と、同じ実行で試した題材（slug）。同じ日には選び直さない
  * （2026-12-07 の依頼者の方針「落ちた記事は出さず、別の題材で書く」。避けると何も残らなければ null → 呼び出し側が題材を足す）
  */
+/**
+ * 導入を考えている人の疑問（費用・見積もり・業者選び・蓄電池の後付け・補助金と申請・工事）の題材か。題名と検索語で決める。
+ * 2026-12-15 の指示書 §7「顕在顧客向け記事の比率を上げる」。
+ */
+export function isBuyerIntentTopic(t: Pick<Topic, "title" | "intent">): boolean {
+  return /費用|価格|見積|業者|相見積|後付け|増設|補助金|助成|申請|工事|設置|契約/.test(`${t.title} ${t.intent}`);
+}
+
 export function pickTopic(existing: ExistingPost[], avoid: readonly string[] = [], auto: readonly Topic[] = [], dateJst: string = todayJst()): Topic | null {
   const usedIntents = existing.map((p) => p.intent).filter(Boolean);
   const unused = topics.filter((t) => !isUsed(t, existing, usedIntents) && !avoid.includes(t.slug) && topicInSeason(t, dateJst));
-  if (unused.length === 0) return unusedAutoTopics(existing, auto).find((t) => !avoid.includes(t.slug) && topicInSeason(t, dateJst)) ?? null;
+  if (unused.length === 0) {
+    const pool = unusedAutoTopics(existing, auto).filter((t) => !avoid.includes(t.slug) && topicInSeason(t, dateJst));
+    // 自動の題材は古い順。ただし3日のうち2日は、導入を考えている人の疑問の題材を、古い順に先に選ぶ（無ければ古い順のまま）
+    const seed = Number(dateJst.replace(/-/g, ""));
+    if (seed % 3 !== 0) {
+      const buyer = pool.find(isBuyerIntentTopic);
+      if (buyer) return buyer;
+    }
+    return pool[0] ?? null;
+  }
   const local = unused.filter((t) => t.local);
   const base = local.length > 0 ? local : unused;
   const recentCategories = existing.slice(0, 2).map((p) => (p as ExistingPost & { category?: string }).category).filter(Boolean);

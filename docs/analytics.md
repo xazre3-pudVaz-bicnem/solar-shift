@@ -13,8 +13,8 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | `page_view` | ページを開いたとき（2ページ目からは GA4 の拡張計測） | `page_location`・`page_title` | `lib/ga-snippet.ts` |
 | `contact_tel` | 電話番号のリンク（`tel:`）を押したとき | `link_location`・`link_page`・`service` | `components/analytics/ContactEvents.tsx` |
 | `contact_line` | LINE のリンクを押したとき（いまはリンクが無い） | `link_location`・`link_page`・`service` | 同上 |
-| `form_start` | お問い合わせフォームの入力欄に、初めて触れたとき（ページを開いている間に1回） | `form_type`・`link_page`・`link_location`・`service` | `components/sections/ContactForm.tsx` |
-| `generate_lead` | お問い合わせフォームの送信が成功したとき（1回） | `form_type`・`topic`・`link_page`・`link_location`・`service` | 同上 |
+| `form_start` | お問い合わせフォームの入力欄に、初めて触れたとき（ページを開いている間に1回）。`form_type` は `contact`。他社見積もりの無料診断（/quote-check）のフォームでは `quote_check` | `form_type`・`link_page`・`link_location`・`service` | `components/sections/ContactForm.tsx`・`components/sections/QuoteCheckForm.tsx` |
+| `generate_lead` | フォームの送信が成功したとき（1回）。`form_type` は上と同じ。`quote_check` の `topic` は「他社見積もりの無料診断」で固定。見積書のファイルの情報（件数・名前・大きさ）は送らない | `form_type`・`topic`・`link_page`・`link_location`・`service` | 同上 |
 | `simulation_start` | 補助金シミュレーターの条件を、初めて変えたとき（1回。「条件をリセット」だけでは送らない） | `area`・`housing` | `components/subsidy/SubsidyCalculator.tsx` |
 | `simulation_complete` | 条件を変えたあと、結果の棒グラフが画面に出た状態で 1.2 秒たったとき（1回） | `equipment`・`area`・`housing` | 同上 |
 | `simulation_to_contact` | シミュレーターの結果の「この金額で見積もりを依頼する」を押したとき | `equipment`・`area`・`housing` | 同上 |
@@ -31,6 +31,7 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 
 - リンクを押したときに、`sessionStorage`（そのタブの中だけ・閉じると消える）にパスと場所の名前だけを覚えます（`lib/analytics.ts` の `rememberContactEntry`）。
 - 30分より前に押したリンクや、お問い合わせページに直接来た場合は、`link_page=/contact`・`link_location=direct`・`service=contact` です。
+- 他社見積もりの無料診断（/quote-check）も同じです。/quote-check へのリンクを押したときに入口を覚え、直接来た場合は `link_page=/quote-check`・`link_location=direct`・`service=quote-check` です。
 
 `contact_tel` の `link_page` は、電話番号を押したページそのものです。
 
@@ -52,6 +53,8 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | `cost` | 費用の節のすぐ下の「無料で見積もりを依頼する」と電話（太陽光・蓄電池・太陽光＋蓄電池のページの費用の表の下、費用のガイド2本。`components/sections/CostQuoteCta.tsx`）。2026-12-14 から |
 | `subsidy` | 補助金のページの途中の「無料で見積もりを依頼する」と電話（/subsidy/katsushika の申請の流れの下、/subsidy/tokyo の蓄電池の想定額の下。部品は `cost` と同じ `CostQuoteCta`）。2026-12-14 から |
 | `article` | ブログ記事の途中（3つ目の大見出しの前）の「無料で相談・見積もり」「補助金を試算する」（`components/blog/ArticleInlineCta.tsx`。大見出しが2つ以下の記事には出ない）。2026-12-14 から |
+| `price_model` | TOP の「4つの導入モデル」の「このモデルで無料見積もり」と、その下の試算・見積もりの診断への入口（`components/sections/PriceModels.tsx`）。2026-12-15 から |
+| `quote_check` | 他社見積もりの無料診断のページ（/quote-check）のフォームの列 |
 | `area_page` | 地域ページの会社情報の電話番号 |
 | `company_page` | 運営会社のページの電話番号 |
 | `contact_page` | お問い合わせページの電話番号（右の列と、スマホだけフォームの上の1行） |
@@ -79,6 +82,7 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | `blog` | /blog から始まるページ |
 | `products` | /products から始まるページ |
 | `contact` | /contact |
+| `quote-check` | /quote-check（他社見積もりの無料診断） |
 | `other` | それ以外 |
 
 ### 回収年数の試算の値
@@ -148,6 +152,7 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | 2026-12-15 | `payback_start`・`payback_complete`（回収年数の試算。`outcome` は回収できる計算かどうかだけ）を足した。お問い合わせページの `?topic=`（`estimate`・`subsidy`・`quote-review`）で「ご相談の種類」を先に選ぶようにし、種類に「他社の見積もりについて相談したい」を足した。ページの種類に合わせて帯のボタンの文言を変えた（`lib/cta.ts`。`link_location` は `cta` のまま） |
 | 2026-12-15（2回目） | 外からの入口の UTM の値を決めた（7節）。サイトが送るイベントは変えていない |
 | 2026-12-15（3回目） | 補助金シミュレーターで、「条件をリセット」を押しただけでも `simulation_start` が送られ、結果が見えれば `simulation_complete` も送られていたのを直した（回収年数の試算と同じく、リセットだけでは送らない） |
+| 2026-12-15（4回目） | 他社見積もりの無料診断（/quote-check）を足した。`form_start`・`generate_lead` の `form_type` に `quote_check`、`link_location` に `price_model`・`quote_check`、`service` に `quote-check` を足した。/quote-check へのリンクも入口として覚える |
 
 ## 7. 外からの入口の UTM
 

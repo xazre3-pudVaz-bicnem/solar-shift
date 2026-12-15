@@ -23,6 +23,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import { SEO_MAP, duplicatedPrimaries, findCannibalPage } from "../lib/seo-map";
 import { HELD_BACK } from "../lib/indexing";
+import { works } from "../data/works";
 
 const ROOT = process.cwd();
 const APP = path.join(ROOT, ".next", "server", "app");
@@ -227,6 +228,18 @@ for (const e of SEO_MAP) {
   if (!p || e.primary.includes("SOLAR SHIFT")) continue;
   const missing = e.primary.split(/\s+/).filter((t) => t && !compact(p.title).includes(t));
   if (missing.length > 0) warnings.push(`${e.path}: 主キーワード「${e.primary}」のうち「${missing.join("・")}」が title にありません → ${p.title}`);
+}
+
+// 施工事例の写真：同じ写真を、複数の事例で使わない（2026-12-15 の指示書 §5。事例の写真は、その事例の実際の写真だけ）
+{
+  const owner = new Map<string, string>();
+  for (const w of works) {
+    for (const img of w.images) {
+      const prev = owner.get(img.src);
+      if (prev && prev !== w.slug) errors.push(`施工事例: 同じ写真 ${img.src} を ${prev} と ${w.slug} で使っています`);
+      else owner.set(img.src, w.slug);
+    }
+  }
 }
 
 if (showTable) {

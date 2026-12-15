@@ -11,8 +11,22 @@ import { LinkButton, ArrowIcon } from "@/components/ui/Button";
  * - 見出し（h2・h3）にはしない（記事の目次と見出しの階層を変えない）。
  * - GA4 の link_location は article（docs/analytics.md）。
  * - 本文（.prose-ss）の中に入る。.prose-ss a の下線は no-underline で消す（色は utilities の層が勝つ）。
+ * - 見積もり・契約・訪問販売などの記事（isQuoteTopic）では、カテゴリに関係なく、他社見積もりの無料診断（/quote-check）を先に出す
+ *   （2026-12-15 の指示書 §3「訪問販売関連記事から導線を設置」）。
  */
 type Variant = { title: string; body: string; simulationFirst: boolean };
+
+/** 見積もり・契約・勧誘を扱う記事か。タイトルと狙う検索意図（intent）で決める（自動投稿の記事にも、同じ決まりが当たる） */
+export function isQuoteTopic(post: { title: string; intent?: string }): boolean {
+  // 「契約」だけでは広すぎる（電力の契約プラン・卒FIT の買取契約の記事にも当たる）ので、業者との契約の前後を指す言い方だけにする
+  return /見積|訪問販売|電話勧誘|勧誘|クーリング|契約前|契約の前|契約する前|契約書|点検商法/.test(`${post.title} ${post.intent ?? ""}`);
+}
+
+const QUOTE: Variant = {
+  title: "その見積もり、契約の前に確かめませんか",
+  body: "見積書の写真か PDF を送ると、価格の内訳・容量・型番・保証・補助金の条件を、無料で確認します。",
+  simulationFirst: false,
+};
 
 const SUBSIDY: Variant = {
   title: "わが家だと、補助金はいくらになる？",
@@ -41,8 +55,8 @@ const DEFAULT_VARIANT: Variant = {
   simulationFirst: false,
 };
 
-export function ArticleInlineCta({ category }: { category: string }) {
-  const v = VARIANTS[category] ?? DEFAULT_VARIANT;
+export function ArticleInlineCta({ category, quoteTopic = false }: { category: string; quoteTopic?: boolean }) {
+  const v = quoteTopic ? QUOTE : (VARIANTS[category] ?? DEFAULT_VARIANT);
   const contact = (
     <LinkButton href="/contact" variant="accent" size="md" className="no-underline">
       無料で相談・見積もり
@@ -55,6 +69,24 @@ export function ArticleInlineCta({ category }: { category: string }) {
       <ArrowIcon />
     </LinkButton>
   );
+  if (quoteTopic) {
+    return (
+      <aside data-ga-location="article" aria-label="他社見積もりの無料診断の案内" className="mt-10 rounded-3xl border-2 border-orange-200 bg-cream p-5 sm:p-6">
+        <p className="phrase mt-0 font-heading text-[19px] leading-[1.5] font-black text-navy-900">{v.title}</p>
+        <p className="phrase mt-2 text-base leading-[1.85] text-ink-2">{v.body}</p>
+        <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+          <LinkButton href="/quote-check" variant="accent" size="md" className="no-underline">
+            見積書を送って無料診断
+            <ArrowIcon />
+          </LinkButton>
+          <LinkButton href="/contact" variant="green" size="md" className="no-underline">
+            無料で相談・見積もり
+            <ArrowIcon />
+          </LinkButton>
+        </div>
+      </aside>
+    );
+  }
   return (
     <aside data-ga-location="article" aria-label="ご相談と補助金の試算の案内" className="mt-10 rounded-3xl border-2 border-orange-200 bg-cream p-5 sm:p-6">
       <p className="phrase mt-0 font-heading text-[19px] leading-[1.5] font-black text-navy-900">{v.title}</p>

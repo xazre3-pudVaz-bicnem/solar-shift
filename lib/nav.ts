@@ -143,6 +143,7 @@ const allFooterNav: NavGroup[] = [
       { href: "/faq", label: "よくある質問" },
       { href: "/blog", label: "ブログ" },
       { href: "/company", label: "運営会社" },
+      { href: "/quote-check", label: "他社見積もりの無料診断" },
       { href: "/contact", label: "お問い合わせ" },
     ],
   },

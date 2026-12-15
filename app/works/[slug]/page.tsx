@@ -82,6 +82,12 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
     ...(w.roofShape ? [{ term: "屋根形状", description: w.roofShape }] : []),
     { term: "導入した設備", description: w.equipment },
     ...(w.manufacturer.length > 0 ? [{ term: "メーカー", description: w.manufacturer.join("、") }] : []),
+    ...(w.models && w.models.length > 0 ? [{ term: "機器の型番", description: w.models.join("、") }] : []),
+    ...(w.costTaxIncluded ? [{ term: "施工費用（税込）", description: `${w.costTaxIncluded.toLocaleString("ja-JP")}円${w.costNote ? `（${w.costNote}）` : ""}` }] : []),
+    ...(w.subsidyGranted && w.subsidyGranted.length > 0
+      ? [{ term: "補助金の交付額", description: w.subsidyGranted.map((s) => `${s.program} ${s.amount.toLocaleString("ja-JP")}円`).join("、") }]
+      : []),
+    ...(w.constructionBy ? [{ term: "施工の体制", description: w.constructionBy }] : []),
     ...w.extras.map((e) => ({ term: e.label, description: e.value })),
     ...(w.installedAt ? [{ term: "施工した年月", description: w.installedAt.replace("-", "年") + "月" }] : []),
     ...(w.constructionPeriod ? [{ term: "工事期間", description: w.constructionPeriod }] : []),
@@ -164,6 +170,13 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
             <>
               <h2>お客様の声</h2>
               <blockquote>{w.voice}</blockquote>
+            </>
+          )}
+          {w.staffComment && (
+            <>
+              <h2>担当者から</h2>
+              <p>{w.staffComment.body}</p>
+              {w.staffComment.name && <p className="text-right text-[14px] text-ink-2">担当：{w.staffComment.name}</p>}
             </>
           )}
         </section>

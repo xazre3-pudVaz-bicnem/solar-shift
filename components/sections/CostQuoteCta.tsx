@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { siteConfig } from "@/lib/site";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { PhoneIcon } from "@/components/ui/PhoneIcon";
@@ -16,6 +17,7 @@ import { PhoneIcon } from "@/components/ui/PhoneIcon";
  *   申請について書けるのは data/faq.ts（subsidy-guarantee）と同じ「制度の整理・申請スケジュールの逆算・必要書類の準備をサポート」まで。
  *   交付の保証や、申請の代行は書かない。
  * - 電話の下に、受付時間（lib/site.ts の hours・businessDays）を出す。
+ * - いちばん下に、他社の見積もりをお持ちの方への入口（/quote-check。2026-12-15 の指示書 §3）。
  */
 const DEFAULT_TITLE = "わが家の金額は、無料のお見積もりで";
 const DEFAULT_NOTE =
@@ -62,6 +64,12 @@ export function CostQuoteCta({
           {businessDays ? `（${businessDays}）` : ""}
         </p>
       )}
+      <p className="mt-3 border-t border-orange-200 pt-3 text-[15px] leading-[1.7] text-ink-2">
+        ほかの会社の見積もりをお持ちの方は
+        <Link href="/quote-check" className="ml-1 inline-flex min-h-11 items-center font-bold text-navy-600 underline underline-offset-4 hover:text-accent-text">
+          見積書を送って、無料で診断する →
+        </Link>
+      </p>
     </div>
   );
 }
