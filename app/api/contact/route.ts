@@ -13,6 +13,7 @@ import { siteConfig, contactEmail } from "@/lib/site";
  *
  * 必須：お名前・連絡先（メールアドレスか電話番号のどちらか）
  * 任意：ご相談内容（2026-12-14 から任意。書かれていなければ本文に「（記入なし）」。相談の種類は選択肢で届く）・町名・月の電気代・太陽光の有無・蓄電池の有無
+ * 自動：入口のページ（entryPage・entryLocation。フォームが付ける。2026-12-15 から、本文の最後に書くだけ）
  */
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,8 @@ interface Payload {
   hasSolar?: string;
   hasBattery?: string;
   website?: string; // ハニーポット
+  entryPage?: string; // 入口：お問い合わせページへのリンクを押したページのパス（GA4 の link_page と同じ値）
+  entryLocation?: string; // 入口：そのページのどこで押したか（GA4 の link_location と同じ値）
 }
 
 /** 送信元の既定値。本番ドメインから www. を除いたもの（Resend で確認済みのドメイン）のアドレスにする */
@@ -45,6 +48,19 @@ function clean(v: unknown, max = 2000): string {
 /** 件名に入れる値：改行・制御文字を空白にする */
 function oneLine(v: string): string {
   return v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+}
+
+/**
+ * 入口（お問い合わせページへのリンクを押したページと、そのページのどこで押したか）。メールの本文の最後に書く。
+ * 問い合わせのあと（有効だったか・現地調査・成約）を、入口のページごとに数えるため（docs/seo-growth/13-tracking.md）。
+ * サイトの中のパスと場所の名前だけを受け取る。形が合わないときは「不明」にする（これを理由に送信を止めない）。
+ */
+function entryLine(page: unknown, location: unknown): string {
+  const p = clean(page, 200);
+  const l = clean(location, 30);
+  if (l === "direct") return "直接（お問い合わせページを直接開いた、またはリンクを押してから30分より後）";
+  if (!/^\/[A-Za-z0-9\-_/.]*$/.test(p) || p.includes("..") || p.startsWith("//")) return "不明";
+  return /^[a-z_]{1,30}$/.test(l) ? `${p}（${l}）` : p;
 }
 
 /**
@@ -171,6 +187,10 @@ export async function POST(req: Request) {
     "",
     "ご相談内容:",
     message || "（記入なし）",
+    "",
+    "――",
+    `入口のページ: ${entryLine(data.entryPage, data.entryLocation)}`,
+    "（このサイトの中で、お問い合わせページへのリンクを押したページ。かっこの中は、そのページのどこで押したか）",
   ].join("\n");
 
   let res: Response;
