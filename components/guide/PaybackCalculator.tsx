@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { calcPayback } from "@/lib/payback";
 import { track } from "@/lib/analytics";
+import { useResultSeen } from "@/lib/use-result-seen";
 import { images } from "@/data/images";
 
 /**
@@ -31,9 +32,6 @@ export interface PaybackDefaults {
   /** 再エネ賦課金の単価（説明に出すだけ。data/surcharge.ts の値をページ側から渡す） */
   surcharge: { fiscalYear: string; yenPerKwh: string };
 }
-
-/** 試算の結果が「見られた」とみなすまでの時間（最後に入力を変えてから、結果が画面に出ている時間）。補助金シミュレーターと同じ */
-const COMPLETE_AFTER_MS = 1200;
 
 const num = (s: string): number => {
   const n = Number(String(s).replace(/[^\d.]/g, ""));
@@ -76,10 +74,10 @@ export function PaybackCalculator({ defaults }: { defaults: PaybackDefaults }) {
 
   const ready = num(cost) > 0 && num(kw) > 0 && num(yearly) > 0 && num(retail) > 0;
 
-  // GA4：入力を初めて変えたら payback_start、そのあと結果（回収の目安）が画面に出た状態で落ち着いたら payback_complete。
+  // GA4：入力を初めて変えたら payback_start、そのあと「回収の目安」のカードが画面に出た状態で落ち着いたら payback_complete
+  // （lib/use-result-seen.ts：カードの30%以上が見えていて、タブが表示されたまま1.2秒）。
   // どちらも、ページを開いている間に1回だけ。入力した金額・容量・年数は送らない（送るのは回収できる計算かどうかだけ）。docs/analytics.md
   const started = useRef(false);
-  const completed = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const edit = (set: (v: string) => void) => (v: string) => {
     if (!started.current) {
@@ -105,32 +103,7 @@ export function PaybackCalculator({ defaults }: { defaults: PaybackDefaults }) {
     [cost, subsidy, kw, yearly, selfUse, retail, postFit, defaults],
   );
   const withinYears = result.paybackYear !== null;
-  useEffect(() => {
-    const el = resultRef.current;
-    if (!ready || completed.current || !el || !("IntersectionObserver" in window)) return;
-    let timer: number | undefined;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          timer ??= window.setTimeout(() => {
-            if (completed.current) return;
-            completed.current = true;
-            track("payback_complete", { outcome: withinYears ? "within" : "beyond" });
-            io.disconnect();
-          }, COMPLETE_AFTER_MS);
-        } else if (timer !== undefined) {
-          window.clearTimeout(timer);
-          timer = undefined;
-        }
-      },
-      { threshold: 0.3 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      if (timer !== undefined) window.clearTimeout(timer);
-    };
-  }, [ready, result, withinYears]);
+  useResultSeen(resultRef, { active: ready, resetKey: result, onSeen: () => track("payback_complete", { outcome: withinYears ? "within" : "beyond" }) });
 
   const top = Math.max(result.netCost, result.years[result.years.length - 1]?.cumulative ?? 0, 1);
   const costLine = (result.netCost / top) * 100;
@@ -220,7 +193,7 @@ export function PaybackCalculator({ defaults }: { defaults: PaybackDefaults }) {
 
         {ready && (
           <>
-            <div ref={resultRef} className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl bg-cream px-4 py-3">
                 <p className="text-[12px] font-bold text-ink-2">実質の負担額</p>
                 <p className="mt-0.5">
@@ -235,7 +208,7 @@ export function PaybackCalculator({ defaults }: { defaults: PaybackDefaults }) {
                   <span className="ml-0.5 text-[13px] font-bold text-ink-2">kWh</span>
                 </p>
               </div>
-              <div className="rounded-2xl bg-orange-500 px-4 py-3 text-navy-900">
+              <div ref={resultRef} className="rounded-2xl bg-orange-500 px-4 py-3 text-navy-900">
                 <p className="text-[12px] font-bold">回収の目安</p>
                 <p className="mt-0.5">
                   <span className="font-en text-[24px] font-extrabold">{result.paybackYear ?? "—"}</span>
