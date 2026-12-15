@@ -18,6 +18,8 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | `simulation_start` | 補助金シミュレーターの条件を、初めて変えたとき（1回） | `area`・`housing` | `components/subsidy/SubsidyCalculator.tsx` |
 | `simulation_complete` | 条件を変えたあと、結果の棒グラフが画面に出た状態で 1.2 秒たったとき（1回） | `equipment`・`area`・`housing` | 同上 |
 | `simulation_to_contact` | シミュレーターの結果の「この金額で見積もりを依頼する」を押したとき | `equipment`・`area`・`housing` | 同上 |
+| `payback_start` | 回収年数の試算（/guide/solar-payback）の入力欄を、初めて変えたとき（1回。「入力をリセット」だけでは送らない） | なし | `components/guide/PaybackCalculator.tsx` |
+| `payback_complete` | 設置費用と容量が入って結果のカードが画面に出た状態で、1.2 秒たったとき（1回） | `outcome` | 同上 |
 
 ### `link_page` について（指示書の `page_path`）
 
@@ -79,6 +81,26 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | `contact` | /contact |
 | `other` | それ以外 |
 
+### 回収年数の試算の値
+
+| パラメータ | 値 |
+| --- | --- |
+| `outcome` | `within`（計算する年数のうちに回収できる計算）・`beyond`（回収できない計算）。入力した金額・容量・年数そのものは送らない |
+
+### `topic`（ご相談の種類。`generate_lead` だけ）
+
+フォームの選択肢の文字をそのまま送る：補助金について・太陽光発電について・蓄電池について・太陽光＋蓄電池について・V2H・HEMSについて・現地調査・見積もり・他社の見積もりについて相談したい・その他。
+
+お問い合わせページの URL に `?topic=` が付いていると、その種類を先に選んでおく（お客様は選び直せる）。
+
+| URL | 先に選ぶ種類 | どこのボタンか（`lib/cta.ts`） |
+| --- | --- | --- |
+| `/contact?topic=estimate` | 現地調査・見積もり | 費用のガイド2本・施工事例の帯 |
+| `/contact?topic=subsidy` | 補助金について | （いまは使っていない） |
+| `/contact?topic=quote-review` | 他社の見積もりについて相談したい | 地域ページ（/area/…）の帯の2つ目のボタン |
+
+`?topic=` が無いときは、入口のページに合わせて選ぶ（2026-12-14 からのしくみ）。補助金シミュレーターから来たとき（`from=simulation`）は、それがいちばん先。
+
 ### シミュレーターの値
 
 | パラメータ | 値 |
@@ -93,8 +115,9 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | --- | --- |
 | `contact_tel`・`contact_line`・`generate_lead` | 管理画面で登録済み（2026-11-16） |
 | `simulation_complete` | **候補**。試算の結果まで見た人の数。問い合わせの手前の行動として、キーイベントにする候補です（オーナーの作業 4） |
+| `payback_complete` | キーイベントにしない。回収年数の試算まで見た人の数を、問い合わせとの関係で見るために使う |
 
-`form_start` と `simulation_start` は、途中で離れた人を見るためのイベントで、キーイベントにはしません。
+`form_start`・`simulation_start`・`payback_start` は、途中で離れた人を見るためのイベントで、キーイベントにはしません。
 
 ## 4. オーナーが GA4 の管理画面ですること
 
@@ -104,7 +127,7 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 2. **Search Console とリンクする**：管理 → サービスとのリンク →「Search Console のリンク」で、`https://www.solarshift.jp/` のプロパティを選ぶ。
 3. **データの保持期間を 14 か月にする**：管理 → データの収集と修正 →「データの保持」で、イベントデータの保持を「14 か月」にする（初めは 2 か月）。
 4. **`simulation_complete` をキーイベントにする**：本番で一度でも届いたあと、管理 → イベントで `simulation_complete` を「キーイベントとしてマーク」する。
-5. **カスタムディメンションを登録する**：レポートでパラメータの値を見るために、管理 → カスタム定義で、イベントスコープのカスタムディメンションとして `link_location`・`link_page`・`service`・`topic`・`form_type`・`equipment`・`area`・`housing` を登録する（登録した日より前のデータには付かない）。
+5. **カスタムディメンションを登録する**：レポートでパラメータの値を見るために、管理 → カスタム定義で、イベントスコープのカスタムディメンションとして `link_location`・`link_page`・`service`・`topic`・`form_type`・`equipment`・`area`・`housing`・`outcome` を登録する（登録した日より前のデータには付かない）。
 6. **拡張計測の「フォームの操作」をオフにする**：管理 →（データストリーム）→ 拡張計測機能の設定で「フォームの操作」をオフにする。このサイトは `form_start` を自分で送っているため、オンのままだと GA4 が自動で送る `form_start`（`form_id` などが付く）と二重に数えます。オンのままにする場合は、レポートで `form_type` = `contact` に絞ってください（サイトが送るものだけに付きます）。
 
 ## 5. 確かめ方
@@ -122,3 +145,4 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | 2026-11-16 | GA4 を入れた。`contact_tel`・`generate_lead` |
 | 2026-12-14 | `contact_tel` に `link_page`・`service` を足した（指示書の `page_path` は gtag の予約語のため、この名前にした）。`form_start`・`simulation_start`・`simulation_complete`・`simulation_to_contact` を足した。`generate_lead` に入口（`link_page`・`link_location`・`service`）を足した。スマホの固定バーの `link_location` を `floating_dock` から `sticky` に変えた |
 | 2026-12-14（午後） | `link_location` に `cost`・`subsidy`・`article` を足した。フォームの「ご相談内容」を任意にした（必須はお名前と連絡先だけ）。入口のページに合わせて「ご相談の種類」を先に選ぶので、`generate_lead` の `topic` は、お客様が選び直さなければ入口に合わせた値になる（太陽光・蓄電池・太陽光＋蓄電池・V2H／HEMS のページ → その機器、`cost` → 現地調査・見積もり） |
+| 2026-12-15 | `payback_start`・`payback_complete`（回収年数の試算。`outcome` は回収できる計算かどうかだけ）を足した。お問い合わせページの `?topic=`（`estimate`・`subsidy`・`quote-review`）で「ご相談の種類」を先に選ぶようにし、種類に「他社の見積もりについて相談したい」を足した。ページの種類に合わせて帯のボタンの文言を変えた（`lib/cta.ts`。`link_location` は `cta` のまま） |
