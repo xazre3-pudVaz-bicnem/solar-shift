@@ -43,7 +43,6 @@ import { topics, type Topic } from "../lib/blog-generator/topics";
 import { blogCategories } from "../data/blog-categories";
 import { guides } from "../data/guides";
 import { formatDateJa } from "../lib/seo";
-import { siteConfig } from "../lib/site";
 import { SUBSIDY_INFO_DATE } from "../data/subsidies";
 
 // 本物の API・設定に触れない（作り物のクライアントだけを使う）

@@ -28,7 +28,7 @@ import { WorrySection } from "@/components/sections/WorrySection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
 import { BigNumbers } from "@/components/subsidy/BigNumbers";
-import { SubsidyMatrix } from "@/components/subsidy/SubsidyMatrix";
+import { PriceModels } from "@/components/sections/PriceModels";
 import { WorksCard } from "@/components/works/WorksCard";
 import { MakerShowcase } from "@/components/product/MakerShowcase";
 import { ArticleCard } from "@/components/blog/ArticleCard";
@@ -385,15 +385,12 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* ───────── 4. 補助金シミュレーターへの導線（ここがいちばん強い CTA）＋ 容量別の早見表 */}
+      {/* ───────── 4. 補助金シミュレーターへの導線（ここがいちばん強い CTA）＋ 導入モデル（2026-12-15 の指示書。費用・補助金・効果の目安と、モデルごとの見積もりの入口）。
+          容量別の早見表（SubsidyMatrix）は、補助金のページ（/subsidy/katsushika・/subsidy）に残している */}
       <div className="cv-auto bg-white">
         <SubsidyBanner />
-        <section className="pt-4 pb-16 sm:pb-24" aria-label="容量別の想定助成額">
-          <Container>
-            <SubsidyMatrix withExample />
-          </Container>
-        </section>
       </div>
+      <PriceModels />
 
       {/* ───────── 施工事例（掲載の許可をいただいた事例。葛飾区のものを先に出す） */}
       {homeWorks.length > 0 && (

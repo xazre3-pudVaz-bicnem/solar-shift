@@ -7,7 +7,7 @@ import { track, serviceOf, rememberContactEntry } from "@/lib/analytics";
  * ページ全体で、リンクが押されたことを拾う。
  *   - 電話（tel:）… contact_tel を送る
  *   - LINE … contact_line を送る（いまはリンクが無い。lib/site.ts の contact.lineUrl が空）
- *   - お問い合わせページ（/contact）へのリンク … 送らずに、押したページと場所を覚えておく。
+ *   - お問い合わせページ（/contact）と他社見積もりの無料診断（/quote-check）へのリンク … 送らずに、押したページと場所を覚えておく。
  *     フォームのイベント（form_start・generate_lead）に入口として付ける（lib/analytics.ts の contactEntry）
  * どこで押されたかは、いちばん近い data-ga-location（header・mobile_menu・hero・cta・sticky・footer など）。無ければ body。
  * 一緒に送るのは link_page（押したページのパス）と service（ページの種類）。電話番号そのものは送らない。
@@ -30,7 +30,9 @@ export function ContactEvents() {
         track("contact_line", { link_location, link_page, service: serviceOf(link_page) });
         return;
       }
-      if (href.startsWith("/contact") && link_page !== "/contact") rememberContactEntry(link_page, link_location);
+      // 他社見積もりの無料診断（/quote-check）へのリンクも、同じように入口として覚える（フォームの form_type で見分ける）
+      const form = href.startsWith("/contact") ? "/contact" : href.startsWith("/quote-check") ? "/quote-check" : "";
+      if (form && link_page !== form) rememberContactEntry(link_page, link_location);
     };
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });

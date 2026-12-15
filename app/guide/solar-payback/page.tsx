@@ -177,6 +177,7 @@ export default function Page() {
           body: (
             <>
               <p>見積書にある、設置費用・補助金の見込み額・容量を入れると、回収の目安が出ます。初めから入っている前提の数値は、国の委員会の想定値と、太陽光発電協会の計算例です。「計算の前提を変える」を開くと、わが家の数字に直せます。</p>
+              <p>効果は、電気代の削減と売電の収入に分けて出します。10年後・{maxYears}年後の収支と、もう一つの回収の目安には、国の委員会の想定の運転維持費（{A.maintenanceYenPerKwYear.toLocaleString("ja-JP")}円/kW/年）を入れています。容量を入れると、葛飾区と東京都の補助金の想定額も、別々に出ます。</p>
               <SourceNote sources={[verified.metiProcurementOpinion, verified.jpeaOutput, FIT_NOTE]} className="mt-2" />
             </>
           ),
@@ -189,6 +190,8 @@ export default function Page() {
                 postFitYenPerKwh: A.postFitYenPerKwh,
                 fitSteps: fit.residential.steps,
                 maxYears,
+                maintenanceYenPerKwYear: A.maintenanceYenPerKwYear,
+                hearing: A.hearing,
                 surcharge: { fiscalYear: surcharge.fiscalYear, yenPerKwh: surchargeYen(surcharge.yenPerKwh) },
               }}
             />

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { track, contactEntry } from "@/lib/analytics";
-import { parseSimulationHandoff, handoffAreaLabel, handoffMessage } from "@/lib/simulation-handoff";
+import { parseSimulationHandoff, handoffAreaLabel, handoffMessage, parseModelHandoff, modelHandoffMessage } from "@/lib/simulation-handoff";
 
 /**
  * お問い合わせフォーム。
@@ -23,7 +23,7 @@ import { parseSimulationHandoff, handoffAreaLabel, handoffMessage } from "@/lib/
 
 type Status = "idle" | "sending" | "done" | "error" | "unconfigured" | "failed";
 
-/** 他社の見積もりの相談（2026-12-15 施主の指示書 §21。見積書のファイルは受け付けない。受け付けるときの決まりは docs/seo-growth/12-tool-specs.md） */
+/** 他社の見積もりの相談（2026-12-15 施主の指示書 §21）。見積書の画像・PDF は、このフォームではなく /quote-check（他社見積もりの無料診断）で受け付ける */
 const QUOTE_REVIEW = "他社の見積もりについて相談したい";
 const TOPICS = ["補助金について", "太陽光発電について", "蓄電池について", "太陽光＋蓄電池について", "V2H・HEMSについて", "現地調査・見積もり", QUOTE_REVIEW, "その他"];
 const AREAS = ["葛飾区", "足立区", "江戸川区", "墨田区", "その他の東京都内", "千葉県", "埼玉県", "その他"];
@@ -79,6 +79,12 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
   useEffect(() => {
     const h = parseSimulationHandoff(window.location.search);
     if (!h) {
+      // TOP の導入モデルの「このモデルで無料見積もり」から来たときは、モデルの名前と例の容量を相談内容に書き込む（/contact?from=model&model=…）
+      const model = parseModelHandoff(window.location.search);
+      if (model) {
+        const frame = requestAnimationFrame(() => setValues((v) => (v.message ? v : { ...v, topic: "現地調査・見積もり", message: modelHandoffMessage(model) })));
+        return () => cancelAnimationFrame(frame);
+      }
       const topic = topicFromEntry(window.location.search);
       if (!topic) return;
       const frame = requestAnimationFrame(() => setValues((v) => (v.topic === initial.topic ? { ...v, topic } : v)));
@@ -274,7 +280,15 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
         label="ご相談内容"
         hint={
           values.topic === QUOTE_REVIEW
-            ? "お見積もりの総額・容量（kW・kWh）・機器・工事の範囲・気になっている点など、分かる範囲で書いてください。見積書のファイルは、このフォームでは受け付けていません。"
+            ? (
+                <>
+                  お見積もりの総額・容量（kW・kWh）・機器・工事の範囲・気になっている点など、分かる範囲で書いてください。見積書の写真・PDF を見てほしいときは、
+                  <Link href="/quote-check" className="font-bold text-navy-600 underline underline-offset-4">
+                    他社見積もりの無料診断
+                  </Link>
+                  のページから送れます。
+                </>
+              )
             : "書かなくても送れます。「補助金の対象になるか知りたい」「見積もりがほしい」など、ひとことでも構いません。"
         }
       >
@@ -376,7 +390,7 @@ function CheckIcon({ className }: { className?: string }) {
 
 const inputCls = "h-12 w-full rounded-xl border-2 border-line-2 bg-white px-3 text-[16px] text-ink focus:border-green-600";
 
-function Field({ label, required, hint, children }: { label: string; required?: boolean; hint?: string; children: React.ReactNode }) {
+function Field({ label, required, hint, children }: { label: string; required?: boolean; hint?: React.ReactNode; children: React.ReactNode }) {
   return (
     <label className="block">
       <span className="mb-1.5 flex items-center gap-2 text-[15px] font-bold text-navy-900">

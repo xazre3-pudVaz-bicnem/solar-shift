@@ -75,7 +75,7 @@ async function fetchText(url: string): Promise<{ status: number; text: string; f
         continue;
       }
       return { status: res.status, text: htmlText(body), finalUrl: res.url };
-    } catch (e) {
+    } catch {
       if (attempt === 2) return { status: 0, text: "", finalUrl: url };
       await new Promise((r) => setTimeout(r, 5_000));
     }

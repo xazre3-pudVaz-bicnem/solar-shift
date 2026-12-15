@@ -15,6 +15,7 @@
     "links:external:selftest": "node scripts/external-links-selftest.mjs",
     "chat:selftest": "tsx scripts/chat-selftest.ts",
     "contact:selftest": "tsx scripts/contact-selftest.ts",
+    "quote-check:selftest": "tsx scripts/quote-check-selftest.ts",
     "blog:generate": "tsx scripts/generate-blog-post.ts",
     "blog:dry-run": "cross-env DRY_RUN=1 tsx scripts/generate-blog-post.ts",
     "fonts:fetch": "node scripts/fetch-fonts.mjs",

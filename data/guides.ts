@@ -156,7 +156,7 @@ export const guides: GuideEntry[] = [
     intent: "太陽光発電 元が取れる 何年",
     related: ["/guide/solar-cost", "/guide/renewable-energy-surcharge", "/guide/selling-electricity", "/guide/solar-merit-demerit", "/solar", "/simulation"],
     publishedAt: "2026-10-02",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-15",
   },
   {
     slug: "tokyo-solar-mandate",

@@ -35,6 +35,7 @@ export function serviceOf(path: string): string {
   if (path === "/hems") return "hems";
   if (path === "/simulation") return "simulation";
   if (path === "/contact") return "contact";
+  if (path === "/quote-check") return "quote-check";
   if (path.startsWith("/subsidy")) return "subsidy";
   if (path.startsWith("/area")) return "area";
   if (path.startsWith("/works")) return "works";
@@ -63,9 +64,10 @@ export function rememberContactEntry(link_page: string, link_location: string): 
 /**
  * フォームのイベント（form_start・generate_lead）に付ける入口の情報。
  * link_page と service は「お問い合わせページへのリンクを押したページ」、link_location は「そのページのどこで押したか」。
- * 覚えていない（直接来た・30分より前）ときは、お問い合わせページに直接来たものとして扱う。
+ * 覚えていない（直接来た・30分より前）ときは、フォームのページ（home。既定は /contact）に直接来たものとして扱う。
+ * 他社見積もりの無料診断のフォームは home に /quote-check を渡す。
  */
-export function contactEntry(): { link_page: string; link_location: string; service: string } {
+export function contactEntry(home = "/contact"): { link_page: string; link_location: string; service: string } {
   try {
     const raw = sessionStorage.getItem(ENTRY_KEY);
     if (raw) {
@@ -77,5 +79,5 @@ export function contactEntry(): { link_page: string; link_location: string; serv
   } catch {
     // 読めないときは direct
   }
-  return { link_page: "/contact", link_location: "direct", service: "contact" };
+  return { link_page: home, link_location: "direct", service: serviceOf(home) };
 }

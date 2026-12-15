@@ -35,9 +35,9 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 }) as typeof fetch;
 
 const valid = { name: "葛飾 太郎", email: "taro@example.com", tel: "", area: "葛飾区", town: "亀有", topic: "太陽光発電の相談", message: "見積もりをお願いします。" };
-const post = async (payload: unknown) => {
+const post = async (payload: unknown, headers: Record<string, string> = {}) => {
   const { POST } = await import("../app/api/contact/route");
-  const res = await POST(new Request("http://localhost/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }));
+  const res = await POST(new Request("http://localhost/api/contact", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(payload) }));
   return { status: res.status, json: (await res.json()) as { ok?: boolean; error?: string } };
 };
 
@@ -65,6 +65,18 @@ const post = async (payload: unknown) => {
   ok(m?.body.from === `${siteConfig.name} <form@${domain}>`, "送信元は、確認済みドメインのアドレス", m?.body.from);
   ok(!/noreply|no-reply/i.test(m?.body.from ?? ""), "送信元に noreply を使わない（届きやすさの点検で指摘される）", m?.body.from);
   ok(domain === "solarshift.jp", "送信元のドメインは solarshift.jp（Resend で確認したドメイン）", domain);
+
+  // ── 2b. ほかのサイトから送らせたもの（IP ごとの制限をすり抜けられるため、受け付けない）
+  {
+    const before = sent.length;
+    let x = await post(valid, { "sec-fetch-site": "cross-site" });
+    ok(x.status === 403 && sent.length === before, "Sec-Fetch-Site が cross-site なら 403 で送らない", `status=${x.status}`);
+    x = await post(valid, { origin: "https://evil.example", "x-forwarded-host": "www.solarshift.jp" });
+    ok(x.status === 403 && sent.length === before, "Origin がこのサイトと違えば 403", `status=${x.status}`);
+    x = await post(valid, { origin: "https://www.solarshift.jp", "x-forwarded-host": "www.solarshift.jp", "sec-fetch-site": "same-origin" });
+    ok(x.status === 200 && sent.length === before + 1, "同じサイトからの送信は受け付ける", `status=${x.status}`);
+    sent.length = before;
+  }
   ok(m?.body.to.length === 1 && m.body.to[0] === contactEmail(), "送信先は、連絡先メール", String(m?.body.to));
   ok(m?.body.reply_to === valid.email, "返信先は、お客様のメール", String(m?.body.reply_to));
   ok(m?.auth === "Bearer re_selftest", "キーは Authorization ヘッダーで渡す");

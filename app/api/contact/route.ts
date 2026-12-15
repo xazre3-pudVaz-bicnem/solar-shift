@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { siteConfig, contactEmail } from "@/lib/site";
+import { clean, oneLine, entryLine, validTel, validEmail, defaultFrom, clientIp, createRateLimiter, isCrossSite } from "@/lib/form-server";
 
 /**
  * お問い合わせフォームの送信先。
@@ -34,88 +35,15 @@ interface Payload {
   entryLocation?: string; // 入口：そのページのどこで押したか（GA4 の link_location と同じ値）
 }
 
-/** 送信元の既定値。本番ドメインから www. を除いたもの（Resend で確認済みのドメイン）のアドレスにする */
-function defaultFrom(): string {
-  const domain = new URL(siteConfig.productionUrl).hostname.replace(/^www\./, "");
-  return `${siteConfig.name} <form@${domain}>`;
-}
-
-/** 文字列だけを受け取る（オブジェクトや数値は空として扱う） */
-function clean(v: unknown, max = 2000): string {
-  return typeof v === "string" ? v.trim().slice(0, max) : "";
-}
-
-/** 件名に入れる値：改行・制御文字を空白にする */
-function oneLine(v: string): string {
-  return v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
-}
-
 /**
- * 入口（お問い合わせページへのリンクを押したページと、そのページのどこで押したか）。メールの本文の最後に書く。
- * 問い合わせのあと（有効だったか・現地調査・成約）を、入口のページごとに数えるため（docs/seo-growth/13-tracking.md）。
- * サイトの中のパスと場所の名前だけを受け取る。形が合わないときは「不明」にする（これを理由に送信を止めない）。
+ * 同じ IP からの続けての送信を止める（10分に5件まで）。点検の中身は lib/form-server.ts の createRateLimiter。
+ * 見積もりの診断（app/api/quote-check）とは別に数える。
  */
-function entryLine(page: unknown, location: unknown): string {
-  const p = clean(page, 200);
-  const l = clean(location, 30);
-  if (l === "direct") return "直接（お問い合わせページを直接開いた、またはリンクを押してから30分より後）";
-  if (!/^\/[A-Za-z0-9\-_/.]*$/.test(p) || p.includes("..") || p.startsWith("//")) return "不明";
-  return /^[a-z_]{1,30}$/.test(l) ? `${p}（${l}）` : p;
-}
-
-/**
- * 電話番号の点検：使える文字だけで、国内の番号として10〜11桁（0 から始まる）。
- * 「+81」で始まるときは、0 に置き換えて数える（+81 90-…、+81 (0)90-… のどちらも通す）。
- */
-function validTel(tel: string): boolean {
-  if (!/^[0-9+\-()\s]{9,20}$/.test(tel)) return false;
-  const digits = tel.replace(/\D/g, "");
-  const domestic = /^\s*\+81/.test(tel) ? `0${digits.slice(2).replace(/^0/, "")}` : digits;
-  return /^0\d{9,10}$/.test(domestic);
-}
-
-/**
- * 同じ IP からの続けての送信を止める（10分に5件まで）。サーバーのインスタンスごとの記憶なので、
- * 完全な対策ではない（強い対策は Vercel の Firewall のレート制限。docs/seo-growth/16-open-issues.md）。
- * - 数えるのは、入力の点検を通って送ろうとした回だけ（打ち間違いで締め出さない）
- * - 送る前に枠を取り（同時に何件来ても数えられる）、送信に失敗したら枠を返す（障害のあとに締め出さない）
- * - 覚えておく IP の数には上限がある。超えたら、期限の切れたものと、いちばん前に使われたものから消す
- *   （全部を消すと、締め出したばかりの IP まで送れるようになるため）
- */
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX = 5;
-const RATE_KEYS_MAX = 5000;
-const recent = new Map<string, number[]>();
-
-function prune(now: number): void {
-  if (recent.size <= RATE_KEYS_MAX) return;
-  for (const [key, list] of recent) if (list.length === 0 || now - list[list.length - 1] >= RATE_WINDOW_MS) recent.delete(key);
-  // Map は入れた順に並ぶ。使うたびに入れ直しているので、前にあるものほど長く使われていない
-  for (const key of recent.keys()) {
-    if (recent.size <= RATE_KEYS_MAX) break;
-    recent.delete(key);
-  }
-}
-
-/** 枠を1つ取る。取れないときは、あと何秒で送れるか（Retry-After）を返す */
-function takeSlot(ip: string, now = Date.now()): { ok: true; release: () => void } | { ok: false; retryAfter: number } {
-  const list = (recent.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  recent.delete(ip);
-  recent.set(ip, list);
-  if (list.length >= RATE_MAX) return { ok: false, retryAfter: Math.max(1, Math.ceil((list[0] + RATE_WINDOW_MS - now) / 1000)) };
-  list.push(now);
-  prune(now);
-  return {
-    ok: true,
-    release: () => {
-      const current = recent.get(ip);
-      const i = current?.indexOf(now) ?? -1;
-      if (current && i >= 0) current.splice(i, 1);
-    },
-  };
-}
+const takeSlot = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 5 });
 
 export async function POST(req: Request) {
+  // ほかのサイトのページから送らせたものは受け付けない（IP ごとの制限をすり抜けられるため。lib/form-server.ts）
+  if (isCrossSite(req)) return NextResponse.json({ error: "このページからは送信できません。" }, { status: 403 });
   let raw: unknown;
   try {
     raw = await req.json();
@@ -147,7 +75,7 @@ export async function POST(req: Request) {
   if (!email && !tel) {
     return NextResponse.json({ error: "ご連絡先として、メールアドレスか電話番号のどちらかをご記入ください。" }, { status: 400 });
   }
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email && !validEmail(email)) {
     return NextResponse.json({ error: "メールアドレスの形式が正しくありません。" }, { status: 400 });
   }
   if (tel && !validTel(tel)) {
@@ -161,7 +89,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "フォーム送信は準備中です。" }, { status: 503 });
   }
 
-  const ip = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  const ip = clientIp(req);
   const slot = ip ? takeSlot(ip) : null;
   if (slot && !slot.ok) {
     return NextResponse.json(

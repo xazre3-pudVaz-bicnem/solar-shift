@@ -70,6 +70,22 @@ export interface Work {
   /** 工事期間（例：「2日間」）。不明なら null */
   constructionPeriod: string | null;
   images: WorkImage[];
+  /**
+   * ここから下は 2026-12-15 の指示書 §5 で足した項目（どれも任意）。受け取ったものだけを書く。無ければ省くか null。空の項目は画面に出ない。
+   * 写真と同じく、こちらで推測したり、見込みの値を書いたりしない。
+   */
+  /** 機器の型番（受け取った表記のまま） */
+  models?: string[];
+  /** 施工費用（税込の総額・円）。お客様の掲載許可があるときだけ */
+  costTaxIncluded?: number | null;
+  /** 施工費用に含まれるもの（例：足場・申請の書類の準備を含む）。受け取った表記のまま */
+  costNote?: string | null;
+  /** 補助金の交付額（交付が決まった・振り込まれた額だけ。申請中・見込みの額は書かない） */
+  subsidyGranted?: { program: string; amount: number }[];
+  /** 担当者のコメント（担当者が書いた文章のまま。名前は本人が了承したときだけ） */
+  staffComment?: { body: string; name?: string } | null;
+  /** 施工の体制（例：提携する施工会社が施工）。受け取った表記のまま。「自社施工」は、施主が確かめるまで書かない */
+  constructionBy?: string | null;
   /** 掲載日 */
   publishedAt: string;
   updatedAt: string;
