@@ -8,15 +8,17 @@ import { getSubsidy, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/dat
 import { SourceNote } from "@/components/ui/SourceNote";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
+import { INTENT_CTA } from "@/lib/cta";
 
 const entry = getGuide("solar-cost")!;
 
 export const metadata: Metadata = buildMetadata({
-  title: "太陽光発電の費用はいくら？内訳と葛飾区で使える補助金",
+  // 「葛飾区 太陽光 費用／価格」で探す人に向けて、地域名を前に置く（2026-12-15。h1 は data/guides.ts のまま）
+  title: "葛飾区の太陽光発電の費用・価格はいくら？内訳・kW単価と補助金",
   description:
-    "住宅用太陽光発電の設置費用は何で決まるのか。機器費・工事費・足場などの内訳、費用が上下する要因、葛飾区・東京都の補助金を差し引いた考え方を整理します。",
+    "葛飾区で太陽光発電を付ける費用・価格の考え方。新築設置の全国平均は28.9万円/kW（2025年・10kW未満。経済産業省の資料）。見積書の内訳6項目、費用が上下する5つの要因、葛飾区・東京都の補助金を差し引いた考え方を整理します。",
   path: entry.path,
-  keywords: ["太陽光発電 費用", "太陽光 設置費用 内訳", "葛飾区 太陽光 費用", "太陽光 補助金 差し引き"],
+  keywords: ["葛飾区 太陽光 費用", "葛飾区 太陽光発電 価格", "太陽光発電 費用", "太陽光 設置費用 内訳", "太陽光 kW単価", "太陽光 補助金 差し引き"],
   type: "article",
   modifiedTime: entry.updatedAt,
 });
@@ -158,6 +160,7 @@ export default function Page() {
       cta={{
         title: "わが家の屋根なら、いくらで、いくら補助されるのか。",
         body: "現地調査のうえで、内訳を分けた見積もりと、葛飾区・東京都それぞれの想定助成額を整理してお渡しします。相談・見積もりは無料です。",
+        primary: INTENT_CTA.cost,
       }}
     />
   );

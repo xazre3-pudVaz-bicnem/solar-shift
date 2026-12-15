@@ -31,6 +31,7 @@ import { SourceList } from "@/components/ui/SourceList";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
+import { INTENT_CTA } from "@/lib/cta";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { RelatedArticles } from "@/components/blog/RelatedArticles";
 import { getPostsForPillar } from "@/lib/blog";
@@ -473,6 +474,8 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
       <CtaSection
         title={`${area.name}の住まいのこと、まずはお聞かせください。`}
         body={`拠点は${c.address.city}${c.address.town}です。屋根と電気の使い方を伺い、区と都の補助金を整理したうえでご提案します。現地調査・お見積もりは無料です。`}
+        primary={INTENT_CTA.service}
+        secondary={INTENT_CTA.quoteReview}
       />
       <JsonLd
         data={graph(

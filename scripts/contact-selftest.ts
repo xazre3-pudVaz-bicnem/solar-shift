@@ -25,6 +25,8 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
   if (!url.startsWith("https://api.resend.com/")) return realFetch(input, init);
+  // resendStatus が -1 のときは、通信そのものの失敗（Resend に届かない）を真似る
+  if (resendStatus === -1) throw new TypeError("fetch failed");
   const headers = new Headers(init?.headers);
   sent.push({ url, auth: headers.get("authorization") ?? "", body: JSON.parse(String(init?.body ?? "{}")) });
   return resendStatus === 200
@@ -98,7 +100,68 @@ const post = async (payload: unknown) => {
   ok((await post({ ...valid, email: "", tel: "" })).status === 400, "連絡先が無ければ 400");
   ok((await post({ ...valid, email: "not-an-email" })).status === 400, "メールアドレスの形が違えば 400");
   ok((await post({ ...valid, email: "", tel: "abc" })).status === 400, "電話番号の形が違えば 400");
+  ok((await post({ ...valid, email: "", tel: "---------" })).status === 400, "記号だけの電話番号は 400");
+  ok((await post({ ...valid, email: "", tel: "090-123-456" })).status === 400, "数字が10桁に足りない電話番号は 400");
+  ok((await post({ ...valid, email: "", tel: "090123456789" })).status === 400, "数字が12桁の電話番号は 400（国内は10〜11桁）");
+  ok((await post({ ...valid, email: "", tel: "1234567890" })).status === 400, "0 で始まらない電話番号は 400");
+  ok((await post(null)).status === 400, "本文が null なら 400（500 にしない）");
+  ok((await post([valid])).status === 400, "本文が配列なら 400");
+  ok((await post({ ...valid, name: { first: "葛飾" } })).status === 400, "お名前が文字列でなければ 400");
   ok(sent.length === 0, "不備のある入力では、何も送らない", `sent=${sent.length}`);
+
+  // ── 5a. 正しい電話番号の書き方は通す
+  for (const tel of ["090-1234-5678", "03-1234-5678", "0120-123-456", "+81 90-1234-5678", "+81 (0)3-1234-5678", "(03) 1234 5678"]) {
+    r = await post({ ...valid, email: "", tel });
+    ok(r.status === 200, `電話番号「${tel}」は送れる`, `status=${r.status}`);
+  }
+  sent.length = 0;
+
+  // ── 5b. 件名に改行を入れさせない
+  r = await post({ ...valid, name: "葛飾\n太郎", topic: "相談\r\nBcc: x@example.com" });
+  ok(r.status === 200 && sent.length === 1 && !/[\r\n]/.test(sent[0].body.subject), "件名に、入力の改行が入らない", JSON.stringify(sent[0]?.body.subject));
+  sent.length = 0;
+
+  // ── 5c. 同じ IP から続けての送信（10分に5件まで）
+  {
+    const { POST } = await import("../app/api/contact/route");
+    const fromIp = (ip: string) =>
+      POST(new Request("http://localhost/api/contact", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `${ip}, 10.0.0.1` }, body: JSON.stringify(valid) }));
+    const codes: number[] = [];
+    let last: Response | null = null;
+    for (let i = 0; i < 6; i++) {
+      last = await fromIp("203.0.113.7");
+      codes.push(last.status);
+    }
+    ok(codes.slice(0, 5).every((c) => c === 200) && codes[5] === 429, "同じ IP からの6件目は 429", codes.join(","));
+    ok(sent.length === 5, "429 のときは送らない", `sent=${sent.length}`);
+    const retryAfter = Number(last?.headers.get("retry-after"));
+    ok(Number.isInteger(retryAfter) && retryAfter >= 1 && retryAfter <= 600, "429 には Retry-After（秒）を付ける", String(last?.headers.get("retry-after")));
+    ok((await fromIp("203.0.113.8")).status === 200, "別の IP は送れる");
+    sent.length = 0;
+
+    // 送信に失敗した回は数えない（障害のあとに締め出さない）
+    resendStatus = 500;
+    const failedCodes: number[] = [];
+    for (let i = 0; i < 6; i++) failedCodes.push((await fromIp("203.0.113.9")).status);
+    resendStatus = -1;
+    failedCodes.push((await fromIp("203.0.113.9")).status);
+    resendStatus = 200;
+    ok(failedCodes.every((c) => c === 502), "Resend の失敗・通信の失敗は 502", failedCodes.join(","));
+    ok((await fromIp("203.0.113.9")).status === 200, "失敗した回は数えないので、直ったあとは送れる");
+    sent.length = 0;
+
+    // 覚えておく IP が上限（5000）を超えても、締め出したばかりの IP は締め出したまま
+    // .10 も締め出しておく。いま覚えている IP は4つ（.7・.8・.9・.10）。4990 を足しても上限の内側
+    for (let i = 0; i < 6; i++) await fromIp("203.0.113.10");
+    ok((await fromIp("203.0.113.10")).status === 429, "（準備）.10 も締め出した");
+    for (let i = 0; i < 4990; i++) await fromIp(`198.51.${Math.floor(i / 250)}.${i % 250}`);
+    ok((await fromIp("203.0.113.7")).status === 429, "（準備）締め出した IP は 429 のまま");
+    // さらに20を足すと上限（5000）を超え、長く使われていないもの（.8・.9・.10 と、最初に足した分）から消える
+    for (let i = 0; i < 20; i++) await fromIp(`192.0.2.${i + 1}`);
+    ok((await fromIp("203.0.113.7")).status === 429, "上限を超えて古いものを消しても、締め出したばかりの IP は 429 のまま（全部は消さない）");
+    ok((await fromIp("203.0.113.10")).status === 200, "長く使われていない IP は、上限を超えたぶんだけ忘れる（覚える量に上限がある）");
+    sent.length = 0;
+  }
 
   // ── 6. ハニーポット
   r = await post({ ...valid, website: "http://spam.example" });
@@ -114,6 +177,7 @@ const post = async (payload: unknown) => {
     errors.join(" / "),
   );
   ok(!errors.some((e) => e.includes(valid.name) || e.includes(valid.email) || e.includes("re_selftest")), "ログに、お客様の入力やキーを出さない");
+  ok(!errors.some((e) => e.includes("The domain is not verified.")), "ログに、Resend のメッセージ本文を出さない（アドレスが入ることがある）");
 
   console.error = savedLog;
   console.info = savedInfo;

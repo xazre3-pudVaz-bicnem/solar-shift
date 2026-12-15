@@ -12,6 +12,7 @@ import { Container } from "@/components/ui/Container";
 import { DefinitionList } from "@/components/ui/DefinitionList";
 import { Callout } from "@/components/ui/Callout";
 import { CtaSection } from "@/components/sections/CtaSection";
+import { INTENT_CTA } from "@/lib/cta";
 import { LastUpdated } from "@/components/ui/LastUpdated";
 import { WorksCard, workIcon } from "@/components/works/WorksCard";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
@@ -244,7 +245,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
         </section>
       )}
 
-      <CtaSection title="ご自宅の条件で、設備と補助金を整理します。" body="屋根の形と電気の使い方を伺い、容量の候補と、制度ごとの想定助成額を整理してお伝えします。現地調査・お見積もりは無料です。" />
+      <CtaSection title="ご自宅の条件で、設備と補助金を整理します。" body="屋根の形と電気の使い方を伺い、容量の候補と、制度ごとの想定助成額を整理してお伝えします。現地調査・お見積もりは無料です。" primary={INTENT_CTA.works} />
       <JsonLd data={graph(articleSchema({ path, title: `${w.label}：${w.title}`, description: descriptionOf(w), datePublished: w.publishedAt, dateModified: w.updatedAt, image: cover?.src, section: "施工事例", location: area }))} />
     </>
   );

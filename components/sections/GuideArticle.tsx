@@ -58,7 +58,8 @@ export async function GuideArticle({
   /** 関連ブログ記事を出すカテゴリ */
   relatedCategories: string[];
   withSubsidyDisclaimer?: boolean;
-  cta: { title: string; body: string };
+  /** primary / secondary：ページの検索意図に合わせたボタンの文言（省略すると CtaSection の既定） */
+  cta: { title: string; body: string; primary?: { href: string; label: string }; secondary?: { href: string; label: string } | null };
 }) {
   // ページ側が名指しした順（entry.related）を先に、そのあとに、こちらを名指ししているガイドを並べる
   const named = entry.related.map((p) => guides.find((g) => g.path === p && g.slug !== entry.slug)).filter((g): g is GuideEntry => Boolean(g));
@@ -179,7 +180,7 @@ export async function GuideArticle({
         </Container>
       )}
 
-      <CtaSection title={cta.title} body={cta.body} />
+      <CtaSection title={cta.title} body={cta.body} primary={cta.primary} secondary={cta.secondary} />
 
       <JsonLd
         data={graph(

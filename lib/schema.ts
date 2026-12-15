@@ -103,7 +103,8 @@ export function organizationSchema(): JsonLd {
     logo: logoImage(),
     email,
     telephone: contactTelIntl(),
-    founder: { "@type": "Person", name: siteConfig.company.representative, jobTitle: siteConfig.company.representativeTitle },
+    // 代表者（確かめてあるのは「代表取締役」という役職まで。創業者かどうかは確かめていないので founder にしない）
+    employee: { "@type": "Person", name: siteConfig.company.representative, jobTitle: siteConfig.company.representativeTitle },
     foundingDate: "2026-05-13",
     // 法人番号（国税庁）。日本の法人の税の識別番号でもあるので taxID に入れる（null なら compact が落とす）
     taxID: siteConfig.company.corporateNumber,
@@ -155,7 +156,9 @@ export function localBusinessSchema(): JsonLd {
       const isServicePage = Boolean(s.path && ["/solar", "/battery", "/solar-battery", "/v2h", "/hems"].includes(s.path));
       return { "@type": "Offer", itemOffered: compact({ "@type": "Service", "@id": url && isServicePage ? `${url}#service` : undefined, name: s.name, url }) };
     }),
-    sameAs: [siteConfig.company.corporateUrl, siteConfig.gbp.mapsUrl].filter(Boolean),
+    // 会社の公式サイトは運営会社（Organization）の sameAs に入れ、ここには入れない（事業所と会社を同じものにしない。
+    // 運営の関係は parentOrganization で表す）。GBP ができたら、その地図の URL がここに入る
+    sameAs: [siteConfig.gbp.mapsUrl].filter(Boolean),
   });
 }
 

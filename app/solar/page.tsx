@@ -147,11 +147,11 @@ export default function SolarPage() {
         },
         {
           id: "capacity",
-          heading: "容量（kW）はどう決める？",
+          heading: "太陽光パネルの容量（kW）はどう決める？",
           image: images.iconClipboardHouse,
           body: (
             <>
-              <p>容量は次の3つを突き合わせて決めます。</p>
+              <p>屋根に載せる太陽光パネル（ソーラーパネル）の容量は、次の3つを突き合わせて決めます。</p>
               <ol>
                 <li><strong>屋根に載る枚数</strong>：面積・形状・設置基準で物理的な上限が決まる</li>
                 <li><strong>電気の使用量と時間帯</strong>：昼に使う量が多いほど大きめの容量が活きる</li>

@@ -8,10 +8,13 @@
 
 import { siteConfig } from "../lib/site";
 import { formatDateJa } from "../lib/seo";
-import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "./subsidies";
+import { KATSUSHIKA_SUBSIDY_LINK_LABEL, getSubsidy } from "./subsidies";
+import { katsushikaNextFiscalYear } from "./subsidies/katsushika-details";
 
 /** 補助金・制度の情報の基準日（公式情報を確かめた日）。答えの中の「◯時点」に使う */
 const INFO_DATE = formatDateJa(siteConfig.subsidyInfoDate);
+/** 葛飾区の申込期間（データから。「2026年4月1日〜2027年3月31日（必着）」） */
+const KATSUSHIKA_PERIOD = getSubsidy("katsushika-solar")?.applicationPeriod ?? "";
 
 export type FaqCategory =
   | "subsidy"
@@ -98,6 +101,17 @@ export const faqs: FaqItem[] = [
     scope: "general",
     q: "かつしかエコ助成金は、いつ振り込まれますか？",
     a: "工事のあとに完了報告（交付申請）を提出し、区の審査を経て、交付額確定通知書が届いてからの交付です。区は通常3〜4週間程度で処理していると案内していますが、申請が集中した場合は長くなり、令和7年度は最大で6か月程度かかったとされています。助成金の支払いは、交付額確定通知書の発送後、4週間程度です。完了報告の最終提出期限は2027年12月28日（必着）です。",
+    link: { href: "/subsidy/katsushika#flow", label: "申請の時系列を見る" },
+  },
+  {
+    // 来年度の案内が出ていないことだけを、確かめた日と一緒に書く（data/subsidies/katsushika-details.ts の katsushikaNextFiscalYear）。
+    // 東京都の事業の期間は事実シートの「東京都の太陽光の事業のページ」と「蓄電池導入促進事業 実施要綱」の節
+    id: "subsidy-katsushika-next-year",
+    category: "subsidy",
+    scope: "general",
+    q: `${katsushikaNextFiscalYear.label}も、葛飾区の太陽光・蓄電池の助成はありますか？`,
+    // 「いま」「まだ」と現在形で言い切らない（古くなっても誤りにならないよう、確かめた日の事実として書く）
+    a: `${formatDateJa(katsushikaNextFiscalYear.checkedAt)}に確かめた時点では、葛飾区の公式ページに${katsushikaNextFiscalYear.label}の助成の案内は無く、載っていたのは令和8年度の制度（申込期間は${KATSUSHIKA_PERIOD}）でした。令和8年度の制度を使う場合は、着工の4週間前までの事前協議に間に合うよう、申込期間のうちに事前協議書が区に届くように進めてください。東京都の太陽光発電・蓄電池の助成は、事業を令和9年度まで続けると案内されています。ただし、同じ日に確かめた時点では、令和9年度の助成額は東京都の事業のページに載っていませんでした。来年度の内容が公表されたら、この回答を書き直します。`,
     link: { href: "/subsidy/katsushika#flow", label: "申請の時系列を見る" },
   },
   {

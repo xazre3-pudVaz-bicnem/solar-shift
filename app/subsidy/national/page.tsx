@@ -20,6 +20,7 @@ import { SourceList } from "@/components/ui/SourceList";
 import { Callout } from "@/components/ui/Callout";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
+import { INTENT_CTA } from "@/lib/cta";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, articleSchema, supervisorReviewSchemas } from "@/lib/schema";
@@ -198,6 +199,7 @@ export default async function NationalSubsidyPage() {
       <CtaSection
         title="国の公募が再開したときにすぐ動けるよう、先に区・都の計画を。"
         body="国の制度は公募状況が変わります。区と都の制度で計画を組み、国の公募が始まったら上乗せを検討する進め方をご提案します。相談・見積もりは無料です。"
+        primary={INTENT_CTA.subsidy}
       />
 
       <JsonLd data={graph(...supervisorReviewSchemas({ path: PATH }), articleSchema({ path: PATH, title: "国の太陽光・蓄電池関連補助制度の現状（2026年度）", description: metadata.description as string, datePublished: "2026-10-01", dateModified: siteConfig.subsidyInfoDate, section: "補助金", sources: nationalPrograms.map((p) => ({ name: p.sourceName, url: p.sourceUrl })) }))} />
