@@ -20,7 +20,7 @@ export interface StaticRoute {
 }
 
 export const STATIC_ROUTES: StaticRoute[] = [
-  { path: "/", priority: 1.0, changeFrequency: "weekly", ogTitle: "葛飾区の太陽光・蓄電池｜補助金2026の金額と申請サポート", updatedAt: "2026-12-14" },
+  { path: "/", priority: 1.0, changeFrequency: "weekly", ogTitle: "葛飾区の太陽光・蓄電池｜補助金2026の金額と申請サポート", updatedAt: "2026-12-15" },
   { path: "/subsidy", priority: 0.9, changeFrequency: "weekly", ogTitle: "太陽光・蓄電池の補助金はどれが使える？｜葛飾区・東京都・国の選び方", updatedAt: "2026-11-16" },
   { path: "/subsidy/katsushika", priority: 1.0, changeFrequency: "weekly", ogTitle: "葛飾区の太陽光・蓄電池補助金｜かつしかエコ助成金の金額・条件・申請", updatedAt: "2026-12-15" },
   { path: "/subsidy/tokyo", priority: 0.9, changeFrequency: "weekly", ogTitle: "東京都の太陽光・蓄電池補助金｜クール・ネット東京の家庭向け助成", updatedAt: "2026-11-04" },
