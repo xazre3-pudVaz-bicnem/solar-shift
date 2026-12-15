@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
-import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
+import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, KATSUSHIKA_SUBSIDY_LINK_LABEL, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { faqsByIds } from "@/data/faq";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -55,11 +55,11 @@ export default async function SimulationPage() {
         lead={`東京都の蓄電池・太陽光の補助金を、容量と住宅の区分を選ぶだけで試算できます。東京都の蓄電池は1kWhあたり${tb.amount.split("（")[0].replace("/kWh", "")}、太陽光は既存住宅で1kWあたり最大15万円です。葛飾区にお住まいなら、区の助成額も「制度名・計算式・想定額・上限・注意事項」に分けて表示します。区と都は合算しません。`}
         image={images.peopleWomanThink}
       >
-        <LastUpdated updatedAt={routeUpdatedAt(PATH)} publishedAt={siteConfig.publishedAt} showPublished verifiedAt={siteConfig.subsidyInfoDate} className="mt-5" />
+        <LastUpdated updatedAt={routeUpdatedAt(PATH)} publishedAt={siteConfig.publishedAt} showPublished verifiedAt={SUBSIDY_INFO_DATE} className="mt-5" />
       </PageHeader>
 
       <Container className="py-10 sm:py-14">
-        <SubsidyCalculator infoDate={siteConfig.subsidyInfoDate} />
+        <SubsidyCalculator infoDate={SUBSIDY_INFO_DATE} />
 
         <div className="mt-12 rounded-3xl bg-beige p-6 text-[14px] leading-[1.9] text-ink-2">
           <p className="text-[15px] font-bold text-navy-900">この試算の前提</p>
@@ -69,7 +69,7 @@ export default async function SimulationPage() {
               計算する制度：{katsushikaProgram.issuer}「{katsushikaProgram.programName}」、東京都「{tokyoSolarProgram.programName}」「{tokyoBatteryProgram.programName}」
               {programYears.length === 1 && `（いずれも${programYears[0]}）`}。国の制度は参考として表示し、自動計算の対象外です。
             </li>
-            <li>金額は {formatDateJa(siteConfig.subsidyInfoDate)} 時点の公式情報（下記出典）をもとに、制度のルールをそのまま計算した概算です。</li>
+            <li>金額は {formatDateJa(SUBSIDY_INFO_DATE)} 時点の公式情報（下記出典）をもとに、制度のルールをそのまま計算した概算です。</li>
             <li>葛飾区の蓄電池（対象経費の1/4）とV2H（本体価格の1/3）は、経費を入力しない場合は上限額で表示します。</li>
             <li>東京都の助成は助成対象経費（税抜）が上限です。DR実証参加による加算、機能性PV認定の上乗せ、陸屋根の架台・防水工事の追加助成は含んでいません。</li>
             <li>葛飾区の助成は国や都の制度と併用できますが、補助金の合計は助成対象経費が上限です。見積もりの金額によって合計が変わるため、区と都は合算せず別々に表示しています。</li>
@@ -112,7 +112,7 @@ export default async function SimulationPage() {
 
       <JsonLd
         data={graph(
-          webPageSchema({ path: PATH, mainEntity: "app", name: "東京都の蓄電池・太陽光 補助金シミュレーション", description: metadata.description as string, lastReviewed: siteConfig.subsidyInfoDate, dateModified: routeUpdatedAt(PATH) }),
+          webPageSchema({ path: PATH, mainEntity: "app", name: "東京都の蓄電池・太陽光 補助金シミュレーション", description: metadata.description as string, lastReviewed: SUBSIDY_INFO_DATE, dateModified: routeUpdatedAt(PATH) }),
           webApplicationSchema({
             path: PATH,
             name: "東京都の蓄電池・太陽光 補助金シミュレーター",

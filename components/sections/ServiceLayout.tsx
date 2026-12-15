@@ -26,10 +26,10 @@ import { WORK_BILL_NOTE, type Work } from "@/data/works";
 import { getPostsForPillar } from "@/lib/blog";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, serviceSchema, webPageSchema } from "@/lib/schema";
-import { siteConfig } from "@/lib/site";
 import { routeUpdatedAt } from "@/lib/routes";
 import { reveal } from "@/lib/reveal";
 import type { Crumb } from "@/lib/schema";
+import { SUBSIDY_INFO_DATE } from "@/data/subsidies";
 
 export interface ServiceSection {
   id: string;
@@ -227,7 +227,7 @@ export async function ServiceLayout({
           <Container>
             <h2 id="subsidy-h" className="text-center text-[24px] font-black text-navy-900 sm:text-[30px]" {...reveal()}>
               関連する<span className="marker">補助金</span>
-              <span className="mt-1 block text-[14px] font-bold text-ink-2">{siteConfig.subsidyInfoDate.replace(/-/g, "/")} 時点の公式情報</span>
+              <span className="mt-1 block text-[14px] font-bold text-ink-2">{SUBSIDY_INFO_DATE.replace(/-/g, "/")} 時点の公式情報</span>
             </h2>
             {subsidyNote && <div className="mx-auto mt-4 max-w-3xl text-center text-base leading-[1.9] text-ink-2">{subsidyNote}</div>}
             {headlineSubsidies.length > 0 && (

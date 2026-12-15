@@ -65,6 +65,14 @@ export function oldestVerifiedDate(subsidies: Subsidy[] = allSubsidies): string 
   return subsidies.map((s) => s.lastVerified).sort()[0] ?? "";
 }
 
+/**
+ * サイト共通の「補助金情報の確認日」（○月○日時点）。TOP のヒーロー・ページ下の帯・シミュレーター・よくある質問・用語集・llms.txt はこれを使う。
+ * 金額を出している葛飾区と東京都の制度のうち、最も古い確認日（lastVerified）。制度のデータの確認日を直せば、表示もそろって変わる。
+ * （2026-12-15 まで lib/site.ts の subsidyInfoDate を手で合わせていて、12-14 の再確認のあとも「11月4日時点」が残り、
+ *   補助金のページの「12月14日」と食い違っていた。手で合わせる値は置かない）
+ */
+export const SUBSIDY_INFO_DATE = oldestVerifiedDate([...katsushikaProgram.menus, ...tokyoSolarProgram.menus, ...tokyoBatteryProgram.menus]);
+
 export const areaLabel: Record<SubsidyArea, string> = {
   katsushika: "葛飾区",
   tokyo: "東京都",

@@ -4,7 +4,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig, addressWithPostal } from "@/lib/site";
-import { getSubsidy, katsushikaProgram, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
+import { getSubsidy, katsushikaProgram, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { ProseTable } from "@/components/ui/ProseTable";
 import { primaryAreas, secondaryAreas, areasWithPage, areaPageLabel } from "@/data/areas";
@@ -146,7 +146,7 @@ function FactIcon({ children }: { children: ReactNode }) {
 }
 
 export default async function HomePage() {
-  const infoDate = formatDateJa(siteConfig.subsidyInfoDate);
+  const infoDate = formatDateJa(SUBSIDY_INFO_DATE);
   const s = (id: string) => getSubsidy(id)!;
   const solar = s("katsushika-solar");
   const battery = s("katsushika-battery");

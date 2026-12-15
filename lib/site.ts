@@ -178,8 +178,8 @@ export const siteConfig = {
   /** サイトを公開した日（固定ページの「公開日」に使う。ガイド・記事・事例は、それぞれの publishedAt） */
   publishedAt: "2026-10-01",
 
-  /** 補助金情報の基準日。制度を更新したら data/subsidies 側の lastVerified と合わせて更新する */
-  subsidyInfoDate: "2026-11-04",
+  // 補助金情報の確認日は、ここに置かない（data/subsidies の SUBSIDY_INFO_DATE。制度のデータの lastVerified から作る）。
+  // 2026-12-15 まではここに手で書いていて、制度のデータの確認日と食い違っていた
 
   /** 記事・補助金情報の「編集・運営」の表記（「監修」とは書かない。資格のある第三者の監修ではないため） */
   editorial: {

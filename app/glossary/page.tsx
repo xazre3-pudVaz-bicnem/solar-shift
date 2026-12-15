@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
-import { siteConfig } from "@/lib/site";
 import { glossary, glossaryByGroup, glossaryGroupLabel, type GlossaryGroup } from "@/data/glossary";
 import { images } from "@/data/images";
 import { Container } from "@/components/ui/Container";
@@ -14,6 +13,7 @@ import { GlossaryList } from "@/components/glossary/GlossaryList";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema, definedTermSetSchema } from "@/lib/schema";
 import { routeUpdatedAt } from "@/lib/routes";
+import { SUBSIDY_INFO_DATE } from "@/data/subsidies";
 
 /**
  * 用語集。
@@ -75,7 +75,7 @@ export default function GlossaryPage() {
         lead={`見積書や、区の申請書類には、聞きなれない言葉が並びます。よく出てくる${glossary.length}語を、公式資料をもとに、短く言い換えました。くわしい説明は、各ページへつないでいます。`}
         image={images.poseLaptop}
       >
-        <LastUpdated updatedAt={routeUpdatedAt(PATH)} verifiedAt={siteConfig.subsidyInfoDate} className="mt-5" />
+        <LastUpdated updatedAt={routeUpdatedAt(PATH)} verifiedAt={SUBSIDY_INFO_DATE} className="mt-5" />
       </PageHeader>
 
       <Container className="py-10 sm:py-14">

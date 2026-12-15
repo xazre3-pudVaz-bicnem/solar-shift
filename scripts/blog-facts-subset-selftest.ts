@@ -44,6 +44,7 @@ import { blogCategories } from "../data/blog-categories";
 import { guides } from "../data/guides";
 import { formatDateJa } from "../lib/seo";
 import { siteConfig } from "../lib/site";
+import { SUBSIDY_INFO_DATE } from "../data/subsidies";
 
 // 本物の API・設定に触れない（作り物のクライアントだけを使う）
 for (const k of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_MODEL", "ANTHROPIC_DRAFT_MODEL", "ANTHROPIC_REVIEW_MODEL", "ANTHROPIC_TOPICS_MODEL"]) delete process.env[k];
@@ -199,8 +200,8 @@ const base = FACT_GROUPS.find((g) => g.always)!;
 }
 
 // ─────────────────────────────────────────────────────────────── 3. 変えていないこと（2026-12-09 の 23d4b79 と同じ）
-const DATE = formatDateJa(siteConfig.subsidyInfoDate);
-/** 改行をそろえ、情報の時点（siteConfig.subsidyInfoDate。事実を確かめ直すと変わる）を伏せてから比べる */
+const DATE = formatDateJa(SUBSIDY_INFO_DATE);
+/** 改行をそろえ、情報の時点（SUBSIDY_INFO_DATE。事実を確かめ直すと変わる）を伏せてから比べる */
 const sha = (s: string) => crypto.createHash("sha256").update(s.replace(/\r\n/g, "\n").split(DATE).join("<<DATE>>"), "utf8").digest("hex").slice(0, 16);
 const fileSha = (f: string) => crypto.createHash("sha256").update(fs.readFileSync(path.join(process.cwd(), f), "utf8").replace(/\r\n/g, "\n"), "utf8").digest("hex").slice(0, 16);
 /**

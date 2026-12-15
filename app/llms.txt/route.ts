@@ -2,7 +2,7 @@ import { handlingManufacturers } from "@/data/manufacturers";
 import { publishedWorks, workArea } from "@/data/works";
 import { SITE_URL, IS_PUBLIC, formatDateJa } from "@/lib/seo";
 import { siteConfig, addressWithPostal, contactEmail } from "@/lib/site";
-import { subsidyPrograms, statusLabel } from "@/data/subsidies";
+import { subsidyPrograms, statusLabel, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { guides } from "@/data/guides";
 import { faqs } from "@/data/faq";
 import { fit } from "@/data/fit";
@@ -23,13 +23,13 @@ export async function GET() {
     return new Response("# SOLAR SHIFT\n\nこのサイトは公開準備中です。\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" } });
   }
   const url = (p: string) => `${SITE_URL}${p === "/" ? "" : p}`;
-  const date = formatDateJa(siteConfig.subsidyInfoDate);
+  const date = formatDateJa(SUBSIDY_INFO_DATE);
   const c = siteConfig.company;
 
   const subsidyLines = subsidyPrograms.flatMap((p) => [
     ``,
     `### ${p.programName}（${p.issuer}・${p.fiscalYear}）`,
-    `出典: ${p.menus[0]?.sourceUrl ?? ""}（${formatDateJa(p.menus[0]?.lastVerified ?? siteConfig.subsidyInfoDate)}確認）`,
+    `出典: ${p.menus[0]?.sourceUrl ?? ""}（${formatDateJa(p.menus[0]?.lastVerified ?? SUBSIDY_INFO_DATE)}確認）`,
     ...p.menus.map((m) => {
       const pre = m.preApplicationRequired ? `事前手続きが必要${m.preApplicationNote ? `（${m.preApplicationNote}）` : ""}。` : "";
       const conditions = m.conditions.length > 0 ? `主な条件: ${m.conditions.join("／")}。` : "";

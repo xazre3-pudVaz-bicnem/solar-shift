@@ -2,7 +2,7 @@ import { combination } from "@/data/subsidies/combination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { subsidiesByEquipment, getSubsidy, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
+import { subsidiesByEquipment, getSubsidy, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { siteConfig } from "@/lib/site";
 import { faqsByIds } from "@/data/faq";
 import { simulate } from "@/lib/subsidy-calc";
@@ -108,7 +108,7 @@ export default function BatteryPage() {
             <>
               <p>葛飾区は荒川・中川・江戸川・新中川に囲まれ、区の半分近くが海抜ゼロメートル地帯です。蓄電池やパワーコンディショナは電気機器のため、設置場所はハザードマップの浸水想定を踏まえ、設置高さや屋内設置も含めて検討します。考え方は<Link href="/guide/blackout">停電時の太陽光・蓄電池</Link>と<Link href="/area/katsushika">葛飾区の太陽光発電・蓄電池</Link>で解説しています。</p>
               <p>
-                葛飾区の「{kBattery.programName}」では、蓄電池は<strong>{kBattery.amount}（{kBattery.maxAmount}）</strong>、太陽光発電と併設する場合は併設加算（{kAddon.amount}）があります。すでにある太陽光に蓄電池を足す場合も対象です（{formatDateJa(siteConfig.subsidyInfoDate)}時点の公式情報）。区の助成は工事着工の4週間前までの事前協議が原則のため、機種を決めたら着工日から逆算して申請を組み込みます。詳しくは<Link href="/subsidy/katsushika">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link>をご覧ください。
+                葛飾区の「{kBattery.programName}」では、蓄電池は<strong>{kBattery.amount}（{kBattery.maxAmount}）</strong>、太陽光発電と併設する場合は併設加算（{kAddon.amount}）があります。すでにある太陽光に蓄電池を足す場合も対象です（{formatDateJa(SUBSIDY_INFO_DATE)}時点の公式情報）。区の助成は工事着工の4週間前までの事前協議が原則のため、機種を決めたら着工日から逆算して申請を組み込みます。詳しくは<Link href="/subsidy/katsushika">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link>をご覧ください。
               </p>
               <p>東京都の助成とは、制度も窓口も別です。{combination.short}</p>
             </>
