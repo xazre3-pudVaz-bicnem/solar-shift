@@ -24,6 +24,13 @@ export interface ChangeLogEntry {
 
 export const subsidyChangeLog: ChangeLogEntry[] = [
   {
+    date: "2026-12-15",
+    area: "katsushika",
+    kind: "掲載の更新",
+    text: "葛飾区：令和9年度（2027年度）の助成の案内が、区の公式ページにまだ無いこと（2026年12月15日時点）を、よくある質問に追加",
+    source: { name: sources.katsushikaPage.name, url: sources.katsushikaPage.url },
+  },
+  {
     date: "2026-12-14",
     area: "katsushika",
     kind: "掲載の更新",

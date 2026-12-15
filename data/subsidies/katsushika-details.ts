@@ -122,6 +122,19 @@ export const katsushikaNoticeEstimate = {
 };
 
 /**
+ * 来年度（令和9年度・2027年度）の助成の案内が、区の公式ページに出ているか（data/faq.ts の subsidy-katsushika-next-year）。
+ * 書くのは「確かめた日に、まだ案内が無かった」ことだけ。金額・時期・続くかどうかの予想は書かない。
+ * 案内が出たら、FAQ を書き直して announced を true にし、data/subsidies/changelog.ts と事実シートに足す。
+ * 案内が無い間は、lib/freshness.ts が checkedAt から30日ごとに見直しの合図を出す。
+ */
+export const katsushikaNextFiscalYear = {
+  label: "令和9年度（2027年度）",
+  checkedAt: "2026-12-15",
+  announced: false,
+  source: sources.katsushikaPage,
+} as const;
+
+/**
  * 区の「よくあるご質問」から、個人住宅の太陽光発電・蓄電池に関係するもの。
  * 2026-10-02 に、区の PDF を読んで転記した（言い回しは読みやすく整えているが、内容は資料のとおり）。
  */

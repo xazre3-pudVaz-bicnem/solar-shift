@@ -26,6 +26,7 @@ import { Callout } from "@/components/ui/Callout";
 import { ArrowIcon } from "@/components/ui/Button";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
+import { INTENT_CTA } from "@/lib/cta";
 import { SubsidyBanner } from "@/components/sections/SubsidyBanner";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, articleSchema, supervisorReviewSchemas } from "@/lib/schema";
@@ -362,6 +363,7 @@ export default async function SubsidyIndexPage() {
       <CtaSection
         title="どの制度が使えるか、いつまでに何をするか。"
         body="住宅の条件と導入する設備から、対象になり得る制度と申請の順番を整理してお伝えします。まずは補助金のことだけ、というご相談もお受けしています。"
+        primary={INTENT_CTA.subsidy}
       />
 
       <JsonLd

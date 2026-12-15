@@ -38,6 +38,7 @@ import { Callout } from "@/components/ui/Callout";
 import { StaffTip } from "@/components/ui/StaffTip";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
+import { INTENT_CTA } from "@/lib/cta";
 import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -151,6 +152,7 @@ export default async function KatsushikaSubsidyPage() {
     "subsidy-katsushika-change",
     "subsidy-katsushika-rental",
     "subsidy-katsushika-payment",
+    "subsidy-katsushika-next-year",
     "subsidy-guarantee",
   ]);
   const posts = await getPostsForPillar(["katsushika-subsidy"], 3, { path: PATH });
@@ -752,6 +754,7 @@ export default async function KatsushikaSubsidyPage() {
       <CtaSection
         title="葛飾区の助成は、着工4週間前の事前協議から。"
         body="見積もりの段階で、区と都の制度を整理し、事前協議の提出時期と工事の日程を一緒に組み立てます。まずは補助金のことだけ、というご相談もお受けしています。"
+        primary={INTENT_CTA.subsidy}
       />
 
       <JsonLd

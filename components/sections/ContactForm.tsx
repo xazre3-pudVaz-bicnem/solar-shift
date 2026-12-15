@@ -18,11 +18,14 @@ import { parseSimulationHandoff, handoffAreaLabel, handoffMessage } from "@/lib/
  * 入力済みの内容を本文に入れたメール（mailto）と電話番号を案内する（入力し直させない。問い合わせを取りこぼさない）。
  * バリデーションエラー時も入力値は state に残す。
  * 入力欄の文字は 16px（iOS で入力時に画面が拡大されない大きさ）。
+ * 入力欄の maxLength は、サーバー（app/api/contact/route.ts）が受け取る長さと同じにする（黙って切り詰めないように、入力の時点で止める）。
  */
 
 type Status = "idle" | "sending" | "done" | "error" | "unconfigured" | "failed";
 
-const TOPICS = ["補助金について", "太陽光発電について", "蓄電池について", "太陽光＋蓄電池について", "V2H・HEMSについて", "現地調査・見積もり", "その他"];
+/** 他社の見積もりの相談（2026-12-15 施主の指示書 §21。見積書のファイルは受け付けない。受け付けるときの決まりは docs/seo-growth/12-tool-specs.md） */
+const QUOTE_REVIEW = "他社の見積もりについて相談したい";
+const TOPICS = ["補助金について", "太陽光発電について", "蓄電池について", "太陽光＋蓄電池について", "V2H・HEMSについて", "現地調査・見積もり", QUOTE_REVIEW, "その他"];
 const AREAS = ["葛飾区", "足立区", "江戸川区", "墨田区", "その他の東京都内", "千葉県", "埼玉県", "その他"];
 /** 任意項目の選択肢。「選択しない」は空文字 */
 const BILLS = ["1万円未満", "1万円〜1万5千円", "1万5千円〜2万円", "2万円以上", "わからない"];
@@ -45,7 +48,20 @@ const TOPIC_BY_SERVICE: Record<string, string> = {
   simulation: "補助金について",
 };
 
-function topicFromEntry(): string | null {
+/**
+ * リンクの側で、相談の種類を決めておけるようにする（/contact?topic=estimate など）。
+ * 値は下の3つだけ。それ以外の値は無視する（URL の文字をそのまま画面に出さない）。
+ * /contact の canonical は /contact のまま（app/contact/page.tsx）。
+ */
+const TOPIC_BY_PARAM = new Map<string, string>([
+  ["estimate", "現地調査・見積もり"],
+  ["subsidy", "補助金について"],
+  ["quote-review", QUOTE_REVIEW],
+]);
+
+function topicFromEntry(search: string): string | null {
+  const byParam = TOPIC_BY_PARAM.get(new URLSearchParams(search).get("topic") ?? "");
+  if (byParam) return byParam;
   const entry = contactEntry();
   if (entry.link_location === "cost") return "現地調査・見積もり";
   return TOPIC_BY_SERVICE[entry.service] ?? null;
@@ -63,7 +79,7 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
   useEffect(() => {
     const h = parseSimulationHandoff(window.location.search);
     if (!h) {
-      const topic = topicFromEntry();
+      const topic = topicFromEntry(window.location.search);
       if (!topic) return;
       const frame = requestAnimationFrame(() => setValues((v) => (v.topic === initial.topic ? { ...v, topic } : v)));
       return () => cancelAnimationFrame(frame);
@@ -108,8 +124,9 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
         setStatus("unconfigured");
         return;
       }
-      // サーバー側で送れなかったとき（メール送信の失敗など）は、入力した内容をメールで送れる案内に切り替える（問い合わせを取りこぼさない）
-      if (res.status >= 500) {
+      // サーバー側で送れなかったとき（メール送信の失敗など）と、続けての送信で止められたとき（429）は、
+      // 入力した内容をメールで送れる案内に切り替える（問い合わせを取りこぼさない）
+      if (res.status >= 500 || res.status === 429) {
         setStatus("failed");
         return;
       }
@@ -223,13 +240,13 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
       )}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="お名前" required>
-          <input type="text" name="name" autoComplete="name" value={values.name} onChange={onChange("name")} required className={inputCls} />
+          <input type="text" name="name" autoComplete="name" maxLength={100} value={values.name} onChange={onChange("name")} required className={inputCls} />
         </Field>
         <Field label="電話番号" hint="メールアドレスか電話番号の、どちらかをご記入ください。">
-          <input type="tel" name="tel" autoComplete="tel" inputMode="tel" value={values.tel} onChange={onChange("tel")} className={inputCls} />
+          <input type="tel" name="tel" autoComplete="tel" inputMode="tel" maxLength={20} value={values.tel} onChange={onChange("tel")} className={inputCls} />
         </Field>
         <Field label="メールアドレス">
-          <input type="email" name="email" autoComplete="email" inputMode="email" value={values.email} onChange={onChange("email")} className={inputCls} />
+          <input type="email" name="email" autoComplete="email" inputMode="email" maxLength={200} value={values.email} onChange={onChange("email")} className={inputCls} />
         </Field>
         <Field label="ご住所のエリア">
           <select name="area" value={values.area} onChange={onChange("area")} className={inputCls}>
@@ -250,8 +267,15 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
           ))}
         </select>
       </Field>
-      <Field label="ご相談内容" hint="書かなくても送れます。「補助金の対象になるか知りたい」「見積もりがほしい」など、ひとことでも構いません。">
-        <textarea name="message" rows={4} value={values.message} onChange={onChange("message")} className={`${inputCls} h-auto py-3`} />
+      <Field
+        label="ご相談内容"
+        hint={
+          values.topic === QUOTE_REVIEW
+            ? "お見積もりの総額・容量（kW・kWh）・機器・工事の範囲・気になっている点など、分かる範囲で書いてください。見積書のファイルは、このフォームでは受け付けていません。"
+            : "書かなくても送れます。「補助金の対象になるか知りたい」「見積もりがほしい」など、ひとことでも構いません。"
+        }
+      >
+        <textarea name="message" rows={4} maxLength={4000} value={values.message} onChange={onChange("message")} className={`${inputCls} h-auto py-3`} />
       </Field>
 
       <details className="group overflow-hidden rounded-2xl border-2 border-dashed border-orange-200 bg-cream">
@@ -266,7 +290,7 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
         </summary>
         <div className="grid gap-5 border-t-2 border-dashed border-orange-200 bg-white px-4 py-5 sm:grid-cols-2">
           <Field label="町名">
-            <input type="text" name="town" autoComplete="address-level3" placeholder="例：亀有" value={values.town} onChange={onChange("town")} className={inputCls} />
+            <input type="text" name="town" autoComplete="address-level3" placeholder="例：亀有" maxLength={50} value={values.town} onChange={onChange("town")} className={inputCls} />
           </Field>
           <Field label="月の電気代">
             <select name="bill" value={values.bill} onChange={onChange("bill")} className={inputCls}>

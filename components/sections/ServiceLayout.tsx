@@ -16,6 +16,7 @@ import { LastUpdated } from "@/components/ui/LastUpdated";
 import { SourceList, type SourceItem } from "@/components/ui/SourceList";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
+import { INTENT_CTA } from "@/lib/cta";
 import { ServiceQuickActions } from "@/components/sections/ServiceQuickActions";
 import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
@@ -290,7 +291,8 @@ export async function ServiceLayout({
         </Container>
       )}
 
-      <CtaSection title={cta.title} body={cta.body} />
+      {/* サービスのページの検索意図（頼みたい）に合わせて、ボタンは現地調査・見積もりの依頼（施主の指示書 §21） */}
+      <CtaSection title={cta.title} body={cta.body} primary={INTENT_CTA.service} />
       <JsonLd
         data={graph(
           webPageSchema({ path, mainEntity: "service", name: pageName, description, dateModified: modified, sources: sources.map((s) => ({ name: s.name, url: s.url })) }),

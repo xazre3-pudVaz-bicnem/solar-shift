@@ -37,17 +37,79 @@ function defaultFrom(): string {
   return `${siteConfig.name} <form@${domain}>`;
 }
 
+/** 文字列だけを受け取る（オブジェクトや数値は空として扱う） */
 function clean(v: unknown, max = 2000): string {
-  return String(v ?? "").trim().slice(0, max);
+  return typeof v === "string" ? v.trim().slice(0, max) : "";
+}
+
+/** 件名に入れる値：改行・制御文字を空白にする */
+function oneLine(v: string): string {
+  return v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+}
+
+/**
+ * 電話番号の点検：使える文字だけで、国内の番号として10〜11桁（0 から始まる）。
+ * 「+81」で始まるときは、0 に置き換えて数える（+81 90-…、+81 (0)90-… のどちらも通す）。
+ */
+function validTel(tel: string): boolean {
+  if (!/^[0-9+\-()\s]{9,20}$/.test(tel)) return false;
+  const digits = tel.replace(/\D/g, "");
+  const domestic = /^\s*\+81/.test(tel) ? `0${digits.slice(2).replace(/^0/, "")}` : digits;
+  return /^0\d{9,10}$/.test(domestic);
+}
+
+/**
+ * 同じ IP からの続けての送信を止める（10分に5件まで）。サーバーのインスタンスごとの記憶なので、
+ * 完全な対策ではない（強い対策は Vercel の Firewall のレート制限。docs/seo-growth/16-open-issues.md）。
+ * - 数えるのは、入力の点検を通って送ろうとした回だけ（打ち間違いで締め出さない）
+ * - 送る前に枠を取り（同時に何件来ても数えられる）、送信に失敗したら枠を返す（障害のあとに締め出さない）
+ * - 覚えておく IP の数には上限がある。超えたら、期限の切れたものと、いちばん前に使われたものから消す
+ *   （全部を消すと、締め出したばかりの IP まで送れるようになるため）
+ */
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX = 5;
+const RATE_KEYS_MAX = 5000;
+const recent = new Map<string, number[]>();
+
+function prune(now: number): void {
+  if (recent.size <= RATE_KEYS_MAX) return;
+  for (const [key, list] of recent) if (list.length === 0 || now - list[list.length - 1] >= RATE_WINDOW_MS) recent.delete(key);
+  // Map は入れた順に並ぶ。使うたびに入れ直しているので、前にあるものほど長く使われていない
+  for (const key of recent.keys()) {
+    if (recent.size <= RATE_KEYS_MAX) break;
+    recent.delete(key);
+  }
+}
+
+/** 枠を1つ取る。取れないときは、あと何秒で送れるか（Retry-After）を返す */
+function takeSlot(ip: string, now = Date.now()): { ok: true; release: () => void } | { ok: false; retryAfter: number } {
+  const list = (recent.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  recent.delete(ip);
+  recent.set(ip, list);
+  if (list.length >= RATE_MAX) return { ok: false, retryAfter: Math.max(1, Math.ceil((list[0] + RATE_WINDOW_MS - now) / 1000)) };
+  list.push(now);
+  prune(now);
+  return {
+    ok: true,
+    release: () => {
+      const current = recent.get(ip);
+      const i = current?.indexOf(now) ?? -1;
+      if (current && i >= 0) current.splice(i, 1);
+    },
+  };
 }
 
 export async function POST(req: Request) {
-  let data: Payload;
+  let raw: unknown;
   try {
-    data = (await req.json()) as Payload;
+    raw = await req.json();
   } catch {
     return NextResponse.json({ error: "不正なリクエストです。" }, { status: 400 });
   }
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return NextResponse.json({ error: "不正なリクエストです。" }, { status: 400 });
+  }
+  const data = raw as Payload;
 
   // ハニーポットに値があればスパム扱い（成功を装って終了）
   if (clean(data.website)) return NextResponse.json({ ok: true });
@@ -72,7 +134,7 @@ export async function POST(req: Request) {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "メールアドレスの形式が正しくありません。" }, { status: 400 });
   }
-  if (tel && !/^[0-9+\-()\s]{9,20}$/.test(tel)) {
+  if (tel && !validTel(tel)) {
     return NextResponse.json({ error: "電話番号の形式が正しくありません。" }, { status: 400 });
   }
 
@@ -82,6 +144,18 @@ export async function POST(req: Request) {
   if (!apiKey || !to) {
     return NextResponse.json({ error: "フォーム送信は準備中です。" }, { status: 503 });
   }
+
+  const ip = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  const slot = ip ? takeSlot(ip) : null;
+  if (slot && !slot.ok) {
+    return NextResponse.json(
+      { error: "短い時間に続けて送信されました。お手数ですが、メールかお電話でご連絡ください。" },
+      { status: 429, headers: { "Retry-After": String(slot.retryAfter) } },
+    );
+  }
+  const releaseSlot = () => {
+    if (slot?.ok) slot.release();
+  };
 
   const text = [
     `${siteConfig.name} サイトからお問い合わせがありました。`,
@@ -99,22 +173,32 @@ export async function POST(req: Request) {
     message || "（記入なし）",
   ].join("\n");
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      ...(email ? { reply_to: email } : {}),
-      subject: `【${siteConfig.name}】お問い合わせ：${topic}（${name} 様）`,
-      text,
-    }),
-  });
+  let res: Response;
+  try {
+    res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        ...(email ? { reply_to: email } : {}),
+        subject: `【${siteConfig.name}】お問い合わせ：${oneLine(topic)}（${oneLine(name)} 様）`,
+        text,
+      }),
+    });
+  } catch (e) {
+    // 通信そのものの失敗（Resend に届かない）。エラーの種類だけを残す
+    releaseSlot();
+    console.error("[contact] Resend に接続できない", e instanceof Error ? e.name : "unknown");
+    return NextResponse.json({ error: "送信に失敗しました。時間をおいて再度お試しください。" }, { status: 502 });
+  }
 
   if (!res.ok) {
-    // 原因を Vercel のログで追えるようにする（お客様の入力やキーは出さない）
-    const detail = (await res.json().catch(() => null)) as { name?: string; message?: string } | null;
-    console.error("[contact] Resend での送信に失敗", res.status, detail?.name ?? "", detail?.message ?? "");
+    releaseSlot();
+    // 原因を Vercel のログで追えるようにする。出すのは状態コードとエラーの種類だけ
+    // （Resend のメッセージ本文には、入力したアドレスが入ることがあるので出さない。詳細は Resend の画面で見る）
+    const detail = (await res.json().catch(() => null)) as { name?: string } | null;
+    console.error("[contact] Resend での送信に失敗", res.status, detail?.name ?? "");
     return NextResponse.json({ error: "送信に失敗しました。時間をおいて再度お試しください。" }, { status: 502 });
   }
   // Resend が受け付けたメールの番号を残す。届かないときは、Resend の画面（Emails）でこの番号の配送状況を見る

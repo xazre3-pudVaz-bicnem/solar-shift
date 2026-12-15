@@ -14,6 +14,7 @@ import { fit } from "../data/fit";
 import { surcharge } from "../data/surcharge";
 import { wardPrograms } from "../data/ward-programs";
 import { sources } from "../data/sources";
+import { katsushikaNextFiscalYear } from "../data/subsidies/katsushika-details";
 
 /** 確かめてから、見直しの合図を出すまでの日数（目安） */
 export const FRESHNESS_DAYS = {
@@ -78,6 +79,8 @@ export function freshnessIssues(today = todayJst()): FreshnessIssue[] {
   for (const w of wardPrograms) check("ward", `${w.programName}（${w.slug}）`, w.sources[0].verifiedAt);
   check("fit", `FIT（${fit.fiscalYear}）`, fit.lastVerified);
   check("surcharge", `再エネ賦課金（${surcharge.fiscalYear}）`, surcharge.source.verifiedAt);
+  // よくある質問に「来年度の案内はまだ無い」と書いている間は、区のページを毎月見直す
+  if (!katsushikaNextFiscalYear.announced) check("subsidy", `葛飾区の${katsushikaNextFiscalYear.label}の助成の案内（よくある質問 subsidy-katsushika-next-year）`, katsushikaNextFiscalYear.checkedAt);
   for (const s of Object.values(sources)) check("source", s.name, s.verifiedAt);
   return out;
 }

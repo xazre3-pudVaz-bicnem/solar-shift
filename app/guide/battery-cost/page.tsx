@@ -7,15 +7,17 @@ import { getSubsidy, subsidySources } from "@/data/subsidies";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
+import { INTENT_CTA } from "@/lib/cta";
 
 const entry = getGuide("battery-cost")!;
 
 export const metadata: Metadata = buildMetadata({
-  title: "家庭用蓄電池の費用はいくら？容量別の考え方と葛飾区の補助金",
+  // 「葛飾区 蓄電池 費用／価格」で探す人に向けて、地域名を前に置く（2026-12-15。h1 は data/guides.ts のまま）
+  title: "葛飾区の家庭用蓄電池の費用・価格はいくら？容量別の考え方と補助金",
   description:
-    "家庭用蓄電池の費用（価格）は、容量（kWh）・全負荷か特定負荷か・ハイブリッド型か単機能型か・工事条件で決まります。容量と費用のバランスの考え方と、葛飾区・東京都の蓄電池助成を差し引いた実質負担の見方を整理します。",
+    "葛飾区で家庭用蓄電池を付ける費用（価格）は、容量（kWh）・全負荷か特定負荷か・ハイブリッド型か単機能型か・工事条件で決まります。容量と費用のバランスの考え方と、葛飾区・東京都の蓄電池助成を差し引いた実質負担の見方を整理します。",
   path: entry.path,
-  keywords: ["蓄電池 費用", "家庭用蓄電池 価格 容量", "蓄電池 補助金 葛飾区", "蓄電池 kWh 費用"],
+  keywords: ["葛飾区 蓄電池 費用", "葛飾区 蓄電池 価格", "蓄電池 費用", "家庭用蓄電池 価格 容量", "蓄電池 補助金 葛飾区", "蓄電池 kWh 費用"],
   type: "article",
   modifiedTime: entry.updatedAt,
 });
@@ -157,6 +159,7 @@ export default function Page() {
       cta={{
         title: "わが家に合う容量と、差し引ける助成額を整理します。",
         body: "夜間の電気の使い方と太陽光の余剰から容量の候補を出し、葛飾区・東京都の想定助成額を別紙でお渡しします。現地調査・見積もりは無料です。",
+        primary: INTENT_CTA.cost,
       }}
     />
   );

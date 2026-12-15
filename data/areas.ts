@@ -185,7 +185,8 @@ export function areaPageTitle(a: Area): string {
   const cx = contractorFor(a.slug);
   if (cx) return cx.title;
   const ward = wardPrograms.find((w) => w.slug === a.slug);
-  return ward ? ward.title : `${a.name}の太陽光発電・蓄電池業者｜現地調査・補助金申請・施工の相談`;
+  // 「見積もり」は検索される語（葛飾区 太陽光 見積もり）。現地調査とお見積もりが無料なのは事実シートで確認済み
+  return ward ? ward.title : `${a.name}の太陽光発電・蓄電池業者｜無料見積もり・補助金申請・施工の相談`;
 }
 
 /** リンクに出す短い名前 */

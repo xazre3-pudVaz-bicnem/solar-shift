@@ -19,6 +19,7 @@ import { changeLogFor } from "@/data/subsidies/changelog";
 import { Callout } from "@/components/ui/Callout";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
+import { INTENT_CTA } from "@/lib/cta";
 import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -257,6 +258,7 @@ export default async function TokyoSubsidyPage() {
       <CtaSection
         title="SII登録機器の確認から事前申込まで、順番を整理します。"
         body="東京都の助成は機器の登録要件と事前申込のタイミングが重要です。葛飾区の制度とあわせて、申請スケジュールを組み立てます。相談・見積もりは無料です。"
+        primary={INTENT_CTA.subsidy}
       />
 
       <JsonLd data={graph(...supervisorReviewSchemas({ path: PATH, lastReviewed: S.lastVerified }), articleSchema({ path: PATH, title: "東京都の太陽光・蓄電池補助金（令和8年度）", description: metadata.description as string, datePublished: "2026-10-01", dateModified: UPDATED, section: "補助金", sources: [tokyoSolarProgram, tokyoBatteryProgram].map((p) => ({ name: p.sourceName, url: p.sourceUrl })) }))} />
