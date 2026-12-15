@@ -3,7 +3,7 @@ import Link from "next/link";
 import { secondaryAreas, areaPageLabel } from "@/data/areas";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
-import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, nationalPrograms, allSubsidies, getSubsidy, statusLabel, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
+import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, nationalPrograms, allSubsidies, getSubsidy, statusLabel, KATSUSHIKA_SUBSIDY_LINK_LABEL, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { combination } from "@/data/subsidies/combination";
 import { KATSUSHIKA_PRE_CONSULTATION_WEEKS } from "@/data/subsidies/katsushika-details";
 import { faqsByIds } from "@/data/faq";
@@ -57,7 +57,7 @@ const tsn = s("tokyo-solar-new");
 const tb = s("tokyo-battery");
 const kv = s("katsushika-v2h");
 
-const DESCRIPTION = `太陽光・蓄電池の補助金は、葛飾区・東京都・国のどれが使えるか。葛飾区の住宅なら中心は区と都の2つです。住まいの条件ごとの振り分け、申請の順番、併用の決まりを、公式資料で整理しました（${formatDateJa(siteConfig.subsidyInfoDate)}時点）。`;
+const DESCRIPTION = `太陽光・蓄電池の補助金は、葛飾区・東京都・国のどれが使えるか。葛飾区の住宅なら中心は区と都の2つです。住まいの条件ごとの振り分け、申請の順番、併用の決まりを、公式資料で整理しました（${formatDateJa(SUBSIDY_INFO_DATE)}時点）。`;
 
 export const metadata: Metadata = buildMetadata({
   title: TITLE,
@@ -169,16 +169,16 @@ export default async function SubsidyIndexPage() {
             <span className="mt-1 block text-[0.62em] leading-[1.5] text-ink-2">葛飾区・東京都・国の3つの制度の選び方と、申請の順番（2026年度）</span>
           </>
         }
-        lead={`葛飾区の家なら、太陽光・蓄電池で使える補助金の中心は、葛飾区の「${katsushikaProgram.programName.replace("（個人住宅用）", "")}」と、東京都（クール・ネット東京）の助成の2つです。国の家庭用蓄電池とV2Hの補助金は、${formatDateJa(siteConfig.subsidyInfoDate)}時点で受付を終えています。下の「どれが使える？」から、わが家に当てはまる制度のページへ進んでください。`}
+        lead={`葛飾区の家なら、太陽光・蓄電池で使える補助金の中心は、葛飾区の「${katsushikaProgram.programName.replace("（個人住宅用）", "")}」と、東京都（クール・ネット東京）の助成の2つです。国の家庭用蓄電池とV2Hの補助金は、${formatDateJa(SUBSIDY_INFO_DATE)}時点で受付を終えています。下の「どれが使える？」から、わが家に当てはまる制度のページへ進んでください。`}
         image={images.peopleStaffOk}
       >
-        <LastUpdated updatedAt={UPDATED} publishedAt={siteConfig.publishedAt} showPublished verifiedAt={siteConfig.subsidyInfoDate} className="mt-5" />
+        <LastUpdated updatedAt={UPDATED} publishedAt={siteConfig.publishedAt} showPublished verifiedAt={SUBSIDY_INFO_DATE} className="mt-5" />
       </PageHeader>
 
       <Container className="py-10 sm:py-14">
         <div className="mx-auto max-w-5xl">
           <KeyPoints
-            conclusion={`葛飾区の住宅で検討の中心になるのは、葛飾区の「${katsushikaProgram.programName.replace("（個人住宅用）", "")}」と、東京都（クール・ネット東京）の家庭向け助成の2つです。国の家庭用蓄電池とV2Hの補助金は、${formatDateJa(siteConfig.subsidyInfoDate)}時点で受付を終了しています。区と都は併用できますが、合計は助成対象経費が上限です。`}
+            conclusion={`葛飾区の住宅で検討の中心になるのは、葛飾区の「${katsushikaProgram.programName.replace("（個人住宅用）", "")}」と、東京都（クール・ネット東京）の家庭向け助成の2つです。国の家庭用蓄電池とV2Hの補助金は、${formatDateJa(SUBSIDY_INFO_DATE)}時点で受付を終了しています。区と都は併用できますが、合計は助成対象経費が上限です。`}
             points={[
               `葛飾区：太陽光${ks.amount}（${ks.maxAmount}）、蓄電池${kb.amount}（${kb.maxAmount}）、併設加算${ka.amount}`,
               `東京都：太陽光は既存住宅が${tse.amount}、新築住宅が${tsn.amount}。蓄電池は${tb.amount.split("（")[0]}`,
@@ -368,7 +368,7 @@ export default async function SubsidyIndexPage() {
 
       <JsonLd
         data={graph(
-          ...supervisorReviewSchemas({ path: PATH, lastReviewed: siteConfig.subsidyInfoDate }),
+          ...supervisorReviewSchemas({ path: PATH, lastReviewed: SUBSIDY_INFO_DATE }),
           articleSchema({
             path: PATH,
             title: TITLE,

@@ -3,6 +3,7 @@ import { CHAT_LIMITS, type ChatLink, type ChatReply, type ChatRequest, type Chat
 import { getFaq, getScripted, matchFaq, matchScripted, matchSmallTalk, nextSuggestions, suggestionLabel, INITIAL_SUGGESTIONS } from "./scripted";
 import { checkReply } from "./guard";
 import { chatLinkTargets } from "./prompt";
+import { SUBSIDY_INFO_DATE } from "../../data/subsidies";
 
 /**
  * チャットの応答を組み立てる（サーバー専用・副作用なし）。
@@ -123,7 +124,7 @@ function withTelLink(reply: string, links: ChatLink[]): ChatLink[] {
 function ensureDisclaimer(answer: string): string {
   const mentionsMoney = /(補助|助成)/.test(answer) && /[\d０-９.]+\s*万?円/.test(answer);
   if (!mentionsMoney || /時点/.test(answer)) return answer;
-  return `${answer}\n\n※ ${dateJa(siteConfig.subsidyInfoDate)}時点の公式情報にもとづく参考情報です。実際の対象可否・助成額は住宅条件・機器・申請時期で異なります。最新情報は公式サイトでご確認ください。`;
+  return `${answer}\n\n※ ${dateJa(SUBSIDY_INFO_DATE)}時点の公式情報にもとづく参考情報です。実際の対象可否・助成額は住宅条件・機器・申請時期で異なります。最新情報は公式サイトでご確認ください。`;
 }
 
 function fromFaq(id: string): ChatReply | null {

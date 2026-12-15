@@ -30,6 +30,8 @@
     "blog:facts-selftest": "tsx scripts/blog-facts-subset-selftest.ts",
     "blog:season-selftest": "tsx --test scripts/season-guard.test.ts",
     "facts:audit": "tsx scripts/facts-audit.ts",
+    "subsidies:watch": "tsx scripts/subsidy-watch.ts",
+    "subsidies:watch:selftest": "tsx scripts/subsidy-watch.ts --selftest",
     "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {

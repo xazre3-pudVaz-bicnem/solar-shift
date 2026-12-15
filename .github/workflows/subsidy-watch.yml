@@ -1,0 +1,38 @@
+name: 補助金の公式ページの見張り（新年度・金額・受付終了）
+
+# 葛飾区（かつしかエコ助成金）と東京都（太陽光・蓄電池）の公式ページを週2回読み、
+# 新しい年度のページ・金額の表記の変化・受付の終了・葛飾区のページの更新日の変化に気づいたら失敗にする。
+# 失敗すると GitHub からメールが届く。公式ページを読んで data/subsidies と docs/VERIFIED_FACTS.md を直す（docs/seo-playbook.md の5）。
+# 手元では：npm run subsidies:watch
+
+on:
+  schedule:
+    - cron: "50 0 * * 1,4" # 毎週月曜・木曜 9:50（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: subsidy-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: 取り出しの決まりを確かめる
+        run: npm run subsidies:watch:selftest
+
+      - name: 公式ページを読む
+        run: npm run subsidies:watch

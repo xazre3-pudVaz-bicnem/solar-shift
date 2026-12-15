@@ -1,12 +1,12 @@
-import { siteConfig } from "@/lib/site";
 import { formatDateJa } from "@/lib/seo";
+import { SUBSIDY_INFO_DATE } from "@/data/subsidies";
 
 /**
  * 補助金・費用情報の免責。補助金に触れる全ページで使う。
- * 基準日は siteConfig.subsidyInfoDate（制度更新時に data/subsidies と一緒に更新する）。
+ * 基準日は SUBSIDY_INFO_DATE（制度更新時に data/subsidies と一緒に更新する）。
  */
 export function SubsidyDisclaimer({ className = "", dateOverride }: { className?: string; dateOverride?: string }) {
-  const date = dateOverride ?? siteConfig.subsidyInfoDate;
+  const date = dateOverride ?? SUBSIDY_INFO_DATE;
   return (
     <div className={`rounded-2xl border border-line bg-white px-5 py-4 text-left text-[13px] leading-[1.8] text-ink-2 ${className}`}>
       <p className="flex items-center gap-2 font-bold text-navy-900">

@@ -3,7 +3,6 @@ import { RelatedArticles } from "@/components/blog/RelatedArticles";
 import { OpenChatButton } from "@/components/chat/OpenChatButton";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
-import { siteConfig } from "@/lib/site";
 import { faqs, faqCategoryLabel, type FaqCategory } from "@/data/faq";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -15,6 +14,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, faqSchema, webPageSchema } from "@/lib/schema";
 import { images } from "@/data/images";
 import { routeUpdatedAt } from "@/lib/routes";
+import { SUBSIDY_INFO_DATE } from "@/data/subsidies";
 
 const PATH = "/faq";
 const DESC =
@@ -43,7 +43,7 @@ export default async function FaqPage() {
         lead="補助金・費用・設備・工事・サービスについて、確認できる事実の範囲でお答えします。制度に関する回答は公式情報の確認日を基準にしています。"
         image={images.peopleStaffPoint3}
       >
-        <LastUpdated updatedAt={routeUpdatedAt(PATH)} verifiedAt={siteConfig.subsidyInfoDate} className="mt-5" />
+        <LastUpdated updatedAt={routeUpdatedAt(PATH)} verifiedAt={SUBSIDY_INFO_DATE} className="mt-5" />
       </PageHeader>
       <Container className="py-10 sm:py-14">
         <nav aria-label="カテゴリ" className="flex flex-wrap gap-2">

@@ -16,6 +16,7 @@ import { areasWithPage } from "../../data/areas";
 import { sources as sourceRegistry } from "../../data/sources";
 import { seasonOf, inSeason } from "./season-guard";
 import { UsageMeter, rejectedRequest, rethrowUsageLimit, supportsAdaptive, type ApiUsage, type ModelFallback } from "./usage";
+import { SUBSIDY_INFO_DATE } from "../../data/subsidies";
 
 /**
  * ブログ記事の自動生成（共通コア）。
@@ -294,7 +295,7 @@ ${facts}
 - 記事の書き方そのものについての断り（「この記事では推測しません」「事実シートによると」「書かれていることだけをお伝えします」など）を本文に書かない。「事実シート」という言葉は、読者には見えない内部の資料の名前なので、使わない。
 - 書き終えたら、誤字・脱字が無いかを読み返す。
 - 数値を扱う箇所では Markdown の表を1つ以上使う。
-- 補助金・制度の数値には「${formatDateJa(siteConfig.subsidyInfoDate)}時点の葛飾区の公式情報」のように、時点と出典元を添える。
+- 補助金・制度の数値には「${formatDateJa(SUBSIDY_INFO_DATE)}時点の葛飾区の公式情報」のように、時点と出典元を添える。
 - 制度に触れる記事では「最新情報は公式サイトでご確認ください」と必ず書く。
 - 区と都の助成額は別々に示し、合計額は書かない。併用に触れるときは「葛飾区の案内では、国や都の補助制度との併用も可能。ただし、補助金の合計が助成対象経費を上回る場合は、上回る額が減額される」と書く。
 - 大げさな広告表現（究極・最安・No.1・トップクラス・必ず・絶対）は禁止。
@@ -430,7 +431,7 @@ function buildReviewPrompt(article: GeneratedArticle): string {
   事実シートの該当の節に書かれている範囲だけを supported にする。条件を省いて広げた文や、読者の個別の事情に当てはめて
   「あなたは申告しなくてよい」「この契約はクーリング・オフできます」のように言い切る文は、supported を false にする
   （2026-12-07 から、人が題材を選ばずに公開するため、税・法律の記事も、ほかの記事と同じく、ここで確かめる）
-- 「${formatDateJa(siteConfig.subsidyInfoDate)}時点の公式情報」のように、情報の時点と出どころを示すだけの言い回しは、主張として取り出さない
+- 「${formatDateJa(SUBSIDY_INFO_DATE)}時点の公式情報」のように、情報の時点と出どころを示すだけの言い回しは、主張として取り出さない
 - 判定しなくてよいもの：読者への呼びかけ、「見積もりで確認しましょう」のような助言、
   「機種によって異なる」という書き方、屋根や電気の使い方によって変わるという一般的な注意
 

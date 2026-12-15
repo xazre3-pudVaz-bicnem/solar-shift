@@ -202,7 +202,7 @@ export default async function NationalSubsidyPage() {
         primary={INTENT_CTA.subsidy}
       />
 
-      <JsonLd data={graph(...supervisorReviewSchemas({ path: PATH }), articleSchema({ path: PATH, title: "国の太陽光・蓄電池関連補助制度の現状（2026年度）", description: metadata.description as string, datePublished: "2026-10-01", dateModified: siteConfig.subsidyInfoDate, section: "補助金", sources: nationalPrograms.map((p) => ({ name: p.sourceName, url: p.sourceUrl })) }))} />
+      <JsonLd data={graph(...supervisorReviewSchemas({ path: PATH }), articleSchema({ path: PATH, title: "国の太陽光・蓄電池関連補助制度の現状（2026年度）", description: metadata.description as string, datePublished: "2026-10-01", dateModified: routeUpdatedAt(PATH), section: "補助金", sources: nationalPrograms.map((p) => ({ name: p.sourceName, url: p.sourceUrl })) }))} />
     </>
   );
 }

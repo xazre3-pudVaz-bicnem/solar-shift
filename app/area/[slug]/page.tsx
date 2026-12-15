@@ -13,7 +13,7 @@ import { getWardProgram, contractorFor } from "@/data/ward-programs";
 import { NeighborAreaPage } from "@/components/area/NeighborAreaPage";
 import { ServiceLinksText } from "@/components/area/ServiceLinksText";
 import { PublicSolarFigure } from "@/components/area/PublicSolarFigure";
-import { getSubsidy, subsidySources } from "@/data/subsidies";
+import { getSubsidy, subsidySources, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { KATSUSHIKA_PRE_CONSULTATION_WEEKS } from "@/data/subsidies/katsushika-details";
 import { sources as verified } from "@/data/sources";
 import { headline } from "@/lib/subsidy-headline";
@@ -127,7 +127,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
 
   const mainTowns = page.mainTowns ?? [];
   const pageSources = [
-    ...page.officialLinks.map((l) => ({ name: l.name, url: l.url, verifiedAt: siteConfig.subsidyInfoDate })),
+    ...page.officialLinks.map((l) => ({ name: l.name, url: l.url, verifiedAt: SUBSIDY_INFO_DATE })),
     verified.katsushikaGuide,
     verified.katsushikaEcoIndex,
     verified.katsushikaPublicSolar,

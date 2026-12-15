@@ -10,9 +10,10 @@ import { siteConfig } from "../lib/site";
 import { formatDateJa } from "../lib/seo";
 import { KATSUSHIKA_SUBSIDY_LINK_LABEL, getSubsidy } from "./subsidies";
 import { katsushikaNextFiscalYear } from "./subsidies/katsushika-details";
+import { SUBSIDY_INFO_DATE } from "./subsidies";
 
 /** 補助金・制度の情報の基準日（公式情報を確かめた日）。答えの中の「◯時点」に使う */
-const INFO_DATE = formatDateJa(siteConfig.subsidyInfoDate);
+const INFO_DATE = formatDateJa(SUBSIDY_INFO_DATE);
 /** 葛飾区の申込期間（データから。「2026年4月1日〜2027年3月31日（必着）」） */
 const KATSUSHIKA_PERIOD = getSubsidy("katsushika-solar")?.applicationPeriod ?? "";
 

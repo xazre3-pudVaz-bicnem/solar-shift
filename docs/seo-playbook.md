@@ -54,6 +54,10 @@
 
 URL は作り直さない。`/subsidy/katsushika`・`/subsidy/tokyo`・`/subsidy/national` を、新しい年度の柱として使い続ける。
 
+**気づき方**：`.github/workflows/subsidy-watch.yml`（`npm run subsidies:watch`）が週2回（月・木 9:50）、葛飾区と東京都の公式ページを読む。東京都の `/r9/` のページの公開、葛飾区の一覧への令和9年度の案内、金額の表記の変化、受付の終了、葛飾区のページの更新日の変化のどれかで失敗し、GitHub からメールが届く。届いたら下の手順で直す（直したら、`scripts/subsidy-watch.ts` の `EXPECTED_UPDATED` も新しい更新日にする）。
+
+画面の「○月○日時点」は、すべて `data/subsidies` の `SUBSIDY_INFO_DATE`（葛飾区と東京都の制度の `lastVerified` のうち最も古い日）から出る。確認日を手で書いた値は置かない（2026-12-15 まで `lib/site.ts` の `subsidyInfoDate` があり、「11月4日時点」と「12月14日」が混ざっていた）。
+
 1. 公式の新しい年度の案内・手引き・要綱を開いて確かめる（出ていないうちは、何も変えない。予想の数字は書かない）
 2. `docs/VERIFIED_FACTS.md` に新しい年度の節を、出典つきで足す（前の年度の節は残す）
 3. `data/subsidies/*.ts` を新しい年度の内容にする（`fiscalYear`・金額・`applicationStart`・`applicationEnd`・`preApplicationDays`・`officialPdfUrl`・`validUntil`・`lastVerified`）。`data/sources.ts` の出典も新しい資料にする
@@ -86,7 +90,7 @@ GA4 は 2026-11-16 に入れた。測定 ID は環境変数 `NEXT_PUBLIC_GA_ID`�
 - ページに無い内容の構造化データ（FAQ を大量に作るなど）
 - 隠しテキスト、キーワードの詰め込み、リンクの購入
 - 「絶対お得」「必ず元が取れる」「電気代0円」「必ず補助金」「地域No.1」「最安」「施工実績○件」など、根拠の無い言い切り（`npm run seo:audit` が本文を見ている）
-- 区と都の補助金の合算額の表示
+- 見積もりの金額が無いところでの、区と都の補助金の合算額の表示（合計は助成対象経費が上限で、見積もりの金額で変わる。金額を入れてもらう試算と、施主が出した料金のモデルだけは、上限を当てた計算で補助金を引いた額を出す。2026-12-15 の指示書）
 - llms.txt などを、順位の施策として扱う（置いてあるのは補助的なもの）
 
 ## 8. 表示の速さで気をつけること（2026-11-18 に計測して分かったこと）

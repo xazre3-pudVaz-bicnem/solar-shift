@@ -11,6 +11,7 @@ import { graph, organizationSchema, localBusinessSchema, websiteSchema, brandSch
 import { siteConfig } from "@/lib/site";
 import { SITE_URL, IS_PUBLIC, formatDateJa, gaMeasurementId } from "@/lib/seo";
 import { gaSnippet } from "@/lib/ga-snippet";
+import { SUBSIDY_INFO_DATE } from "@/data/subsidies";
 
 export const metadata: Metadata = {
   metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
@@ -88,7 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         */}
         <main id="main">{children}</main>
         <Footer />
-        <FloatingDock infoDate={formatDateJa(siteConfig.subsidyInfoDate)} />
+        <FloatingDock infoDate={formatDateJa(SUBSIDY_INFO_DATE)} />
         <RevealObserver />
         {gaId && <script dangerouslySetInnerHTML={{ __html: gaSnippet(gaId) }} />}
         {gaId && <ContactEvents />}
