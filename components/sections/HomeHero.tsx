@@ -54,13 +54,16 @@ export function HomeHero({ facts, infoDate }: { facts: HeroFact[]; infoDate: str
       <Container size="wide" className="relative grid items-center gap-12 pt-10 pb-10 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pt-16 lg:pb-12">
         <div>
           {/*
-            h1 は「検索語のラベル」（地域名とサービス名）だけにする。ページの主題と、title の内容がそのまま対応する。
+            h1 は「検索語のラベル」（地域名・サービス名・屋号）だけにする。ページの主題と、title の内容がそのまま対応する（施主の指示書 2026-12-15 §1）。
+            スマホの幅（〜430px 前後）では収まらないので、「…設置なら」と「SOLAR SHIFT」の間でだけ折り返す（語の途中で折り返さない）。
+            2行になったときは、吹き出しの角を丸めすぎない。
             大きなキャッチコピーは、見た目を変えずに段落にする（h1 の基本の書体・色・折り返しを、ここに同じく指定）。
           */}
           <h1 className="text-navy-900">
             <span className="enter-rise flex">
-              <span className="relative inline-block rounded-full bg-orange-500 px-5 py-1.5 font-heading text-[14px] leading-[1.9] font-bold tracking-normal text-navy-900 shadow-sm after:absolute after:top-full after:left-7 after:border-x-[7px] after:border-t-[8px] after:border-x-transparent after:border-t-orange-500 after:content-[''] min-[400px]:text-[15px]">
-                葛飾区の太陽光発電・蓄電池・補助金サポート
+              <span className="relative inline-block rounded-[22px] bg-orange-500 px-5 py-1.5 font-heading text-[14px] leading-[1.9] font-bold tracking-normal text-navy-900 shadow-sm after:absolute after:top-full after:left-7 after:border-x-[7px] after:border-t-[8px] after:border-x-transparent after:border-t-orange-500 after:content-[''] min-[400px]:text-[15px] sm:rounded-full">
+                <span className="inline-block">葛飾区の太陽光発電・蓄電池の設置なら</span>
+                <span className="inline-block font-en tracking-wide">SOLAR SHIFT</span>
               </span>
             </span>
           </h1>
