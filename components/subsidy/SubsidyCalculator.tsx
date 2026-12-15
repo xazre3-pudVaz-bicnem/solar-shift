@@ -45,7 +45,7 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
   const [batteryCost, setBatteryCost] = useState<string>("");
   const [v2hCost, setV2hCost] = useState<string>("");
 
-  // GA4：条件を初めて変えたら simulation_start、そのあと結果（棒グラフ）が画面に出た状態で落ち着いたら simulation_complete
+  // GA4：条件を初めて変えたら simulation_start（「条件をリセット」だけでは送らない）、そのあと結果（棒グラフ）が画面に出た状態で落ち着いたら simulation_complete
   // （lib/use-result-seen.ts：グラフの30%以上が見えていて、タブが表示されたまま、最後に条件を変えてから1.2秒）。
   // どちらも、ページを開いている間に1回だけ。送るのは選んだ条件の種類だけ（金額や入力した経費は送らない）。docs/analytics.md
   const [changes, setChanges] = useState(0);
@@ -172,7 +172,9 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
             setInput(DEFAULT);
             setBatteryCost("");
             setV2hCost("");
-            markChange(DEFAULT);
+            // リセットを押しただけでは、使い始めたことにしない（simulation_start を送らない。回収年数の試算と同じ）。
+            // 使い始めたあとのリセットは、条件を変えたのと同じく「結果を見た」の判定を数え直す
+            if (started.current) setChanges((n) => n + 1);
           }}
           className="min-h-11 px-1 text-[14px] text-ink-2 underline underline-offset-4"
         >
