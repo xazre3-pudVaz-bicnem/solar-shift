@@ -115,10 +115,13 @@ export function ContactForm({ fallbackEmail, tel = "", telDisplay = "" }: { fall
     }
     setStatus("sending");
     try {
+      // 入口（どのページのどこからお問い合わせページに来たか。GA4 の link_page・link_location と同じ値）も送る。
+      // メールの本文にだけ書き、問い合わせのあと（有効だったか・現地調査・成約）をページごとに数えるのに使う（docs/seo-growth/13-tracking.md）
+      const entry = contactEntry();
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, entryPage: entry.link_page, entryLocation: entry.link_location }),
       });
       if (res.status === 503) {
         setStatus("unconfigured");

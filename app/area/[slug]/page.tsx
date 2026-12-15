@@ -305,6 +305,14 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
               <Link href="/blog/katsushika-solar-contractor-checkpoints" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
                 太陽光業者の比べ方（4つの確認点）
               </Link>
+              {area.slug === "katsushika" && (
+                <>
+                  、区の名前を出す勧誘への注意は
+                  <Link href="/blog/katsushika-solar-door-to-door-sales-warning" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
+                    区が呼びかけていること
+                  </Link>
+                </>
+              )}
               にまとめています。
             </p>
           </section>

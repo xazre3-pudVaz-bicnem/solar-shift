@@ -84,6 +84,26 @@ const post = async (payload: unknown) => {
   ok(r.status === 200 && sent.length === 1, "ご相談内容が空でも送れる（任意）", `status=${r.status} sent=${sent.length}`);
   ok(Boolean(sent[0]?.body.text.includes("（記入なし）") && sent[0].body.text.includes(valid.topic)), "そのときの本文に「（記入なし）」と相談の種類", sent[0]?.body.text);
 
+  // ── 3c. 入口のページ（2026-12-15）。本文の最後に書く。形が合わなくても送信は止めない
+  const entryOf = (text: string | undefined) => text?.match(/入口のページ: (.*)/)?.[1] ?? "(なし)";
+  sent.length = 0;
+  r = await post({ ...valid, entryPage: "/guide/solar-cost", entryLocation: "cost" });
+  ok(r.status === 200 && entryOf(sent[0]?.body.text) === "/guide/solar-cost（cost）", "入口のページと場所を、本文に書く", entryOf(sent[0]?.body.text));
+  ok(Boolean(sent[0]?.body.text.trimEnd().endsWith("そのページのどこで押したか）")), "入口は本文の最後（お客様の内容が先）");
+  sent.length = 0;
+  r = await post({ ...valid, entryPage: "/contact", entryLocation: "direct" });
+  ok(r.status === 200 && entryOf(sent[0]?.body.text).startsWith("直接"), "直接来たときは「直接」", entryOf(sent[0]?.body.text));
+  sent.length = 0;
+  r = await post(valid);
+  ok(r.status === 200 && entryOf(sent[0]?.body.text) === "不明", "入口が無いときは「不明」で、送信は止めない", `status=${r.status} ${entryOf(sent[0]?.body.text)}`);
+  for (const [page, location] of [["javascript:alert(1)", "cta"], ["https://example.com/x", "cta"], ["//example.com", "cta"], ["/a/../b", "cta"], ["/blog/<script>", "cta"], [{ x: 1 }, "cta"], ["/ok", "BAD LOCATION\n"]] as const) {
+    sent.length = 0;
+    r = await post({ ...valid, entryPage: page, entryLocation: location });
+    const got = entryOf(sent[0]?.body.text);
+    const expected = page === "/ok" ? "/ok" : "不明";
+    ok(r.status === 200 && sent.length === 1 && got === expected, `おかしな入口（${JSON.stringify(page)}・${JSON.stringify(location)}）は「${expected}」にして送る`, `status=${r.status} got=${got}`);
+  }
+
   // ── 4. 環境変数で上書き
   sent.length = 0;
   process.env.CONTACT_EMAIL_FROM = "SOLAR SHIFT <form@solarshift.jp>";
