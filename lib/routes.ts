@@ -20,9 +20,9 @@ export interface StaticRoute {
 }
 
 export const STATIC_ROUTES: StaticRoute[] = [
-  { path: "/", priority: 1.0, changeFrequency: "weekly", ogTitle: "葛飾区の太陽光発電・蓄電池ならSOLAR SHIFT｜設置工事・補助金・無料見積もり", updatedAt: "2026-12-15" },
+  { path: "/", priority: 1.0, changeFrequency: "weekly", ogTitle: "葛飾区の太陽光発電・蓄電池ならSOLAR SHIFT｜設置・補助金・無料見積もり", updatedAt: "2026-12-15" },
   { path: "/subsidy", priority: 0.9, changeFrequency: "weekly", ogTitle: "太陽光・蓄電池の補助金はどれが使える？｜葛飾区・東京都・国の選び方", updatedAt: "2026-11-16" },
-  { path: "/subsidy/katsushika", priority: 1.0, changeFrequency: "weekly", ogTitle: "葛飾区の太陽光・蓄電池補助金｜かつしかエコ助成金の金額・条件・申請", updatedAt: "2026-12-15" },
+  { path: "/subsidy/katsushika", priority: 1.0, changeFrequency: "weekly", ogTitle: "葛飾区の太陽光・蓄電池補助金｜かつしかエコ助成金の金額・条件・申請", updatedAt: "2026-12-18" },
   { path: "/subsidy/tokyo", priority: 0.9, changeFrequency: "weekly", ogTitle: "東京都の太陽光・蓄電池補助金｜クール・ネット東京の家庭向け助成", updatedAt: "2026-11-04" },
   { path: "/subsidy/national", priority: 0.7, changeFrequency: "weekly", ogTitle: "国の太陽光・蓄電池補助金｜DR補助金・CEV補助金・みらいエコ住宅の現状", updatedAt: "2026-11-04" },
   { path: "/simulation", priority: 0.9, changeFrequency: "weekly", ogTitle: "東京都の蓄電池・太陽光 補助金シミュレーション｜葛飾区の助成額も試算", updatedAt: "2026-12-14" },

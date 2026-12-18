@@ -49,8 +49,9 @@ import { routeUpdatedAt } from "@/lib/routes";
 // 題名は、施主の指示書（2026-12-15）§1 の文言。設置を頼む先を探す人（商用の検索意図）に向ける。
 // それまでの題名（2026-12-14 P0-3）は「葛飾区の太陽光・蓄電池｜補助金2026の金額と申請サポート｜SOLAR SHIFT」。
 // 補助金の金額・条件の検索は /subsidy/katsushika が正本（data/seo/keyword-map.ts）。制度の名前と年度は /subsidy/katsushika と同じにする
+// 2026-12-18：指示書の文言の「設置工事」を「設置」に縮めた（幅73 → 69。このサイトの目安の70以内。docs/seo-growth/05-site-structure.md の3節の候補）
 export const metadata: Metadata = buildMetadata({
-  title: "葛飾区の太陽光発電・蓄電池ならSOLAR SHIFT｜設置工事・補助金・無料見積もり",
+  title: "葛飾区の太陽光発電・蓄電池ならSOLAR SHIFT｜設置・補助金・無料見積もり",
   description:
     "葛飾区の太陽光発電・蓄電池の設置工事と、補助金の申請サポート。かつしかエコ助成金と東京都の補助金の2026年度の金額・条件を整理し、導入モデルごとの想定額も確かめられます。現地調査・見積もりは無料です。",
   path: "/",

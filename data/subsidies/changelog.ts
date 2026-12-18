@@ -24,6 +24,19 @@ export interface ChangeLogEntry {
 
 export const subsidyChangeLog: ChangeLogEntry[] = [
   {
+    date: "2026-12-18",
+    area: "katsushika",
+    kind: "掲載の更新",
+    text: "家を新築するときの補助金（ZEH）：東京ゼロエミ住宅の申請の方法を「2026年6月1日から原則として電子申請」に更新し、2026年10月1日以降に設計確認審査を申請する場合の蓄電池の要件（SII の登録済製品）を追加。国の戸建ZEH支援事業は、単年度事業の公募が2026年12月11日 17:00 で終わったことを反映",
+    source: { name: sources.tokyoZeroEmiR8.name, url: sources.tokyoZeroEmiR8.url },
+  },
+  {
+    date: "2026-12-18",
+    area: "katsushika",
+    kind: "公式情報の再確認",
+    text: "家を新築するときの補助金（葛飾区の高断熱住宅・東京ゼロエミ住宅・国の戸建ZEH支援事業・みらいエコ住宅2026事業の新築）を、公式ページと公式資料で確かめ直した。助成額の変更はなし",
+  },
+  {
     date: "2026-12-15",
     area: "katsushika",
     kind: "掲載の更新",
