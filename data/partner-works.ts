@@ -5,6 +5,7 @@ import type { ImageKey } from "@/data/images";
  *
  * 2026-12-14 に運営者から：提携の施工店の写真と施工事例を、SOLAR SHIFT でも使ってよい
  * （SOLAR SHIFT の工事は、提携の施工店に入ってもらっている）。施工店の名前は、SOLAR SHIFT では使わない。
+ * 2026-12-18 に運営者から：「同じ写真を複数サイトに使ってよい」「施工写真は共有して」。コロナのエコキュートの交換を足した（並びは新しい順）。
  *
  * - SOLAR SHIFT の施工事例（data/works.ts。太陽光・蓄電池のお客様の事例）とは分けて持つ。
  *   出すのは、施工事例の一覧（/works）の別の区画と、オール電化のガイド（/guide/all-electric）だけ。
@@ -25,6 +26,12 @@ export type PartnerWork = {
 };
 
 export const partnerEcocuteWorks: PartnerWork[] = [
+  {
+    id: "corona",
+    title: "コロナのエコキュートの交換",
+    text: "マンションのベランダにあったコロナのエコキュートを、コロナの新しい機器に取り替えました。貯湯ユニットとヒートポンプユニットは、前と同じ並びに置いています。",
+    image: "partnerEcocuteCorona",
+  },
   {
     id: "two-units",
     title: "並んだエコキュートの同時交換",

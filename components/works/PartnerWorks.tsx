@@ -22,13 +22,13 @@ export function PartnerWorksSection({ className = "" }: { className?: string }) 
         title="提携の施工店によるエコキュートの交換"
         lead="SOLAR SHIFT の工事を担当している提携の施工店が、エコキュートを交換した現場の写真です。太陽光発電・蓄電池の事例ではありません。オール電化のお住まいで、エコキュートの交換や、昼間の沸き上げとの組み合わせを考えるときの参考にしてください。"
       />
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {partnerEcocuteWorks.map((w, i) => {
           const img = images[w.image];
           return (
-            <li key={w.id} {...reveal((i % 4) * 90)}>
+            <li key={w.id} {...reveal((i % 3) * 90)}>
               <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card">
-                <Image src={img.src} alt={img.alt} width={img.width} height={img.height} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw" className="aspect-[4/3] w-full object-cover" />
+                <Image src={img.src} alt={img.alt} width={img.width} height={img.height} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" className="aspect-[4/3] w-full object-cover" />
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="text-[17px] leading-[1.55] font-black text-navy-900">{w.title}</h3>
                   <p className="mt-2 text-[14px] leading-[1.8] text-ink-2">{w.text}</p>

@@ -93,6 +93,9 @@ const MAP = [
   ["partner/ecocute-daikin-txn377afv-cover.webp", "partner/ecocute-daikin-heatpump", 1200],
   ["partner/ecocute-mitsubishi-srt-nt377-before-heater.webp", "partner/electric-heater-before", 1200],
   ["partner/ecocute-mitsubishi-srt-nt377-after-system.webp", "partner/ecocute-after-system", 1200],
+  // 2026-12-18 追加：運営者から「同じ写真を複数サイトに使ってよい」「施工写真は共有して」。同じ施工店の、コロナのエコキュートの交換の札の写真
+  //   （新しいヒートポンプユニット。施工店のシールは写っていない。拡大して確かめた）
+  ["partner/ecocute-corona-ctu-s30az2-cover.webp", "partner/ecocute-corona-heatpump", 1200],
 ];
 
 /**

@@ -182,7 +182,8 @@ scripts/             generate-blog-post.ts / blog-audit.ts / blog-selftest.ts / 
 ### 提携の施工店の写真（エコキュートの交換）
 
 - 2026-12-14 に運営者から：SOLAR SHIFT の工事は提携の施工店に入ってもらっているので、その施工店の写真と施工事例を使ってよい。施工店の名前は SOLAR SHIFT では使わない
-- `data/partner-works.ts`。エコキュートの交換の写真4件を `/works` の別の区画（`#partner`）に、電気温水器からエコキュートへの交換の前と後を `/guide/all-electric` の図に出す（`components/works/PartnerWorks.tsx`）
+- 2026-12-18 に運営者から：「同じ写真を複数サイトに使ってよい」「施工写真は共有して」。同じ施工店の、コロナのエコキュートの交換（2026-12-17）の写真を足した（5件になったので、PC では3列に並べる）
+- `data/partner-works.ts`。エコキュートの交換の写真5件を `/works` の別の区画（`#partner`）に、電気温水器からエコキュートへの交換の前と後を `/guide/all-electric` の図に出す（`components/works/PartnerWorks.tsx`）
 - 太陽光・蓄電池の事例ではないので、`data/works.ts` には入れない（TOP・エリアページ・設備のページ・事例の構造化データには出ない）。提携の施工店の施工であることを見出し・説明文・図の説明に書き、SOLAR SHIFT の施工・自社施工のように書かない（「提携施工店の施工」という札は付けない。2026-12-14 に依頼者が削除を指示）
 - 施工店の名前・連絡先は書かない。写真は、施工店のシールが写っていないものだけ。施工した地域・金額・型番や容量の数値は書かない（型番と工事の前後は、同じ運営会社の給湯器交換サイト「葛飾給湯サービス」の施工事例にある）
 - 写真のお客様が、提携先のサイト（SOLAR SHIFT）での掲載にも了承しているかは確かめていない。了承が無い写真は `data/partner-works.ts`・`data/images.ts`・`public/images/partner/` から外す

@@ -155,6 +155,8 @@ export const images = {
   partnerEcocuteDaikinHeatpump: photo("partner/ecocute-daikin-heatpump", "外壁ぎわに置いた、ダイキンのエコキュートのヒートポンプユニット", 1027, 770),
   partnerElectricHeaterBefore: photo("partner/electric-heater-before", "交換前の電気温水器。家の横の通路に置かれた、東芝の縦長のタンク", 470, 880),
   partnerEcocuteAfterSystem: photo("partner/ecocute-after-system", "交換後のエコキュート。奥に三菱電機の貯湯ユニット、手前にヒートポンプユニット", 576, 1200),
+  // 2026-12-18 追加（運営者から「施工写真は共有して」）
+  partnerEcocuteCorona: photo("partner/ecocute-corona-heatpump", "ベランダに置いた、コロナのエコキュートのヒートポンプユニット", 1200, 900),
 } as const;
 
 export type ImageKey = keyof typeof images;
