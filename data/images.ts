@@ -157,6 +157,13 @@ export const images = {
   partnerEcocuteAfterSystem: photo("partner/ecocute-after-system", "交換後のエコキュート。奥に三菱電機の貯湯ユニット、手前にヒートポンプユニット", 576, 1200),
   // 2026-12-18 追加（運営者から「施工写真は共有して」）
   partnerEcocuteCorona: photo("partner/ecocute-corona-heatpump", "ベランダに置いた、コロナのエコキュートのヒートポンプユニット", 1200, 900),
+  // 2026-12-25 追加（同じ施工店の、太陽光発電の工事とエアコンの修理）
+  partnerSolarPanels: photo("partner/solar-roof-panels", "平らな屋根の上に、枠をそろえて並んだ太陽光パネル", 1037, 778),
+  partnerSolarWiring: photo("partner/solar-roof-wiring", "パネルからの配線を白い管に通し、屋根の上に置いた台で支えているところ", 1010, 758),
+  partnerSolarPowerConditioner: photo("partner/solar-power-conditioner", "屋外の壁に取り付けたパワーコンディショナ。下から白い管が出ている", 888, 666),
+  partnerSolarSwitchboardWiring: photo("partner/solar-switchboard-wiring", "盤の中のブレーカーと自動切替開閉器に、配線をつないでいるところ", 1190, 893),
+  partnerSolarSwitchboardAfter: photo("partner/solar-switchboard-after", "白いふたを付けて仕上げた、室内の盤", 1000, 750),
+  partnerAirconPipe: photo("partner/aircon-pipe-flare", "室外機の横で、先をラッパの形に広げた2本の銅の配管", 1200, 900),
 } as const;
 
 export type ImageKey = keyof typeof images;

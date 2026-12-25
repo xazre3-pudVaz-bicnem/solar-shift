@@ -1,7 +1,7 @@
 import type { ImageKey } from "@/data/images";
 
 /**
- * 提携の施工店が施工した現場（エコキュートの交換）。
+ * 提携の施工店が施工した現場（太陽光発電の工事・エコキュートの交換など）。
  *
  * 2026-12-14 に運営者から：提携の施工店の写真と施工事例を、SOLAR SHIFT でも使ってよい
  * （SOLAR SHIFT の工事は、提携の施工店に入ってもらっている）。施工店の名前は、SOLAR SHIFT では使わない。
@@ -24,6 +24,19 @@ export type PartnerWork = {
   text: string;
   image: ImageKey;
 };
+
+/**
+ * 提携の施工店の、太陽光発電の工事（同じ現場の写真）と、エアコンの修理。2026-12-25 に運営者が写真の掲載を指示。
+ * 施工地域・日付・新設か交換か・容量・蓄電池の有無は聞いていないので書かない。SOLAR SHIFT で受けた工事のようにも書かない。
+ */
+export const partnerSolarWorks: PartnerWork[] = [
+  { id: "solar-panels", title: "屋根のパネル", text: "平らな屋根に、太陽光パネルが枠をそろえて並んでいます。", image: "partnerSolarPanels" },
+  { id: "solar-wiring", title: "屋根の上の配線", text: "パネルからの配線を白い管に通し、台で支えて、屋根の面から離しています。", image: "partnerSolarWiring" },
+  { id: "solar-pcs", title: "外壁のパワーコンディショナ", text: "パネルがつくった直流の電気を、家で使える交流に変える機器です。屋外の壁に取り付けています。", image: "partnerSolarPowerConditioner" },
+  { id: "solar-board", title: "切り替えの盤の配線", text: "停電のときに電気の送り元を切り替える機器とブレーカーを、1つの盤に収めて配線しています。", image: "partnerSolarSwitchboardWiring" },
+  { id: "solar-board-after", title: "盤の仕上がり", text: "配線をつないだあと、白いふたを付けて仕上げています。", image: "partnerSolarSwitchboardAfter" },
+  { id: "aircon", title: "エアコンの配管のつなぎ直し", text: "こちらはエアコンの修理の現場です。銅の配管の先をラッパの形に広げ、つなぎ目の面をつくっています。", image: "partnerAirconPipe" },
+];
 
 export const partnerEcocuteWorks: PartnerWork[] = [
   {

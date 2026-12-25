@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { images } from "@/data/images";
-import { electricHeaterToEcocute, PARTNER_WORKS_DETAIL_URL, partnerEcocuteWorks } from "@/data/partner-works";
+import { electricHeaterToEcocute, PARTNER_WORKS_DETAIL_URL, partnerEcocuteWorks, partnerSolarWorks, type PartnerWork } from "@/data/partner-works";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { reveal } from "@/lib/reveal";
 import { Phrase } from "@/components/ui/Phrase";
@@ -15,6 +15,44 @@ import { Phrase } from "@/components/ui/Phrase";
  * SOLAR SHIFT の太陽光・蓄電池の事例とは分けて見せる。リンクで詳しいページへ送らない札にする
  * （型番と工事の前後は、同じ運営会社の給湯器交換サイトの施工事例にある）。
  */
+function PartnerCards({ items }: { items: PartnerWork[] }) {
+  return (
+    <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((w, i) => {
+        const img = images[w.image];
+        return (
+          <li key={w.id} {...reveal((i % 3) * 90)}>
+            <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card">
+              <Image src={img.src} alt={img.alt} width={img.width} height={img.height} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" className="aspect-[4/3] w-full object-cover" />
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="text-[17px] leading-[1.55] font-black text-navy-900"><Phrase>{w.title}</Phrase></h3>
+                <p className="mt-2 text-[14px] leading-[1.8] text-ink-2">{w.text}</p>
+              </div>
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** 提携の施工店の、太陽光発電の工事の写真（1つの現場）とエアコンの修理（2026-12-25）。施工事例の一覧（/works）で、エコキュートの区画の前に置く */
+export function PartnerSolarSection({ className = "" }: { className?: string }) {
+  return (
+    <section id="partner-solar" aria-labelledby="partner-solar-title" className={`scroll-mt-24 ${className}`}>
+      <SectionHeading
+        id="partner-solar-title"
+        title="提携の施工店による太陽光発電の工事"
+        lead="SOLAR SHIFT の工事を担当している提携の施工店が、太陽光発電の工事をした現場の写真です。屋根から室内の盤まで、どんな機器が付くのかをご覧ください。最後の1枚は、同じ施工店のエアコンの修理です。"
+      />
+      <PartnerCards items={partnerSolarWorks} />
+      <p className="mt-6 max-w-3xl text-[14px] leading-[1.8] text-ink-2">
+        写真は、提携の施工店が工事をした現場で撮ったものです。SOLAR SHIFT の受付でお受けした工事に限りません。お住まいの場所が分からないよう、まわりの家は写していません。
+      </p>
+    </section>
+  );
+}
+
 export function PartnerWorksSection({ className = "" }: { className?: string }) {
   return (
     <section id="partner" aria-labelledby="partner-title" className={`scroll-mt-24 ${className}`}>
@@ -23,22 +61,7 @@ export function PartnerWorksSection({ className = "" }: { className?: string }) 
         title="提携の施工店によるエコキュートの交換"
         lead="SOLAR SHIFT の工事を担当している提携の施工店が、エコキュートを交換した現場の写真です。太陽光発電・蓄電池の事例ではありません。オール電化のお住まいで、エコキュートの交換や、昼間の沸き上げとの組み合わせを考えるときの参考にしてください。"
       />
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {partnerEcocuteWorks.map((w, i) => {
-          const img = images[w.image];
-          return (
-            <li key={w.id} {...reveal((i % 3) * 90)}>
-              <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card">
-                <Image src={img.src} alt={img.alt} width={img.width} height={img.height} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" className="aspect-[4/3] w-full object-cover" />
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-[17px] leading-[1.55] font-black text-navy-900"><Phrase>{w.title}</Phrase></h3>
-                  <p className="mt-2 text-[14px] leading-[1.8] text-ink-2">{w.text}</p>
-                </div>
-              </article>
-            </li>
-          );
-        })}
-      </ul>
+      <PartnerCards items={partnerEcocuteWorks} />
       <ul className="mt-6 max-w-3xl list-disc space-y-1.5 pl-5 text-[14px] leading-[1.8] text-ink-2">
         <li>写真は、提携の施工店が工事をした現場で撮ったものです。お住まいの場所が分からないよう、まわりの家や持ち物は写していません。施工した地域と金額は載せていません。</li>
         <li>

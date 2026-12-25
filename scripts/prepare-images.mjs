@@ -96,6 +96,14 @@ const MAP = [
   // 2026-12-18 追加：運営者から「同じ写真を複数サイトに使ってよい」「施工写真は共有して」。同じ施工店の、コロナのエコキュートの交換の札の写真
   //   （新しいヒートポンプユニット。施工店のシールは写っていない。拡大して確かめた）
   ["partner/ecocute-corona-ctu-s30az2-cover.webp", "partner/ecocute-corona-heatpump", 1200],
+  // 2026-12-25 追加：運営者の指示で、同じ施工店の太陽光発電の工事とエアコンの修理の写真（元の写真から切り出す。4つ目は [左, 上, 幅, 高さ]）。
+  //   屋根の写真はご近所の家と街並みを切り落とす。銘板の写真（製造番号・二次元コード）は使わない
+  ["partner/solar-322.jpg", "partner/solar-roof-panels", 1200, [380, 330, 1037, 778]],
+  ["partner/solar-321.jpg", "partner/solar-roof-wiring", 1200, [300, 350, 1010, 758]],
+  ["partner/solar-317.jpg", "partner/solar-power-conditioner", 1200, [220, 240, 888, 666]],
+  ["partner/solar-310.jpg", "partner/solar-switchboard-wiring", 1200, [160, 100, 1190, 893]],
+  ["partner/solar-316.jpg", "partner/solar-switchboard-after", 1200, [340, 200, 1000, 750]],
+  ["partner/aircon-15.jpg", "partner/aircon-pipe-flare", 1200, [0, 700, 3024, 2268]],
 ];
 
 /**
@@ -117,7 +125,7 @@ async function knockoutWhite(pipeline) {
 
 const only = process.argv[2]; // 例: node scripts/prepare-images.mjs icons/  → 前方一致で絞り込み
 
-for (const [src, name, maxW] of MAP) {
+for (const [src, name, maxW, region] of MAP) {
   if (only && !name.startsWith(only)) continue;
   const file = path.join(SRC, src);
   if (!fs.existsSync(file)) {
@@ -128,7 +136,12 @@ for (const [src, name, maxW] of MAP) {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const base = path.basename(name);
   const transparent = base.startsWith("icon-") || base.startsWith("people-");
-  let pipeline = sharp(file).resize({ width: maxW, withoutEnlargement: true });
+  let pipeline = sharp(file);
+  if (region) {
+    const [left, top, width, height] = region;
+    pipeline = sharp(await sharp(file).rotate().extract({ left, top, width, height }).png().toBuffer());
+  }
+  pipeline = pipeline.resize({ width: maxW, withoutEnlargement: true });
   if (transparent) pipeline = await knockoutWhite(pipeline);
   const info = await pipeline.webp({ quality: transparent ? 82 : 80, alphaQuality: transparent ? 50 : 100, effort: 5 }).toFile(out);
   console.log(`${name}.webp ${info.width}x${info.height} ${(info.size / 1024).toFixed(0)}KB`);
