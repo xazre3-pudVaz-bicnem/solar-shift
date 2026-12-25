@@ -9,6 +9,7 @@ import { publishedWorks } from "@/data/works";
 import { getAllPosts, categoriesIn } from "@/lib/blog";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/sitemap";
 /** ブログ記事はここまで表示する（記事は毎日増えるので、全件は並べない） */
@@ -24,11 +25,11 @@ function Group({ title, links }: { title: string; links: { href: string; label: 
   if (links.length === 0) return null;
   return (
     <section>
-      <h2 className="text-[16px] font-bold text-navy-900">{title}</h2>
+      <h2 className="text-[16px] font-bold text-navy-900"><Phrase>{title}</Phrase></h2>
       <ul className="mt-3 space-y-0.5 text-[14px]">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="inline-flex text-navy-600 underline underline-offset-4 hover:text-accent-text items-center min-h-11 min-w-11">{l.label}</Link>
+            <Link href={l.href} className="inline-flex text-navy-600 underline underline-offset-4 hover:text-accent-text items-center min-h-11 min-w-11"><Phrase>{l.label}</Phrase></Link>
           </li>
         ))}
       </ul>
@@ -55,11 +56,11 @@ export default async function HtmlSitemapPage() {
           <Group title="その他" links={legalNav} />
         </div>
         <section className="mt-12">
-          <h2 className="text-[16px] font-bold text-navy-900">ブログ記事（{posts.length}件）</h2>
+          <h2 className="text-[16px] font-bold text-navy-900"><Phrase>ブログ記事（{posts.length}件）</Phrase></h2>
           <ul className="mt-3 grid gap-x-6 gap-y-0.5 text-[14px] sm:grid-cols-2">
             {posts.slice(0, RECENT_POSTS).map((p) => (
               <li key={p.slug}>
-                <Link href={`/blog/${p.slug}`} className="inline-flex text-navy-600 underline underline-offset-4 hover:text-accent-text items-center min-h-11 min-w-11">{p.title}</Link>
+                <Link href={`/blog/${p.slug}`} className="inline-flex text-navy-600 underline underline-offset-4 hover:text-accent-text items-center min-h-11 min-w-11"><Phrase>{p.title}</Phrase></Link>
               </li>
             ))}
           </ul>

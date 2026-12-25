@@ -17,7 +17,7 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | `generate_lead` | フォームの送信が成功したとき（1回）。`form_type` は上と同じ。`quote_check` の `topic` は「他社見積もりの無料診断」で固定。見積書のファイルの情報（件数・名前・大きさ）は送らない | `form_type`・`topic`・`link_page`・`link_location`・`service` | 同上 |
 | `simulation_start` | 補助金シミュレーターの条件を、初めて変えたとき（1回。「条件をリセット」だけでは送らない） | `area`・`housing` | `components/subsidy/SubsidyCalculator.tsx` |
 | `simulation_complete` | 条件を変えたあと、結果の棒グラフが画面に出た状態で 1.2 秒たったとき（1回） | `equipment`・`area`・`housing` | 同上 |
-| `simulation_to_contact` | シミュレーターの結果の「この金額で見積もりを依頼する」を押したとき | `equipment`・`area`・`housing` | 同上 |
+| `simulation_to_contact` | シミュレーターの結果の「この金額で見積もりを依頼する」を押したとき | `equipment`・`area`・`housing`・`timing`（2026-12-25 から） | 同上 |
 | `payback_start` | 回収年数の試算（/guide/solar-payback）の入力欄を、初めて変えたとき（1回。「入力をリセット」だけでは送らない） | なし | `components/guide/PaybackCalculator.tsx` |
 | `payback_complete` | 設置費用と容量が入って結果のカードが画面に出た状態で、1.2 秒たったとき（1回） | `outcome` | 同上 |
 
@@ -112,6 +112,7 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 | `equipment` | `solar`・`battery`・`solar-battery`・`none` に、V2H・HEMS を `+` でつなぐ（例：`solar-battery+v2h`） |
 | `area` | `katsushika`（葛飾区）・`tokyo-other`（葛飾区以外の東京都） |
 | `housing` | `existing`（既存住宅）・`new`（新築住宅） |
+| `timing` | 工事を始めたい時期。`this_fy`（区の申込期間の終わりの月まで）・`next_fy`（その後）・`undecided`（未定）。選んだ月そのものは送らない |
 
 ## 3. キーイベント
 
@@ -131,7 +132,7 @@ SOLAR SHIFT の GA4 で、何をどう数えているかの一覧です。コー
 2. **Search Console とリンクする**：管理 → サービスとのリンク →「Search Console のリンク」で、`https://www.solarshift.jp/` のプロパティを選ぶ。
 3. **データの保持期間を 14 か月にする**：管理 → データの収集と修正 →「データの保持」で、イベントデータの保持を「14 か月」にする（初めは 2 か月）。
 4. **`simulation_complete` をキーイベントにする**：本番で一度でも届いたあと、管理 → イベントで `simulation_complete` を「キーイベントとしてマーク」する。
-5. **カスタムディメンションを登録する**：レポートでパラメータの値を見るために、管理 → カスタム定義で、イベントスコープのカスタムディメンションとして `link_location`・`link_page`・`service`・`topic`・`form_type`・`equipment`・`area`・`housing`・`outcome` を登録する（登録した日より前のデータには付かない）。
+5. **カスタムディメンションを登録する**：レポートでパラメータの値を見るために、管理 → カスタム定義で、イベントスコープのカスタムディメンションとして `link_location`・`link_page`・`service`・`topic`・`form_type`・`equipment`・`area`・`housing`・`outcome`・`timing` を登録する（登録した日より前のデータには付かない）。
 6. **拡張計測の「フォームの操作」をオフにする**：管理 →（データストリーム）→ 拡張計測機能の設定で「フォームの操作」をオフにする。このサイトは `form_start` を自分で送っているため、オンのままだと GA4 が自動で送る `form_start`（`form_id` などが付く）と二重に数えます。オンのままにする場合は、レポートで `form_type` = `contact` に絞ってください（サイトが送るものだけに付きます）。
 
 ## 5. 確かめ方

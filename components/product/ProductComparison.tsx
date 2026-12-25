@@ -2,6 +2,7 @@ import { TableScroll } from "@/components/ui/TableScroll";
 import Link from "next/link";
 import type { Product } from "@/data/products";
 import { priceLabel } from "@/data/products";
+import { Phrase } from "@/components/ui/Phrase";
 
 /** 同カテゴリ商品の比較表。商品が2件未満なら何も出さない。 */
 export function ProductComparison({ products, category }: { products: Product[]; category: "solar" | "battery" }) {
@@ -28,7 +29,7 @@ export function ProductComparison({ products, category }: { products: Product[];
           <tr className="bg-green-600 text-white">
             <th className="border border-line px-3 py-2 text-left font-bold">商品</th>
             {cols.map((c) => (
-              <th key={c.label} className="border border-line px-3 py-2 text-left font-bold">{c.label}</th>
+              <th key={c.label} className="border border-line px-3 py-2 text-left font-bold"><Phrase>{c.label}</Phrase></th>
             ))}
             <th className="border border-line px-3 py-2 text-left font-bold">価格</th>
           </tr>
@@ -38,7 +39,7 @@ export function ProductComparison({ products, category }: { products: Product[];
             <tr key={p.slug}>
               <td className="border border-line px-3 py-2">
                 <Link href={`/products/${p.slug}`} className="font-bold text-navy-600 underline underline-offset-4">
-                  {p.manufacturer} {p.name}
+                  <Phrase>{p.manufacturer} {p.name}</Phrase>
                 </Link>
               </td>
               {cols.map((c) => (

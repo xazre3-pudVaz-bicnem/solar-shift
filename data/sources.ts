@@ -100,6 +100,7 @@ export const sources = {
   enechoStandalone: src("enecho-standalone", "national", "資源エネルギー庁「停電時の住宅用太陽光発電パネルの自立運転機能について」", "https://www.enecho.meti.go.jp/category/saving_and_new/saiene/kaitori/dl/announce/20200706.pdf", "2026-10-02"),
 
   metiProcurementOpinion: src("meti-procurement-opinion-2026", "national", "調達価格等算定委員会「令和8年度以降の調達価格等に関する意見」", "https://www.meti.go.jp/shingikai/santeii/pdf/20260205_1.pdf", "2026-10-02"),
+  metiStorageCost: src("meti-storage-cost-2025", "national", "経済産業省「2024年度 定置用蓄電システム普及拡大検討会 第5回 資料3」（2025年1月30日）", "https://www.meti.go.jp/shingikai/energy_environment/storage_system/pdf/2024_005_03_00.pdf", "2026-12-25"),
   caaDoorToDoorSales: src("caa-door-to-door-sales", "national", "消費者庁「特定商取引法ガイド 訪問販売」", "https://www.no-trouble.caa.go.jp/what/doortodoorsales/", "2026-10-02"),
   caaHotline188: src("caa-hotline-188", "national", "消費者庁「消費者ホットライン」", "https://www.caa.go.jp/policies/policy/local_cooperation/local_consumer_administration/hotline/", "2026-10-02"),
   caaTelemarketing: src("caa-telemarketing", "national", "消費者庁「特定商取引法ガイド 電話勧誘販売」", "https://www.no-trouble.caa.go.jp/what/telemarketing/", "2026-12-02"),

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 画像差し替え用コンポーネント。
@@ -74,7 +75,7 @@ export function ImagePlaceholder({
           <path d="m3 16 5-5 4 4 3-3 6 6" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           <circle cx="16" cy="9" r="1.5" fill="currentColor" />
         </svg>
-        <span className="text-[12px] font-bold tracking-wide text-ink-3">{label}</span>
+        <span className="text-[12px] font-bold tracking-wide text-ink-3"><Phrase>{label}</Phrase></span>
       </div>
     </div>
   );

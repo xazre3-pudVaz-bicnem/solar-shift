@@ -14,6 +14,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, itemListSchema, webPageSchema } from "@/lib/schema";
 import { reveal } from "@/lib/reveal";
 import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/guide";
 const DESC =
@@ -99,7 +100,7 @@ function GuideCard({ g, delay }: { g: GuideEntry; delay: number }) {
           <Image src={img.src} alt="" width={img.width} height={img.height} sizes="96px" className="max-h-[4.25rem] w-auto max-w-[4.25rem] object-contain sm:max-h-20 sm:max-w-20" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-heading text-[16px] leading-[1.5] font-black text-navy-900 group-hover:text-accent-text sm:text-[17px]">{g.title}</span>
+          <span className="block font-heading text-[16px] leading-[1.5] font-black text-navy-900 group-hover:text-accent-text sm:text-[17px]"><Phrase>{g.title}</Phrase></span>
           <span className="mt-1.5 block text-[13px] leading-[1.75] text-ink-2">{g.description}</span>
           <span className="mt-2 flex items-center justify-between text-[12px] text-ink-3">
             <time dateTime={g.updatedAt}>{formatDateJa(g.updatedAt)} 更新</time>
@@ -140,7 +141,7 @@ export default function GuideIndexPage() {
             return (
               <li key={r.title} className={`flex flex-col rounded-3xl border-[3px] bg-white p-5 shadow-card sm:p-6 ${t.ring}`} {...reveal(i * 90, "zoom")}>
                 <div className="flex items-end justify-between gap-3">
-                  <h3 className={`rounded-full px-4 py-1.5 font-heading text-[15px] font-black ${t.pill}`}>{r.title}</h3>
+                  <h3 className={`rounded-full px-4 py-1.5 font-heading text-[15px] font-black ${t.pill}`}><Phrase>{r.title}</Phrase></h3>
                   <Image src={img.src} alt="" width={img.width} height={img.height} sizes="96px" className="h-auto w-20 shrink-0" />
                 </div>
                 <p className="mt-4 text-[14px] leading-[1.85] text-ink-2">{r.lead}</p>
@@ -152,7 +153,7 @@ export default function GuideIndexPage() {
                       <li key={slug}>
                         <Link href={g.path} className="group flex items-center gap-3 rounded-2xl bg-beige px-3 py-2.5 hover:bg-cream min-h-11">
                           <span className={`font-en text-[22px] leading-none font-extrabold ${t.num}`}>{n + 1}</span>
-                          <span className="flex-1 text-[14px] leading-[1.5] font-bold text-navy-900 group-hover:text-accent-text">{g.title.split("｜")[0]}</span>
+                          <span className="flex-1 text-[14px] leading-[1.5] font-bold text-navy-900 group-hover:text-accent-text"><Phrase>{g.title.split("｜")[0]}</Phrase></span>
                           <ArrowIcon className="h-3.5 w-3.5 text-navy-900" />
                         </Link>
                       </li>
@@ -172,7 +173,7 @@ export default function GuideIndexPage() {
             {GROUPS.map((grp) => (
               <section key={grp.id} aria-labelledby={`g-${grp.id}`}>
                 <h3 id={`g-${grp.id}`} className="border-l-[8px] border-orange-500 pl-3 text-[20px] leading-[1.4] font-black text-navy-900 sm:text-[22px]">
-                  {grp.heading}
+                  <Phrase>{grp.heading}</Phrase>
                 </h3>
                 <p className="mt-1.5 pl-5 text-[14px] text-ink-2">{grp.lead}</p>
                 <ul className="mt-5 grid gap-4 md:grid-cols-2">
@@ -186,7 +187,7 @@ export default function GuideIndexPage() {
             {others.length > 0 && (
               <section aria-labelledby="g-others">
                 <h3 id="g-others" className="border-l-[8px] border-orange-500 pl-3 text-[20px] leading-[1.4] font-black text-navy-900 sm:text-[22px]">
-                  そのほかのガイド
+                  <Phrase>そのほかのガイド</Phrase>
                 </h3>
                 <ul className="mt-5 grid gap-4 md:grid-cols-2">
                   {others.map((g, i) => (

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Phrase } from "@/components/ui/Phrase";
 
 type Tone = "open" | "closed" | "neutral" | "accent" | "navy" | "green";
 
@@ -14,7 +15,7 @@ const tones: Record<Tone, string> = {
 export function Badge({ tone = "neutral", children, className = "" }: { tone?: Tone; children: ReactNode; className?: string }) {
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-[2px] text-[12px] font-bold leading-[1.6] ${tones[tone]} ${className}`}>
-      {children}
+      <Phrase>{children}</Phrase>
     </span>
   );
 }

@@ -7,6 +7,7 @@ import { getGuide } from "@/data/guides";
 import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { SourceNote } from "@/components/ui/SourceNote";
+import { Phrase } from "@/components/ui/Phrase";
 
 const entry = getGuide("post-fit")!;
 
@@ -65,7 +66,7 @@ export default function Page() {
                     <th>選択肢</th>
                     <th>内容</th>
                     <th>初期費用</th>
-                    <th>向いているご家庭</th>
+                    <th><Phrase>向いているご家庭</Phrase></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -104,13 +105,13 @@ export default function Page() {
           heading: "選択肢ごとの向き不向き",
           body: (
             <>
-              <h3>売電継続</h3>
+              <h3><Phrase>売電継続</Phrase></h3>
               <p>最も手間がかからない選択肢です。契約中の電力会社から卒FIT後の買取条件の案内が届くので、他の小売電気事業者の条件と比べて選びます。単価だけでなく、電気の購入プランとセットでの条件も確認します。昼間に在宅していて余剰が少ないご家庭では、これで十分なこともあります。</p>
-              <h3>蓄電池</h3>
+              <h3><Phrase>蓄電池</Phrase></h3>
               <p>昼の余剰を貯めて夕方から夜に使うことで、買う電気を減らせます。夜間の電気使用が多いご家庭ほど効果が出やすく、停電時の備えにもなります。容量は夜間に使う電気の量と余剰の量から決めます。詳しくは<Link href="/battery">家庭用蓄電池のページ</Link>をご覧ください。</p>
-              <h3>V2H</h3>
+              <h3><Phrase>V2H</Phrase></h3>
               <p>電気自動車やプラグインハイブリッド車をお持ちなら、車の電池を家庭用の蓄電池として使えます。車の電池は容量が大きいため、貯められる量は家庭用蓄電池より多くなります。ただし車が外出中は使えないため、昼間に車が家にあるかどうかが判断の分かれ目です。詳しくは<Link href="/v2h">V2Hのページ</Link>をご覧ください。</p>
-              <h3>エコキュートの昼間沸き上げ</h3>
+              <h3><Phrase>エコキュートの昼間沸き上げ</Phrase></h3>
               <p>エコキュートは通常、夜間の電気で湯を沸かす設定になっています。これを昼間に変更すると、太陽光の余剰で湯を沸かせます。機種によっては設定変更だけで対応でき、初期費用をかけずに自家消費を増やせます。古い機種では対応していないことがあるため、取扱説明書やメーカーに確認します。</p>
             </>
           ),

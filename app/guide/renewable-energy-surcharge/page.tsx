@@ -8,6 +8,7 @@ import { reveal, growDelay } from "@/lib/reveal";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { ProseTable } from "@/components/ui/ProseTable";
 import { SourceNote } from "@/components/ui/SourceNote";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 再エネ賦課金のガイド。
@@ -38,10 +39,10 @@ export const metadata: Metadata = buildMetadata({
 function FormulaFigure() {
   return (
     <figure className="rounded-3xl bg-cream px-4 py-6 sm:px-7 sm:py-8">
-      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]">再エネ賦課金の計算のしかた</figcaption>
+      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]"><Phrase>再エネ賦課金の計算のしかた</Phrase></figcaption>
       <div className="mt-5 grid items-center gap-2.5 sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:gap-3">
         <p className="rounded-2xl bg-white px-4 py-4 text-center shadow-card" {...reveal(0, "pop")}>
-          <span className="block text-[13px] font-bold text-ink-2">1か月に使った電気の量</span>
+          <span className="block text-[13px] font-bold text-ink-2"><Phrase>1か月に使った電気の量</Phrase></span>
           <span className="mt-1 block font-en text-[24px] font-extrabold text-navy-900">
             {s.model.kwhPerMonth}
             <span className="ml-0.5 text-[14px]">kWh</span>
@@ -52,7 +53,7 @@ function FormulaFigure() {
           ×
         </span>
         <p className="rounded-2xl bg-white px-4 py-4 text-center shadow-card" {...reveal(120, "pop")}>
-          <span className="block text-[13px] font-bold text-ink-2">{s.fiscalYear}の単価</span>
+          <span className="block text-[13px] font-bold text-ink-2"><Phrase>{s.fiscalYear}の単価</Phrase></span>
           <span className="mt-1 block font-en text-[24px] font-extrabold text-navy-900">
             {surchargeYen(s.yenPerKwh)}
             <span className="ml-0.5 text-[14px]">円/kWh</span>
@@ -63,7 +64,7 @@ function FormulaFigure() {
           ＝
         </span>
         <p className="rounded-2xl bg-orange-500 px-4 py-4 text-center text-navy-900 shadow-card" {...reveal(240, "pop")}>
-          <span className="block text-[13px] font-bold">1か月の再エネ賦課金</span>
+          <span className="block text-[13px] font-bold"><Phrase>1か月の再エネ賦課金</Phrase></span>
           <span className="mt-1 block font-en text-[26px] font-extrabold">
             {yen(s.model.monthlyYen)}
             <span className="ml-0.5 text-[14px]">円</span>
@@ -112,14 +113,14 @@ function HistoryFigure() {
 function SelfUseFigure() {
   return (
     <figure className="rounded-3xl bg-cream px-4 py-6 sm:px-7 sm:py-8">
-      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]">太陽光の電気を家で使うと、何が減るか</figcaption>
+      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]"><Phrase>太陽光の電気を家で使うと、何が減るか</Phrase></figcaption>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-white p-4 shadow-card" {...reveal(0, "left")}>
-          <p className="inline-block rounded-full bg-green-600 px-3 py-1 text-[13px] font-black text-white">太陽光でつくって、家で使った電気</p>
+          <p className="inline-block rounded-full bg-green-600 px-3 py-1 text-[13px] font-black text-white"><Phrase>太陽光でつくって、家で使った電気</Phrase></p>
           <p className="mt-3 text-[15px] leading-[1.75] text-ink">電力会社から買わない電気です。その分の電気料金も、再エネ賦課金も払いません。</p>
         </div>
         <div className="rounded-2xl bg-white p-4 shadow-card" {...reveal(120, "right")}>
-          <p className="inline-block rounded-full bg-orange-500 px-3 py-1 text-[13px] font-black text-navy-900">電力会社から買った電気</p>
+          <p className="inline-block rounded-full bg-orange-500 px-3 py-1 text-[13px] font-black text-navy-900"><Phrase>電力会社から買った電気</Phrase></p>
           <p className="mt-3 text-[15px] leading-[1.75] text-ink">
             太陽光があっても、夜や雨の日に買う電気には、使った量に応じて再エネ賦課金がかかります。{s.fiscalYear}は1kWhあたり{unit}です。
           </p>
@@ -182,7 +183,7 @@ export default function Page() {
                 <thead>
                   <tr>
                     <th>項目</th>
-                    <th>{s.fiscalYear}</th>
+                    <th><Phrase>{s.fiscalYear}</Phrase></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -223,13 +224,13 @@ export default function Page() {
                 資源エネルギー庁によると、単価は、買取価格等を踏まえて、年間でどのくらい再生可能エネルギーが導入されるかを推測し、毎年度、経済産業大臣が決めます。推測した値と実績の差は、翌々年度の単価で調整します。単価を計算するときは、買い取りに要した費用から、電気事業者が再エネの電気を買い取ることで節約できた燃料費等を差し引いています。
               </p>
               <p>東京都のQ&Aによると、再エネ賦課金は、FITの買取価格や、電力の市場価格に連動する回避可能費用等を要素として計算されるため、これらが変わると単価も変わります。</p>
-              <h3>{s.fiscalYear}の単価の算定根拠</h3>
+              <h3><Phrase>{s.fiscalYear}の単価の算定根拠</Phrase></h3>
               <p>経済産業省は、{s.fiscalYear}の単価の算定根拠として、次の想定を示しています。</p>
               <ProseTable>
                 <thead>
                   <tr>
                     <th>項目</th>
-                    <th>{s.fiscalYear}における想定</th>
+                    <th><Phrase>{s.fiscalYear}における想定</Phrase></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -264,7 +265,7 @@ export default function Page() {
               <p>
                 一方で、太陽光を載せても、夜や雨の日など、電力会社から買う電気には、これまでどおり再エネ賦課金がかかります。昼の電気を夜に回す考え方は、<Link href="/solar-battery">太陽光＋蓄電池のページ</Link>にまとめています。
               </p>
-              <h3>回収年数を計算するときの注意</h3>
+              <h3><Phrase>回収年数を計算するときの注意</Phrase></h3>
               <p>
                 自宅で使って「買わずに済んだ電気」の金額は、電力量料金の単価だけでなく、再エネ賦課金の単価も含めて考えます。見積書と検針票の数字を入れて試算できる道具は、<Link href="/guide/solar-payback">回収年数の計算の考え方と試算</Link>にあります。売る電気の単価は、<Link href="/guide/selling-electricity">売電価格のガイド</Link>をご覧ください。
               </p>

@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import type { Crumb } from "@/lib/schema";
 import type { SiteImage } from "@/data/images";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 下層ページの見出し領域。クリーム地にパンくず＋h1＋リード、下端は波形で白に切り替える。
@@ -46,11 +47,11 @@ export function PageHeader({
             {eyebrow && (
               <p className="mb-5 flex">
                 <span className="relative inline-block rounded-full bg-orange-500 px-5 py-1.5 font-heading text-[14px] font-bold tracking-wide text-navy-900 shadow-sm after:absolute after:top-full after:left-7 after:border-x-[7px] after:border-t-[8px] after:border-x-transparent after:border-t-orange-500 after:content-['']">
-                  {eyebrow}
+                  <Phrase>{eyebrow}</Phrase>
                 </span>
               </p>
             )}
-            <h1 className="text-[28px] leading-[1.4] font-black text-navy-900 sm:text-[38px]">{title}</h1>
+            <h1 className="text-[28px] leading-[1.4] font-black text-navy-900 sm:text-[38px]"><Phrase>{title}</Phrase></h1>
             {lead && <p className="mt-5 max-w-3xl text-[15px] leading-[1.9] text-ink-2 sm:text-base">{lead}</p>}
             {children}
           </div>

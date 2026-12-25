@@ -5,6 +5,7 @@ import { siteConfig, contactEmail, addressWithPostal, companyMapEmbedUrl } from 
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { LastUpdated } from "@/components/ui/LastUpdated";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/privacy";
 
@@ -30,13 +31,13 @@ export default function PrivacyPage() {
         <LastUpdated updatedAt={routeUpdatedAt(PATH)} showSupervisor={false} className="mt-5" />
       </PageHeader>
       <Container size="prose" className="prose-ss py-10 sm:py-14">
-        <h2>1. 事業者の名称・所在地</h2>
+        <h2><Phrase>1. 事業者の名称・所在地</Phrase></h2>
         <p>{siteConfig.company.name}（{siteConfig.company.representativeTitle} {siteConfig.company.representative}）<br />{addressWithPostal()}</p>
 
-        <h2>2. 取得する情報</h2>
-        <p>当サイトでは、お問い合わせフォームの送信時に、お名前、メールアドレス、電話番号（任意）、ご住所のエリア、ご相談内容を取得します。他社見積もりの無料診断のフォームでは、これに加えて、お送りいただいた見積書の画像・PDF と、契約の状況・特に見てほしい点（任意）を取得します。チャット（自動応答）に入力された内容の扱いは、下記「8. チャット（自動応答）について」をご覧ください。また、サイトの利用状況を把握するため、アクセス解析ツールによりCookieや閲覧履歴等の情報を取得する場合があります。</p>
+        <h2><Phrase>2. 取得する情報</Phrase></h2>
+        <p>当サイトでは、お問い合わせフォームの送信時に、お名前、ご連絡先（メールアドレス・電話番号のどちらか、または両方）、ご住所のエリア、ご相談の種類を取得します。ご相談内容、ご連絡の方法・時間帯、現地調査の希望の曜日・時間帯、町名、月の電気代、太陽光発電・蓄電池の有無は、ご記入・ご選択いただいた場合に取得します（任意）。他社見積もりの無料診断のフォームでは、お名前、ご連絡先、ご住所のエリアに加えて、お送りいただいた見積書の画像・PDF と、契約の状況・ご連絡の方法・時間帯・特に見てほしい点（任意）を取得します。チャット（自動応答）に入力された内容の扱いは、下記「8. チャット（自動応答）について」をご覧ください。また、サイトの利用状況を把握するため、アクセス解析ツールによりCookieや閲覧履歴等の情報を取得する場合があります。</p>
 
-        <h3 id="quote-files">見積書のファイルの取り扱い</h3>
+        <h3 id="quote-files"><Phrase>見積書のファイルの取り扱い</Phrase></h3>
         <ul>
           <li>お送りいただいた見積書の画像・PDF は、当サイトのサーバーには保存せず、担当者へのメールに添付して届けます。メールの送信には、外部のメール配信サービスを利用しています。</li>
           <li>写真は、送信の前にお使いの端末の中で縮小し、撮影場所などの付帯情報（Exif）を取り除きます。PDF は、そのままの形で送られます。</li>
@@ -44,16 +45,17 @@ export default function PrivacyPage() {
           <li>お送りいただいたファイルの削除を希望される場合は、下記「10. お問い合わせ窓口」までご連絡ください。</li>
         </ul>
 
-        <h2>3. 利用目的</h2>
+        <h2><Phrase>3. 利用目的</Phrase></h2>
         <ul>
           <li>お問い合わせへの回答、現地調査・お見積もりのご連絡</li>
+          <li>お問い合わせ・診断のご依頼を受け付けたことをお知らせするメールの送信（ご入力のメールアドレスへの自動送信。外部のメール配信サービスを利用しています）</li>
           <li>サービスの提供、契約の履行、アフターサポート</li>
           <li>補助金の申請サポートに必要な書類の準備（お客様の同意のもと）</li>
           <li>当サイトの改善、利用状況の分析</li>
           <li>法令に基づく対応</li>
         </ul>
 
-        <h2>4. 第三者への提供</h2>
+        <h2><Phrase>4. 第三者への提供</Phrase></h2>
         <p>当社は、次の場合を除き、取得した個人情報を第三者に提供しません。</p>
         <ul>
           <li>ご本人の同意がある場合</li>
@@ -61,13 +63,13 @@ export default function PrivacyPage() {
           <li>法令に基づく場合</li>
         </ul>
 
-        <h2>5. 業務委託</h2>
+        <h2><Phrase>5. 業務委託</Phrase></h2>
         <p>当社は、利用目的の達成に必要な範囲で、個人情報の取り扱いを外部に委託することがあります。その場合、委託先に対して必要かつ適切な監督を行います。</p>
 
-        <h2>6. 安全管理</h2>
+        <h2><Phrase>6. 安全管理</Phrase></h2>
         <p>当社は、個人情報の漏えい、滅失またはき損の防止のため、必要かつ適切な安全管理措置を講じます。</p>
 
-        <h2 id="analytics">7. Cookie・アクセス解析（Google アナリティクス）</h2>
+        <h2 id="analytics"><Phrase>7. Cookie・アクセス解析（Google アナリティクス）</Phrase></h2>
         {ga ? (
           <>
             <p>当サイトでは、利用状況を把握して改善するため、Google LLC が提供するアクセス解析ツール「Google アナリティクス」を利用しています。Google アナリティクスは Cookie を利用して、次の情報を Google LLC へ送信します。</p>
@@ -97,7 +99,7 @@ export default function PrivacyPage() {
           <p>運営会社のページでは、所在地を示すために Google マップ（Google LLC が提供する地図サービス）を利用しています。地図を表示すると、Google が Cookie などを利用して閲覧に関する情報を取得する場合があります。取得された情報は、Google のプライバシーポリシーに基づいて取り扱われます。</p>
         )}
 
-        <h2>8. チャット（自動応答）について</h2>
+        <h2><Phrase>8. チャット（自動応答）について</Phrase></h2>
         <p>当サイトのチャットは、入力された質問に自動で回答する機能です。担当者が対応するものではありません。</p>
         <ul>
           <li>入力された質問と直前のやり取りは、回答を作成するために当サイトのサーバーへ送信されます。AIによる回答を行う場合は、回答の生成に利用している米国 Anthropic 社のAIサービス（Claude）へ送信され、同社の利用規約・プライバシーポリシーに基づいて取り扱われます。</li>
@@ -107,10 +109,10 @@ export default function PrivacyPage() {
           <li>チャットの回答は、公式情報にもとづく参考情報です。補助金の交付や金額を保証するものではありません。</li>
         </ul>
 
-        <h2>9. 開示・訂正・削除</h2>
+        <h2><Phrase>9. 開示・訂正・削除</Phrase></h2>
         <p>ご本人から個人情報の開示、訂正、追加、削除、利用停止のご請求があった場合は、ご本人であることを確認のうえ、法令に従い適切に対応します。</p>
 
-        <h2>10. お問い合わせ窓口</h2>
+        <h2><Phrase>10. お問い合わせ窓口</Phrase></h2>
         <p>
           {siteConfig.company.name} {siteConfig.name} 担当
           {email && (
@@ -125,10 +127,10 @@ export default function PrivacyPage() {
           )}
         </p>
 
-        <h2>11. 本ポリシーの変更</h2>
+        <h2><Phrase>11. 本ポリシーの変更</Phrase></h2>
         <p>本ポリシーの内容は、法令の改正やサービスの変更に応じて改定することがあります。改定後の内容は当サイトに掲載した時点から適用されます。</p>
 
-        <p>制定日：2026年10月1日<br />最終改定日：2026年12月15日（他社見積もりの無料診断で取得する情報と、見積書のファイルの取り扱いを追加）</p>
+        <p>制定日：2026年10月1日<br />最終改定日：2026年12月25日（フォームで取得する任意の項目と、受付の確認のメールを追加）</p>
       </Container>
     </>
   );

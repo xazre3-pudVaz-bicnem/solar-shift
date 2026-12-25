@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 export type StepIcon = "mail" | "search" | "doc" | "calc" | "handshake" | "tools" | "support" | "check" | "home" | "stamp";
 
@@ -50,10 +51,10 @@ export function Steps({ steps, className = "" }: { steps: Step[]; className?: st
               </span>
             </div>
             <div className="pt-5">
-              <h3 className="text-[18px] font-black text-navy-900 sm:text-[21px]">{s.title}</h3>
+              <h3 className="text-[18px] font-black text-navy-900 sm:text-[21px]"><Phrase>{s.title}</Phrase></h3>
               {s.meta && (
                 <p className="mt-1.5">
-                  <span className="inline-block rounded-md bg-green-600 px-2.5 py-[2px] text-[12px] font-bold text-white sm:text-[13px]">{s.meta}</span>
+                  <span className="inline-block rounded-md bg-green-600 px-2.5 py-[2px] text-[12px] font-bold text-white sm:text-[13px]"><Phrase>{s.meta}</Phrase></span>
                 </p>
               )}
               <div className="mt-3 rounded-2xl border-b-4 border-[#e2d9c8] bg-beige px-5 py-4 text-base leading-[1.85] text-ink-2">{s.body}</div>

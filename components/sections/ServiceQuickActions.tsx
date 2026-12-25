@@ -2,6 +2,7 @@ import { siteConfig } from "@/lib/site";
 import { primaryAreas, secondaryAreas } from "@/data/areas";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { PhoneIcon } from "@/components/ui/PhoneIcon";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * サービスページ（太陽光・蓄電池・太陽光＋蓄電池）の見出しの下に置く、最初の案内。
@@ -23,14 +24,14 @@ export function ServiceQuickActions({ className = "" }: { className?: string }) 
       <ul className="space-y-1.5 text-[15px] leading-[1.6] text-ink">
         <li className="flex items-baseline gap-2">
           <span className="shrink-0 rounded-full bg-green-600 px-2.5 py-[1px] text-[12px] font-bold text-white">対応エリア</span>
-          <span>
+          <Phrase>
             <strong className="text-navy-900">{primary}全域</strong>
             {secondary && <span className="text-ink-2">（周辺の{secondary}も対応）</span>}
-          </span>
+          </Phrase>
         </li>
         <li className="flex items-baseline gap-2">
           <span className="shrink-0 rounded-full bg-orange-500 px-2.5 py-[1px] text-[12px] font-bold text-navy-900">無料</span>
-          <strong className="text-navy-900">現地調査・お見積もり</strong>
+          <strong className="text-navy-900"><Phrase>現地調査・お見積もり</Phrase></strong>
         </li>
       </ul>
       <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
@@ -39,7 +40,7 @@ export function ServiceQuickActions({ className = "" }: { className?: string }) 
           <ArrowIcon />
         </LinkButton>
         <LinkButton href="/simulation" variant="green" size="md">
-          補助金を試算する
+          <Phrase>補助金を試算する</Phrase>
           <ArrowIcon />
         </LinkButton>
         {tel && (
@@ -55,8 +56,10 @@ export function ServiceQuickActions({ className = "" }: { className?: string }) 
       </div>
       {tel && hours && (
         <p className="mt-2.5 text-[13px] leading-[1.6] text-ink-2">
-          お電話の受付：{hours}
-          {businessDays ? `（${businessDays}）` : ""}
+          <Phrase>
+            お電話の受付：{hours}
+            {businessDays ? `（${businessDays}）` : ""}
+          </Phrase>
         </p>
       )}
     </div>

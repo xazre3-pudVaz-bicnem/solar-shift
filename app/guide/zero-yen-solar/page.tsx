@@ -6,6 +6,7 @@ import { sources as verified } from "@/data/sources";
 import { reveal } from "@/lib/reveal";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { ProseTable } from "@/components/ui/ProseTable";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 0円ソーラー（リース・PPA）と購入の違いのガイド。
@@ -40,18 +41,18 @@ function CompareFigure() {
   ];
   return (
     <figure className="rounded-3xl bg-cream px-4 py-6 sm:px-6 sm:py-8">
-      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]">購入と、初期費用0円のサービスの違い</figcaption>
+      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]"><Phrase>購入と、初期費用0円のサービスの違い</Phrase></figcaption>
       <div className="mt-5 grid grid-cols-[1fr_1fr] gap-2.5 sm:grid-cols-[11rem_1fr_1fr] sm:gap-3">
         <span className="hidden sm:block" aria-hidden="true" />
         <p className="rounded-2xl bg-green-600 px-3 py-2 text-center text-[14px] font-black text-white" {...reveal(0, "pop")}>
-          購入する（自己所有）
+          <Phrase>購入する（自己所有）</Phrase>
         </p>
         <p className="rounded-2xl bg-orange-500 px-3 py-2 text-center text-[14px] font-black text-navy-900" {...reveal(120, "pop")}>
-          0円ソーラー（リース・PPA）
+          <Phrase>0円ソーラー（リース・PPA）</Phrase>
         </p>
         {rows.map(([label, own, zero], i) => (
           <div key={label} className="col-span-2 grid grid-cols-2 gap-2.5 sm:col-span-3 sm:grid-cols-[11rem_1fr_1fr] sm:gap-3" {...reveal(180 + i * 70)}>
-            <p className="col-span-2 text-[13px] font-bold text-ink-2 sm:col-span-1 sm:flex sm:items-center sm:text-[14px]">{label}</p>
+            <p className="col-span-2 text-[13px] font-bold text-ink-2 sm:col-span-1 sm:flex sm:items-center sm:text-[14px]"><Phrase>{label}</Phrase></p>
             <p className="rounded-xl bg-white px-3 py-2.5 text-[14px] leading-[1.6] text-ink shadow-card">{own}</p>
             <p className="rounded-xl bg-white px-3 py-2.5 text-[14px] leading-[1.6] text-ink shadow-card">{zero}</p>
           </div>
@@ -96,7 +97,7 @@ export default function Page() {
                 <li><strong>初期費用0円ソーラーサービス（PPA・リース）</strong>：設置の初期費用を事業者が負担し、電気料金またはリース代として、月々の料金を払うモデルです。期間中の所有権は事業者です。</li>
               </ul>
               <p>JPEAは、事業者やサービスプランによって、詳細は異なるとしています。</p>
-              <h3>東京都が挙げている手法の例</h3>
+              <h3><Phrase>東京都が挙げている手法の例</Phrase></h3>
               <p>東京都のQ&Aは、初期費用ゼロで設置する手法の例として、次のものを挙げています。</p>
               <ProseTable>
                 <thead>

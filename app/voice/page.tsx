@@ -11,6 +11,7 @@ import { CtaSection } from "@/components/sections/CtaSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/schema";
 import { images } from "@/data/images";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/voice";
 const DESC = "SOLAR SHIFTのお客様の声。実際に太陽光発電・蓄電池を導入されたお客様から掲載許可を得た声のみを掲載します。架空の口コミは掲載しません。";
@@ -41,12 +42,12 @@ export default function VoicePage() {
           <div className="grid gap-5 sm:grid-cols-2">
             {publishedVoices.map((v) => (
               <article key={v.id} className="rounded-3xl bg-white p-6 shadow-card">
-                <p className="text-[13px] font-bold text-accent-text">{v.area}・{v.displayName}</p>
+                <p className="text-[13px] font-bold text-accent-text"><Phrase>{v.area}・{v.displayName}</Phrase></p>
                 <p className="mt-1 text-[12px] text-ink-3">{v.equipment.join("・")}／{v.date}</p>
                 <blockquote className="mt-4 text-base leading-[1.9] text-ink">{v.body}</blockquote>
                 {v.workSlug && (
                   <p className="mt-3">
-                    <Link href={`/works/${v.workSlug}`} className="text-[13px] font-bold text-navy-600 underline underline-offset-4">施工事例を見る</Link>
+                    <Link href={`/works/${v.workSlug}`} className="text-[13px] font-bold text-navy-600 underline underline-offset-4"><Phrase>施工事例を見る</Phrase></Link>
                   </p>
                 )}
               </article>
@@ -55,7 +56,7 @@ export default function VoicePage() {
         ) : (
           <div className="rounded-[2rem] border-[3px] border-dashed border-orange-200 bg-white px-5 py-6 sm:px-8 sm:py-8">
             <Image src={images.peopleCoupleTalk.src} alt="" width={images.peopleCoupleTalk.width} height={images.peopleCoupleTalk.height} sizes="176px" className="mb-4 h-auto w-36 sm:float-right sm:mb-2 sm:ml-6 sm:w-44" />
-            <p className="text-[20px] leading-[1.45] font-black text-navy-900">お客様の声は準備中です</p>
+            <p className="text-[20px] leading-[1.45] font-black text-navy-900"><Phrase>お客様の声は準備中です</Phrase></p>
             <p className="mt-3 max-w-3xl text-base leading-[1.9] text-ink-2">
               お客様ご本人の言葉をそのまま載せる「お客様の声」は、掲載の許可をいただいたものから掲載します。導入されたお客様の事例は、
               <Link href="/works" className="mx-1 inline-block py-1 font-bold text-navy-600 underline underline-offset-4">施工事例</Link>

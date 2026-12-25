@@ -5,8 +5,11 @@
  * - キーが無い間は 503（送信したふりをしない）
  * - キーがあると、Resend に「送信元＝確認済みドメインのアドレス」「送信先＝連絡先メール」「返信先＝お客様のメール」で送る
  * - 入力の不備は 400、ハニーポットに値があれば送らない、Resend が失敗したら 502
+ * - お客様への受付の確認：入力された文字を書かない・続けて何通も送らない・送れなくてもお問い合わせは成功のまま
  */
 import { siteConfig, contactEmail } from "../lib/site";
+import { CONTACT_PREFS, PREF_MAIL, QUOTE_REVIEW, SURVEY, SURVEY_DAYS, TOPICS, contactSteps, prepItems, quoteSteps } from "../lib/contact-options";
+import { askList, receiptMail } from "../lib/contact-mail";
 
 let failed = 0;
 const ok = (cond: boolean, label: string, detail = "") => {
@@ -17,10 +20,17 @@ const ok = (cond: boolean, label: string, detail = "") => {
 interface Sent {
   url: string;
   auth: string;
-  body: { from: string; to: string[]; reply_to?: string; subject: string; text: string };
+  body: { from: string; to: string[]; reply_to?: string; subject: string; text: string; headers?: Record<string, string> };
 }
 const sent: Sent[] = [];
+/** 担当者へのお知らせだけ／お客様への確認だけ */
+const staffMails = () => sent.filter((s) => s.body.to[0] === contactEmail());
+const receipts = () => sent.filter((s) => s.body.to[0] !== contactEmail());
+/** 確認のメールは、返事のあとに送られる。終わるまで少し待つ */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 let resendStatus = 200;
+/** お客様への確認のメールだけを失敗させる */
+let receiptStatus = 200;
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
@@ -28,7 +38,12 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   // resendStatus が -1 のときは、通信そのものの失敗（Resend に届かない）を真似る
   if (resendStatus === -1) throw new TypeError("fetch failed");
   const headers = new Headers(init?.headers);
-  sent.push({ url, auth: headers.get("authorization") ?? "", body: JSON.parse(String(init?.body ?? "{}")) });
+  const body = JSON.parse(String(init?.body ?? "{}")) as Sent["body"];
+  sent.push({ url, auth: headers.get("authorization") ?? "", body });
+  if (receiptStatus !== 200 && body.to[0] !== contactEmail()) {
+    if (receiptStatus === -1) throw new TypeError("fetch failed");
+    return new Response(JSON.stringify({ name: "validation_error", message: `Invalid ${body.to[0]}` }), { status: receiptStatus });
+  }
   return resendStatus === 200
     ? new Response(JSON.stringify({ id: "test" }), { status: 200 })
     : new Response(JSON.stringify({ name: "validation_error", message: "The domain is not verified." }), { status: resendStatus });
@@ -38,7 +53,7 @@ const valid = { name: "葛飾 太郎", email: "taro@example.com", tel: "", area:
 const post = async (payload: unknown, headers: Record<string, string> = {}) => {
   const { POST } = await import("../app/api/contact/route");
   const res = await POST(new Request("http://localhost/api/contact", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(payload) }));
-  return { status: res.status, json: (await res.json()) as { ok?: boolean; error?: string } };
+  return { status: res.status, json: (await res.json()) as { ok?: boolean; error?: string; receipt?: boolean } };
 };
 
 (async () => {
@@ -165,7 +180,8 @@ const post = async (payload: unknown, headers: Record<string, string> = {}) => {
       codes.push(last.status);
     }
     ok(codes.slice(0, 5).every((c) => c === 200) && codes[5] === 429, "同じ IP からの6件目は 429", codes.join(","));
-    ok(sent.length === 5, "429 のときは送らない", `sent=${sent.length}`);
+    await settle();
+    ok(staffMails().length === 5, "429 のときは送らない", `sent=${staffMails().length}`);
     const retryAfter = Number(last?.headers.get("retry-after"));
     ok(Number.isInteger(retryAfter) && retryAfter >= 1 && retryAfter <= 600, "429 には Retry-After（秒）を付ける", String(last?.headers.get("retry-after")));
     ok((await fromIp("203.0.113.8")).status === 200, "別の IP は送れる");
@@ -193,6 +209,106 @@ const post = async (payload: unknown, headers: Record<string, string> = {}) => {
     ok((await fromIp("203.0.113.7")).status === 429, "上限を超えて古いものを消しても、締め出したばかりの IP は 429 のまま（全部は消さない）");
     ok((await fromIp("203.0.113.10")).status === 200, "長く使われていない IP は、上限を超えたぶんだけ忘れる（覚える量に上限がある）");
     sent.length = 0;
+  }
+
+  // ── 5d. ご連絡の方法・現地調査の希望（2026-12-25 から。決まった選択肢だけ）
+  {
+    const text = async (extra: Record<string, unknown>) => {
+      sent.length = 0;
+      const x = await post({ ...valid, tel: "090-1234-5678", ...extra });
+      return { status: x.status, text: sent[0]?.body.text ?? "" };
+    };
+    let x = await text({ pref: CONTACT_PREFS[1], topic: SURVEY, surveyDays: [SURVEY_DAYS[2], "でたらめ", SURVEY_DAYS[0]] });
+    ok(x.text.includes(`ご連絡の方法: ${CONTACT_PREFS[1]}`), "選んだ連絡の方法を、本文に書く");
+    ok(x.text.includes(`現地調査の希望: ${SURVEY_DAYS[0]}、${SURVEY_DAYS[2]}\n`), "現地調査の希望は、決まった選択肢だけを書く", x.text.match(/現地調査の希望.*/)?.[0]);
+    x = await text({ pref: "<b>深夜</b>", surveyDays: "x" });
+    ok(x.status === 200 && x.text.includes("ご連絡の方法: （選択なし）") && !x.text.includes("深夜") && !x.text.includes("現地調査の希望"), "選択肢に無い値は書かず、送信は止めない");
+    ok((await post({ ...valid, email: "", tel: "090-1234-5678", pref: PREF_MAIL })).status === 400, "「メールでの返信を希望」なのに、メールアドレスが無ければ 400");
+    ok((await post({ ...valid, tel: "", pref: CONTACT_PREFS[0] })).status === 400, "電話を希望しているのに、電話番号が無ければ 400");
+    x = await text({ topic: TOPICS[2] });
+    const lines = x.text.split("\n");
+    ok(lines.some((l) => l.startsWith("お電話で伺うこと")) && lines.filter((l) => l.startsWith("□ ")).length >= 4 && x.text.indexOf("伺うこと") < x.text.indexOf("入口のページ"), "担当者へのお知らせに「お電話で伺うこと」の控えを付ける（入口は最後のまま）");
+    x = await text({ pref: PREF_MAIL });
+    ok(x.text.includes("メールで伺うこと"), "メールを希望した方には「メールで伺うこと」と書く");
+    sent.length = 0;
+
+    // 時間帯の選択肢が、営業時間からはみ出していないか（lib/site.ts の hours を変えたら、選択肢も直す）
+    const [open, close] = (siteConfig.contact.hours.match(/\d+(?=:)/g) ?? []).map(Number);
+    const ranges = CONTACT_PREFS.flatMap((p) => [...p.matchAll(/(\d+)時〜(\d+)時/g)].map((r) => [Number(r[1]), Number(r[2])]));
+    ok(ranges.length > 0 && ranges.every(([a, b]) => a >= open && b <= close && a < b) && ranges[0][0] === open && ranges.at(-1)![1] === close, "電話の時間帯は、営業時間の中で、すき間なく選べる", JSON.stringify({ open, close, ranges }));
+  }
+
+  // ── 5e. お客様への受付の確認（2026-12-25 から）
+  {
+    const { POST } = await import("../app/api/contact/route");
+    const send = async (ip: string, extra: Record<string, unknown> = {}) => {
+      sent.length = 0;
+      const res = await POST(new Request("http://localhost/api/contact", { method: "POST", headers: { "content-type": "application/json", ...(ip ? { "x-real-ip": ip } : {}) }, body: JSON.stringify({ ...valid, ...extra }) }));
+      const json = (await res.json()) as { ok?: boolean; receipt?: boolean };
+      await settle();
+      return { status: res.status, json };
+    };
+    const SECRET = { name: "秘密 花子", message: "ここだけの相談です https://spam.example", town: "柴又", tel: "090-9999-8888", email: "hanako@example.com" };
+    let x = await send("192.0.2.101", { ...SECRET, topic: TOPICS[2] });
+    const mail = receipts()[0]?.body;
+    ok(x.json.receipt === true && staffMails().length === 1 && receipts().length === 1 && mail?.to[0] === SECRET.email, "メールアドレスを書いたお客様に、受付の確認を1通送る", `staff=${staffMails().length} receipt=${receipts().length}`);
+    ok(sent[0]?.body.to[0] === contactEmail(), "先に担当者へのお知らせ、そのあとに確認のメール");
+    ok(mail?.reply_to === contactEmail(), "確認のメールへの返信は、サイトに載せている連絡先メールに届く", String(mail?.reply_to));
+    ok(mail?.from === m?.body.from, "送信元は、確認済みドメインのアドレス", mail?.from);
+    ok(Boolean(mail) && !Object.values(SECRET).some((v) => `${mail?.subject}\n${mail?.text}`.includes(v)) && !/spam|花子/.test(mail?.text ?? ""), "確認のメールに、お名前・文章・町名・電話番号・アドレスを書かない", mail?.text);
+    ok(Boolean(mail?.text.includes(TOPICS[2]) && mail.text.includes(siteConfig.contact.telDisplay) && mail.text.includes(siteConfig.productionUrl) && mail.text.includes(siteConfig.company.name)), "相談の種類・電話番号・サイト・運営会社を書く");
+    ok(mail?.headers?.["Auto-Submitted"] === "auto-replied", "自動のメールであることをヘッダーに書く（相手の自動応答と送り合わない）");
+    x = await send("192.0.2.102", { email: "jiro@example.com", topic: "無料で儲かる https://spam.example" });
+    ok(receipts().length === 1 && !receipts()[0].body.text.includes("spam") && receipts()[0].body.text.includes("その他"), "選択肢に無い「種類」は、確認のメールに書かない", receipts()[0]?.body.text);
+    x = await send("192.0.2.103", { email: "", tel: "090-1234-5678" });
+    ok(x.json.receipt === false && receipts().length === 0 && staffMails().length === 1, "電話番号だけのお客様には送らない");
+    x = await send("", { email: "saburo@example.com" });
+    ok(x.json.receipt === false && receipts().length === 0 && staffMails().length === 1, "送信元（IP）が分からないときは送らない（お知らせは届く）");
+
+    // 続けての送信：同じアドレスには1時間に2通、同じ送信元からは1時間に5通
+    const many = { email: "shiro@example.com" };
+    const flags: boolean[] = [];
+    for (let i = 0; i < 3; i++) flags.push((await send(`192.0.2.${110 + i}`, many)).json.receipt === true);
+    ok(flags.join() === "true,true,false" && receipts().length === 0 && staffMails().length === 1, "同じアドレスへの3通目は送らない（お知らせは届く）", flags.join());
+    ok((await send("192.0.2.113", { email: "SHIRO@example.com" })).json.receipt === false, "大文字にしても、同じアドレスとして数える");
+
+    // 確認のメールだけが失敗しても、お問い合わせは成功のまま。ログにアドレスを出さない
+    errors.length = 0;
+    receiptStatus = 422;
+    x = await send("192.0.2.120", { email: "goro@example.com" });
+    ok(x.status === 200 && x.json.ok === true, "確認のメールを断られても、お問い合わせは成功（もう一度送らせない）");
+    receiptStatus = -1;
+    x = await send("192.0.2.121", { email: "rokuro@example.com" });
+    ok(x.status === 200 && x.json.ok === true, "確認のメールで通信できなくても、お問い合わせは成功");
+    receiptStatus = 200;
+    ok(errors.length === 2 && errors.every((e) => e.includes("受付の確認を送れなかった") && !e.includes("example.com")), "失敗はログに残し、アドレスは出さない", errors.join(" / "));
+    errors.length = 0;
+
+    // 担当者へのお知らせが送れなかったときは、確認も送らない
+    resendStatus = 500;
+    x = await send("192.0.2.122", { email: "nanako@example.com" });
+    resendStatus = 200;
+    ok(x.status === 502 && receipts().length === 0, "担当者に届いていないのに「受け付けました」と送らない", `status=${x.status} receipt=${receipts().length}`);
+    errors.length = 0;
+
+    // 止めるスイッチ
+    (siteConfig.contact as { autoReply: boolean }).autoReply = false;
+    x = await send("192.0.2.123", { email: "hachiro@example.com" });
+    (siteConfig.contact as { autoReply: boolean }).autoReply = true;
+    ok(x.json.receipt === false && receipts().length === 0 && staffMails().length === 1, "lib/site.ts の autoReply を false にすると、確認のメールは止まる");
+    sent.length = 0;
+
+    // 文の点検：約束・断定をしない。どの種類でも空にならない
+    const texts = [
+      ...[...TOPICS, "でたらめ"].flatMap((t) => [CONTACT_PREFS[0], PREF_MAIL].map((pref) => receiptMail({ kind: "contact", topic: t, pref, now: new Date() }).text)),
+      receiptMail({ kind: "quote_check", topic: "", pref: "", fileCount: 2, now: new Date() }).text,
+      ...[...contactSteps(), ...quoteSteps()].map((s) => s.title + s.body),
+      ...TOPICS.flatMap((t) => [...prepItems("contact", t), ...askList("contact", t)]),
+    ];
+    const NG = /必ず|絶対|確実|保証します|即日|翌日|営業日以内|時間以内に(?:ご)?連絡|最安|No\.?1|資格者|認定/;
+    ok(texts.every((t) => t.trim() !== "" && !NG.test(t)), "確認のメール・送信のあとの画面の文に、約束や断定が無い", texts.find((t) => NG.test(t))?.match(NG)?.[0]);
+    ok(TOPICS.includes(SURVEY) && TOPICS.includes(QUOTE_REVIEW), "相談の種類に、見積もりと、他社の見積もりの相談がある");
+    ok(receiptMail({ kind: "contact", topic: TOPICS[0], pref: PREF_MAIL, now: new Date() }).text.includes("担当者よりメールでご連絡します"), "メールを希望した方には、メールで連絡すると書く");
   }
 
   // ── 6. ハニーポット

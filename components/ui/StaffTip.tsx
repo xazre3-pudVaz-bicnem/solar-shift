@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { images, type SiteImage } from "@/data/images";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * スタッフのイラスト＋吹き出し。本文の途中に「ここが大事」を差し込むための部品。
@@ -44,7 +45,7 @@ export function StaffTip({
           aria-hidden="true"
         />
         <p className="mb-1">
-          <span className={`inline-block rounded-full px-3 py-[2px] text-[12px] font-bold ${label}`}>{title}</span>
+          <span className={`inline-block rounded-full px-3 py-[2px] text-[12px] font-bold ${label}`}><Phrase>{title}</Phrase></span>
         </p>
         <div className="text-[14px] leading-[1.85] text-ink sm:text-[15px]">{children}</div>
       </div>

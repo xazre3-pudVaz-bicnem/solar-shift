@@ -20,6 +20,7 @@ import { FaqSection } from "@/components/sections/FaqSection";
 import { CtaSection } from "@/components/sections/CtaSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/schema";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 対応エリアの一覧。
@@ -77,13 +78,13 @@ export default function AreaIndexPage() {
         {/* ───────── 位置関係の図と、エリアのカード */}
         <section className="mx-auto mt-14 max-w-5xl" aria-labelledby="areas-h">
           <h2 id="areas-h" className={H2}>
-            対応しているエリア
+            <Phrase>対応しているエリア</Phrase>
           </h2>
           <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-12">
             <AreaMapFigure className="lg:sticky lg:top-28" />
             <div className="space-y-8">
               <div>
-                <h3 className="border-l-[6px] border-green-500 pl-3 text-[19px] leading-[1.35] font-black text-navy-900">主要対応エリア</h3>
+                <h3 className="border-l-[6px] border-green-500 pl-3 text-[19px] leading-[1.35] font-black text-navy-900"><Phrase>主要対応エリア</Phrase></h3>
                 <ul className="mt-4 grid gap-4">
                   {primaryAreas.map((a) => (
                     <li key={a.slug} {...reveal()}>
@@ -93,7 +94,7 @@ export default function AreaIndexPage() {
                 </ul>
               </div>
               <div>
-                <h3 className="border-l-[6px] border-green-500 pl-3 text-[19px] leading-[1.35] font-black text-navy-900">周辺対応エリア</h3>
+                <h3 className="border-l-[6px] border-green-500 pl-3 text-[19px] leading-[1.35] font-black text-navy-900"><Phrase>周辺対応エリア</Phrase></h3>
                 <ul className="mt-4 grid gap-4">
                   {secondaryAreas.map((a, i) => (
                     <li key={a.slug} {...reveal(i * 80)}>
@@ -104,7 +105,7 @@ export default function AreaIndexPage() {
               </div>
               {plannedAreas.length > 0 && (
                 <div>
-                  <h3 className="border-l-[6px] border-green-500 pl-3 text-[19px] leading-[1.35] font-black text-navy-900">対応を検討中のエリア</h3>
+                  <h3 className="border-l-[6px] border-green-500 pl-3 text-[19px] leading-[1.35] font-black text-navy-900"><Phrase>対応を検討中のエリア</Phrase></h3>
                   <p className="mt-2 text-[14px] leading-[1.8] text-ink-2">対応できるかどうかを、個別に確認しています。お問い合わせのときに、ご住所の地域をお知らせください。</p>
                   <ul className="mt-4 grid gap-4">
                     {plannedAreas.map((a) => (
@@ -122,7 +123,7 @@ export default function AreaIndexPage() {
         {/* ───────── 区ごとの補助金の違い */}
         <section className="cv-block mx-auto mt-16 max-w-5xl sm:mt-20" aria-labelledby="compare-h">
           <h2 id="compare-h" className={H2} {...reveal()}>
-            区ごとに違う、補助金の金額と申請の時期
+            <Phrase>区ごとに違う、補助金の金額と申請の時期</Phrase>
           </h2>
           <p className="mt-4 max-w-3xl text-base leading-[1.9] text-ink-2">
             同じ東京都内でも、区の補助金は区ごとにまったく違います。工事の前に申請する区もあれば、工事のあとに申請する区もあります。{formatDateJa(WARD_VERIFIED)}に、各区の公式ページで確かめた内容です。
@@ -149,7 +150,7 @@ export default function AreaIndexPage() {
 
         <section className="cv-block mx-auto mt-14 max-w-5xl" aria-labelledby="faq-h">
           <h2 id="faq-h" className={H2} {...reveal()}>
-            対応エリアについてよくある質問
+            <Phrase>対応エリアについてよくある質問</Phrase>
           </h2>
           <FaqSection items={faqsByIds(["service-area", "install-survey", "service-sales"])} withSchema className="mt-6" />
         </section>

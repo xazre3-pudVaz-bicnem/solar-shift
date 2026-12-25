@@ -13,14 +13,17 @@ import { Steps } from "@/components/ui/Steps";
 import { Callout } from "@/components/ui/Callout";
 import { SourceList } from "@/components/ui/SourceList";
 import { QuoteCheckForm } from "@/components/sections/QuoteCheckForm";
+import { QuoteUnitPrice } from "@/components/sections/QuoteUnitPrice";
+import { COST_BENCHMARK } from "@/data/cost-benchmark";
 import { RelatedArticles } from "@/components/blog/RelatedArticles";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/schema";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 他社見積もりの無料診断（2026-12-15 の指示書 §3）。
  * 見積書の写真・PDF を送ってもらい、価格の内訳・容量・メーカーと型番・保証・補助金の条件・工事の内容を見る。
- * 「高い・安い」の判定や相場の金額は書かない（事実シートの「絶対に書かないこと」）。確かめる点は、JPEA・葛飾区・東京都・消費者庁の資料による。
+ * 「高い・安い」の判定はしない。単価の計算（QuoteUnitPrice）に並べる数字は、国の資料にある全国の平均・水準だけ（data/cost-benchmark.ts）。確かめる点は、JPEA・葛飾区・東京都・消費者庁の資料による。
  * ファイルの扱いは lib/quote-check.ts と app/api/quote-check/route.ts（保存しない・メールに添付するだけ）。
  */
 
@@ -91,17 +94,29 @@ export default async function QuoteCheckPage() {
       <Container className="py-10 sm:py-14">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
           <div data-ga-location="quote_check">
-            <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900">見積書を送る</h2>
+            <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900"><Phrase>見積書を送る</Phrase></h2>
             <p className="mt-2 text-[14px] leading-[1.7] text-ink-2">診断は無料です。メールで送りたい方は、{email ? "下のメールアドレス" : "お問い合わせページ"}からどうぞ。</p>
+            <p className="text-[14px] leading-[1.7] text-ink-2">
+              送る前に、
+              <a href="#unit-price" className="inline-flex min-h-11 items-center font-bold text-navy-600 underline underline-offset-4">
+                見積もりの単価を計算
+              </a>
+              することもできます。
+            </p>
             <div className="mt-6">
-              <QuoteCheckForm fallbackEmail={email} tel={siteConfig.contact.tel} telDisplay={siteConfig.contact.telDisplay} />
+              <QuoteCheckForm
+                fallbackEmail={email}
+                tel={siteConfig.contact.tel}
+                telDisplay={siteConfig.contact.telDisplay}
+                hours={[siteConfig.contact.hours, siteConfig.contact.businessDays].filter(Boolean).join("・")}
+              />
             </div>
           </div>
 
           <aside className="space-y-6">
             <section className="rounded-3xl bg-white p-5 shadow-card sm:p-6" aria-labelledby="checks-h">
               <h2 id="checks-h" className="border-l-[6px] border-green-500 pl-3 text-[18px] leading-[1.4] font-black text-navy-900">
-                診断で見る6つの点
+                <Phrase>診断で見る6つの点</Phrase>
               </h2>
               <ol className="mt-4 space-y-4">
                 {CHECKS.map((c, i) => (
@@ -110,7 +125,7 @@ export default async function QuoteCheckPage() {
                       {i + 1}
                     </span>
                     <span>
-                      <span className="block text-[16px] leading-[1.5] font-bold text-navy-900">{c.title}</span>
+                      <span className="block text-[16px] leading-[1.5] font-bold text-navy-900"><Phrase>{c.title}</Phrase></span>
                       <span className="mt-0.5 block text-[14px] leading-[1.8] text-ink-2">{c.body}</span>
                     </span>
                   </li>
@@ -133,9 +148,20 @@ export default async function QuoteCheckPage() {
           </aside>
         </div>
 
+        <section id="unit-price" className="mt-16 scroll-mt-24" aria-labelledby="unit-price-h">
+          <h2 id="unit-price-h" className={H2}>
+            <Phrase>見積もりの単価を、国の資料の数字と並べる</Phrase>
+          </h2>
+          <p className="mt-4 max-w-4xl text-base leading-[1.9] text-ink-2">見積書の金額と容量を入れると、1kW・1kWhあたりの単価を計算します。</p>
+          <QuoteUnitPrice />
+          <p className="mt-4 max-w-4xl text-[13px] leading-[1.8] text-ink-2">
+            太陽光は、2025年に設置した10kW未満のシステム費用（設備費と工事費）の平均で、既存住宅が{COST_BENCHMARK.solarPerKw.existing}万円/kW、新築住宅が{COST_BENCHMARK.solarPerKw.new}万円/kW。蓄電池は、2025年1月の国の検討会の資料で、補助事業以外の標準的な水準とされた設備費15〜20万円/kWhと工事費2万円/kWh程度を、当サイトで足したものです。
+          </p>
+        </section>
+
         <section className="cv-block mt-16 max-w-4xl" aria-labelledby="flow-h">
           <h2 id="flow-h" className={H2}>
-            診断の流れ
+            <Phrase>診断の流れ</Phrase>
           </h2>
           <Steps
             className="mt-6"
@@ -150,7 +176,7 @@ export default async function QuoteCheckPage() {
 
         <section className="cv-block mt-16 max-w-4xl" aria-labelledby="after-h">
           <h2 id="after-h" className={H2}>
-            契約・申し込みをした後の方へ
+            <Phrase>契約・申し込みをした後の方へ</Phrase>
           </h2>
           <Callout tone="warn" className="mt-5">
             <p>
@@ -175,22 +201,22 @@ export default async function QuoteCheckPage() {
 
         <section className="cv-block mt-16 max-w-4xl" aria-labelledby="more-h">
           <h2 id="more-h" className={H2}>
-            自分で確かめたい方へ
+            <Phrase>自分で確かめたい方へ</Phrase>
           </h2>
           <ul className="mt-4 space-y-1 text-base">
             <li>
               <Link href="/guide/solar-payback" className="inline-flex min-h-11 items-center font-bold text-navy-600 underline underline-offset-4">
-                見積もりの金額で、回収年数を試算する →
+                <Phrase>見積もりの金額で、回収年数を試算する →</Phrase>
               </Link>
             </li>
             <li>
               <Link href="/simulation" className="inline-flex min-h-11 items-center font-bold text-navy-600 underline underline-offset-4">
-                区と都の補助金を試算する →
+                <Phrase>区と都の補助金を試算する →</Phrase>
               </Link>
             </li>
             <li>
               <Link href="/flow" className="inline-flex min-h-11 items-center font-bold text-navy-600 underline underline-offset-4">
-                申請と工事の順番（導入の流れ） →
+                <Phrase>申請と工事の順番（導入の流れ） →</Phrase>
               </Link>
             </li>
           </ul>
@@ -205,6 +231,8 @@ export default async function QuoteCheckPage() {
         <SourceList
           sources={[
             verified.jpeaSetting,
+            { ...verified.metiProcurementOpinion, verifiedAt: "2026-12-25" },
+            verified.metiStorageCost,
             verified.katsushikaGuide,
             verified.tokyoBatteryPage,
             verified.tokyoPaymentFaq,

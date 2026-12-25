@@ -28,6 +28,7 @@ import { AuthorBox } from "@/components/blog/AuthorBox";
 import { images } from "@/data/images";
 import { StaffTip } from "@/components/ui/StaffTip";
 import { routeUpdatedAt } from "@/lib/routes";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/subsidy/national";
 /** 国の制度を公式ページで確かめた日（data/subsidies/national.ts） */
@@ -95,7 +96,7 @@ export default async function NationalSubsidyPage() {
         {/* ───────── 名前の似た2つの制度 */}
         <section className="cv-block mt-16" aria-labelledby="dr-diff">
           <h2 id="dr-diff" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900" {...reveal()}>
-            国の「DR補助金」と、東京都の「DR実証の加算」は別の制度
+            <Phrase>国の「DR補助金」と、東京都の「DR実証の加算」は別の制度</Phrase>
           </h2>
           <p className="mt-2 max-w-3xl text-base leading-[1.9] text-ink-2">
             どちらにも「DR（デマンドレスポンス）」という言葉が付きますが、実施しているところも、金額の決まり方も違います。国のDR補助金の公募が終わっていても、東京都の蓄電池の助成は、別の制度として検討できます。
@@ -105,7 +106,7 @@ export default async function NationalSubsidyPage() {
               <p className="flex">
                 <span className="rounded-full bg-navy-900 px-3 py-[2px] text-[12px] font-bold text-white">国</span>
               </p>
-              <h3 className="mt-2 text-[19px] leading-[1.45] font-black text-navy-900">DR補助金（{dr.programName}）</h3>
+              <h3 className="mt-2 text-[19px] leading-[1.45] font-black text-navy-900"><Phrase>DR補助金（{dr.programName}）</Phrase></h3>
               <dl className="mt-3 space-y-2 text-base leading-[1.8] text-ink">
                 <div className="flex gap-3">
                   <dt className="w-16 shrink-0 font-bold text-ink-2">実施</dt>
@@ -127,7 +128,7 @@ export default async function NationalSubsidyPage() {
               <p className="flex">
                 <span className="rounded-full bg-green-600 px-3 py-[2px] text-[12px] font-bold text-white">東京都</span>
               </p>
-              <h3 className="mt-2 text-[19px] leading-[1.45] font-black text-navy-900">DR実証に参加したときの加算</h3>
+              <h3 className="mt-2 text-[19px] leading-[1.45] font-black text-navy-900"><Phrase>DR実証に参加したときの加算</Phrase></h3>
               <dl className="mt-3 space-y-2 text-base leading-[1.8] text-ink">
                 <div className="flex gap-3">
                   <dt className="w-16 shrink-0 font-bold text-ink-2">実施</dt>
@@ -156,7 +157,7 @@ export default async function NationalSubsidyPage() {
         </section>
 
         <section className="cv-block mt-16" aria-labelledby="local">
-          <h2 id="local" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900">今申請できる制度：葛飾区・東京都</h2>
+          <h2 id="local" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900"><Phrase>今申請できる制度：葛飾区・東京都</Phrase></h2>
           <p className="mt-2 max-w-3xl text-base leading-[1.9] text-ink-2">
             国の制度が受付終了中でも、葛飾区の「かつしかエコ助成金」と東京都（クール・ネット東京）の家庭向け助成は{date}時点で受付中です。葛飾区の制度は工事着工4週間前までの事前協議が原則必要です。
           </p>
@@ -167,7 +168,7 @@ export default async function NationalSubsidyPage() {
         </section>
 
         <section className="cv-block mt-16" aria-labelledby="faq">
-          <h2 id="faq" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900">国の補助金についてよくある質問</h2>
+          <h2 id="faq" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900"><Phrase>国の補助金についてよくある質問</Phrase></h2>
           <FaqSection items={faqItems} withSchema className="mt-6" />
         </section>
 
@@ -184,7 +185,7 @@ export default async function NationalSubsidyPage() {
             { href: "/simulation", label: "補助金シミュレーター" },
           ].map((l) => (
             <Link key={l.href} href={l.href} className="rounded-2xl border border-line bg-white px-4 py-3 text-[14px] font-bold text-navy-900 shadow-card transition-transform duration-200 hover:-translate-y-0.5 hover:border-orange-400">
-              {l.label} →
+              <Phrase>{l.label} →</Phrase>
             </Link>
           ))}
         </nav>

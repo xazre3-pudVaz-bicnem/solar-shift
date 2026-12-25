@@ -1,5 +1,6 @@
 import type { ChangeLogEntry } from "@/data/subsidies/changelog";
 import { formatDateJa } from "@/lib/seo";
+import { Phrase } from "@/components/ui/Phrase";
 
 const KIND_STYLE: Record<ChangeLogEntry["kind"], string> = {
   制度の変更: "bg-orange-500 text-navy-900",
@@ -16,7 +17,7 @@ export function ChangeLog({ entries, id = "changelog", className = "" }: { entri
   return (
     <section id={id} aria-labelledby={`${id}-h`} className={`scroll-mt-24 rounded-3xl border-2 border-line bg-white p-5 shadow-card sm:p-7 ${className}`}>
       <h2 id={`${id}-h`} className="text-[20px] leading-[1.45] font-black text-navy-900 sm:text-[22px]">
-        更新履歴（制度の動きと、このサイトでの確認）
+        <Phrase>更新履歴（制度の動きと、このサイトでの確認）</Phrase>
       </h2>
       <p className="mt-2 text-[14px] leading-[1.8] text-ink-2">公式に発表された制度の変更と、このサイトが公式ページを確かめた日・内容を直した日です。</p>
       <ol className="mt-4 divide-y divide-line">
@@ -26,7 +27,7 @@ export function ChangeLog({ entries, id = "changelog", className = "" }: { entri
               <time dateTime={e.date} className="font-en text-[14px] font-bold text-navy-900 tabular-nums">
                 {formatDateJa(e.date)}
               </time>
-              <span className={`rounded-full px-2.5 py-[2px] text-[12px] font-bold ${KIND_STYLE[e.kind]}`}>{e.kind}</span>
+              <span className={`rounded-full px-2.5 py-[2px] text-[12px] font-bold ${KIND_STYLE[e.kind]}`}><Phrase>{e.kind}</Phrase></span>
             </p>
             <p className="text-[14px] leading-[1.8] text-ink">
               {e.text}

@@ -54,6 +54,7 @@ import { images } from "@/data/images";
 import { reveal } from "@/lib/reveal";
 import { routeUpdatedAt } from "@/lib/routes";
 import { siteConfig } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 葛飾区の補助金ページ（このサイトでいちばん大事なページ）。
@@ -91,7 +92,7 @@ const TEXT_LINK = "font-bold text-navy-600 underline underline-offset-4 hover:te
 function SummaryCell({ label, prefix, value, unit, note, wide = false }: { label: string; prefix?: string; value: string; unit: string; note: string; wide?: boolean }) {
   return (
     <li className={`flex flex-col items-center rounded-3xl border-2 border-orange-200 bg-white px-3 py-4 text-center shadow-card sm:px-4 ${wide ? "col-span-2 lg:col-span-1" : ""}`} {...reveal(0, "zoom")}>
-      <p className="font-heading text-[14px] leading-[1.45] font-bold text-navy-900">{label}</p>
+      <p className="font-heading text-[14px] leading-[1.45] font-bold text-navy-900"><Phrase>{label}</Phrase></p>
       <p className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-1 text-navy-900">
         {prefix && <span className="self-center rounded-md bg-navy-900 px-1.5 py-[1px] text-[12px] font-bold text-white">{prefix}</span>}
         <span className="num-xl text-[34px] text-orange-600 sm:text-[40px]">{value}</span>
@@ -107,7 +108,7 @@ function DocGroup({ title, name, items, extra, open = false }: { title: string; 
   return (
     <details className="group border-t border-line first:border-t-0" open={open}>
       <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center gap-3 bg-cream px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
-        <span className="flex-1 text-base leading-[1.5] font-bold text-navy-900">{title}</span>
+        <span className="flex-1 text-base leading-[1.5] font-bold text-navy-900"><Phrase>{title}</Phrase></span>
         <span className="shrink-0 rounded-full bg-orange-500 px-2.5 py-[1px] text-[12px] font-bold text-navy-900">{items.length}点</span>
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-navy-900 transition-transform duration-200 group-open:rotate-180" aria-hidden="true">
           <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none">
@@ -316,7 +317,7 @@ export default async function KatsushikaSubsidyPage() {
             ))}
           </ol>
 
-          <p className="mt-8 font-heading text-[16px] font-black text-navy-900">申請の途中で、迷いやすい5つのこと</p>
+          <p className="mt-8 font-heading text-[16px] font-black text-navy-900"><Phrase>申請の途中で、迷いやすい5つのこと</Phrase></p>
           <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="申請の途中で、迷いやすい5つのこと">
             {stuck.map((item, i) => (
               <li key={item.q} className="flex flex-col rounded-2xl border-2 border-line bg-cream/60 p-4">
@@ -350,7 +351,7 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── 着工日から、申請の期限を逆算する */}
           <section id="checker" aria-labelledby="checker-h" className="scroll-mt-24">
             <h2 id="checker-h" className={H2}>
-              着工の予定日から、申請の期限を逆算する
+              <Phrase>着工の予定日から、申請の期限を逆算する</Phrase>
             </h2>
             <p className={LEAD}>
               かつしかエコ助成金は、着工の{KATSUSHIKA_PRE_CONSULTATION_WEEKS}週間前までに事前協議書を申し込み、区の回答書が届いてから工事を始める決まりです。着工の予定日を入れると、申し込みの期限の目安が分かります。
@@ -377,7 +378,7 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── 助成額の一覧 */}
           <section id="amounts" aria-labelledby="amounts-h" className="scroll-mt-24">
             <h2 id="amounts-h" className={H2}>
-              助成額の一覧（{P.fiscalYear}）
+              <Phrase>助成額の一覧（{P.fiscalYear}）</Phrase>
             </h2>
             <p className={LEAD}>
               個人住宅用のうち、太陽光発電・蓄電池・V2H・HEMSに関するメニューです。助成金額の1,000円未満の端数は切り捨てになります。
@@ -401,7 +402,7 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── 容量別 */}
           <section id="capacity" aria-labelledby="capacity-h" className="cv-block scroll-mt-24">
             <h2 id="capacity-h" className={H2} {...reveal()}>
-              容量別の助成額：太陽光パネル3〜6kW、蓄電池5〜10kWh
+              <Phrase>容量別の助成額：太陽光パネル3〜6kW、蓄電池5〜10kWh</Phrase>
             </h2>
             <p className={LEAD}>
               太陽光は載せるソーラーパネルの容量（kW）で、蓄電池は費用（助成対象経費）で金額が決まります。既存住宅の場合の早見表です。東京都の助成は別の制度なので、列を分けています。
@@ -411,8 +412,8 @@ export default async function KatsushikaSubsidyPage() {
             <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-12">
               <div>
                 <h3 id="solar" className="scroll-mt-24 text-[19px] leading-[1.5] font-black text-navy-900 sm:text-[21px]">
-                  葛飾区の太陽光発電の補助金：{solar.amount}・{solar.maxAmount}
-                  <span className="mt-1 block text-[15px] font-bold text-accent-text">{solarCapKw ? `${solarCapKw}kWで上限に届く` : "容量に比例"}</span>
+                  <Phrase>葛飾区の太陽光発電の補助金：{solar.amount}・{solar.maxAmount}
+                  <span className="mt-1 block text-[15px] font-bold text-accent-text">{solarCapKw ? `${solarCapKw}kWで上限に届く` : "容量に比例"}</span></Phrase>
                 </h3>
                 <div className="prose-ss mt-3">
                   <p>
@@ -429,8 +430,8 @@ export default async function KatsushikaSubsidyPage() {
               </div>
               <div>
                 <h3 id="battery" className="scroll-mt-24 text-[19px] leading-[1.5] font-black text-navy-900 sm:text-[21px]">
-                  葛飾区の蓄電池の補助金：{battery.amount}・{battery.maxAmount}
-                  <span className="mt-1 block text-[15px] font-bold text-accent-text">容量ではなく、費用で決まる</span>
+                  <Phrase>葛飾区の蓄電池の補助金：{battery.amount}・{battery.maxAmount}
+                  <span className="mt-1 block text-[15px] font-bold text-accent-text">容量ではなく、費用で決まる</span></Phrase>
                 </h3>
                 <div className="prose-ss mt-3">
                   <p>
@@ -445,15 +446,15 @@ export default async function KatsushikaSubsidyPage() {
               </div>
             </div>
 
-            <h3 className="mt-10 text-[19px] leading-[1.5] font-black text-navy-900 sm:text-[21px]">蓄電池：助成対象経費ごとの計算</h3>
+            <h3 className="mt-10 text-[19px] leading-[1.5] font-black text-navy-900 sm:text-[21px]"><Phrase>蓄電池：助成対象経費ごとの計算</Phrase></h3>
             <TableScroll className="mt-4" label="蓄電池の助成対象経費ごとの計算（葛飾区）" hintBelow="sm">
               <table className="w-full min-w-[21rem] border-collapse bg-white text-base">
                 <caption className="sr-only">蓄電池の助成対象経費ごとの、葛飾区の助成額の計算</caption>
                 <thead>
                   <tr>
-                    <th scope="col" className="bg-green-600 px-3 py-3 text-left text-[14px] font-bold text-white sm:px-5">助成対象経費</th>
+                    <th scope="col" className="bg-green-600 px-3 py-3 text-left text-[14px] font-bold text-white sm:px-5"><Phrase>助成対象経費</Phrase></th>
                     <th scope="col" className="border-l border-green-700 bg-green-600 px-3 py-3 text-left text-[14px] font-bold text-white sm:px-5">計算</th>
-                    <th scope="col" className="border-l border-green-700 bg-green-600 px-3 py-3 text-right text-[14px] font-bold text-white sm:px-5">葛飾区の助成額</th>
+                    <th scope="col" className="border-l border-green-700 bg-green-600 px-3 py-3 text-right text-[14px] font-bold text-white sm:px-5"><Phrase>葛飾区の助成額</Phrase></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -486,7 +487,7 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── 申請の時系列 */}
           <section id="flow" aria-labelledby="flow-h" className="cv-block scroll-mt-24">
             <h2 id="flow-h" className={H2} {...reveal()}>
-              申請の時系列：事前協議から交付まで
+              <Phrase>申請の時系列：事前協議から交付まで</Phrase>
             </h2>
             <p className={LEAD}>
               順番を間違えると対象外になる制度です。契約日ではなく、着工日から逆算して予定を組みます。
@@ -562,7 +563,7 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── 着工前のチェック */}
           <section id="before-construction" aria-labelledby="before-h" className="cv-block scroll-mt-24">
             <h2 id="before-h" className={H2} {...reveal()}>
-              着工前のチェック（{katsushikaPreConstructionChecks.length}項目）
+              <Phrase>着工前のチェック（{katsushikaPreConstructionChecks.length}項目）</Phrase>
             </h2>
             <p className={LEAD}>
               工事を始める前に、次の{katsushikaPreConstructionChecks.length}つを確かめてください。1つでも外れると、助成を受けられないことがあります。
@@ -580,7 +581,7 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── 必要書類 */}
           <section id="documents" aria-labelledby="documents-h" className="cv-block scroll-mt-24">
             <h2 id="documents-h" className={H2} {...reveal()}>
-              必要書類のチェックリスト
+              <Phrase>必要書類のチェックリスト</Phrase>
             </h2>
             <p className={LEAD}>
               書類は「申し込むとき」と「工事が終わったあと」の2回に分けて出します。機器ごとに違うので、区の手引きに沿って並べました。様式は区の公式サイトから入手できます。
@@ -588,7 +589,7 @@ export default async function KatsushikaSubsidyPage() {
             <div className="mt-6 grid gap-6 lg:grid-cols-2 lg:items-start">
               {katsushikaDocuments.map((d, di) => (
                 <div key={d.equipment}>
-                  <h3 className="text-[19px] leading-[1.5] font-black text-navy-900 sm:text-[21px]">{d.equipment}</h3>
+                  <h3 className="text-[19px] leading-[1.5] font-black text-navy-900 sm:text-[21px]"><Phrase>{d.equipment}</Phrase></h3>
                   <div className="mt-3 overflow-hidden rounded-3xl bg-white shadow-card">
                     <DocGroup title="申し込むとき（事前協議）" name={`doc-${di}-apply`} items={d.apply} extra={d.applyExtra} open={di === 0} />
                     <DocGroup title="工事が終わったあと（完了報告）" name={`doc-${di}-report`} items={d.report} />
@@ -607,7 +608,7 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── 対象者の要件 */}
           <section id="eligibility" aria-labelledby="eligibility-h" className="cv-block scroll-mt-24">
             <h2 id="eligibility-h" className={H2} {...reveal()}>
-              対象になる方の要件（{katsushikaEligibility.length}項目すべて）
+              <Phrase>対象になる方の要件（{katsushikaEligibility.length}項目すべて）</Phrase>
             </h2>
             <p className={LEAD}>区の案内にある、助成対象者の要件です。すべてを満たす必要があります。</p>
             <ol className="mt-6 max-w-3xl divide-y divide-dashed divide-line overflow-hidden rounded-3xl bg-white shadow-card">
@@ -628,7 +629,7 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── 併用 */}
           <section id="combination" aria-labelledby="combination-h" className="cv-block scroll-mt-24">
             <h2 id="combination-h" className={H2} {...reveal()}>
-              国・東京都の補助金との併用
+              <Phrase>国・東京都の補助金との併用</Phrase>
             </h2>
             <div className="prose-ss mt-4 max-w-3xl">
               <p>{combination.short}</p>
@@ -636,7 +637,7 @@ export default async function KatsushikaSubsidyPage() {
               <p>{combination.order}</p>
               <p>{combination.noSum}</p>
             </div>
-            <h3 className="mt-8 text-[19px] leading-[1.5] font-black text-navy-900 sm:text-[21px]">東京都の助成額（参考）</h3>
+            <h3 className="mt-8 text-[19px] leading-[1.5] font-black text-navy-900 sm:text-[21px]"><Phrase>東京都の助成額（参考）</Phrase></h3>
             <div className="mt-4">
               <SubsidyTable menus={[...tokyoSolarProgram.menus, ...tokyoBatteryProgram.menus]} />
             </div>
@@ -656,7 +657,7 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── メニュー別の詳細 */}
           <section id="detail" aria-labelledby="detail-h" className="cv-block scroll-mt-24">
             <h2 id="detail-h" className={H2} {...reveal()}>
-              メニュー別の詳細
+              <Phrase>メニュー別の詳細</Phrase>
             </h2>
             <p className={LEAD}>対象者・条件・注意点・窓口を、メニューごとにまとめています。メニュー名を押すと開きます。</p>
             <div className="mt-6 space-y-3">
@@ -669,7 +670,7 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── 区の公式 Q&A（このページにしか無い質問。構造化データにも出す） */}
           <section id="official-qa" aria-labelledby="official-qa-h" className="cv-block scroll-mt-24">
             <h2 id="official-qa-h" className={H2} {...reveal()}>
-              事前協議書の書き方・提出のQ&A（葛飾区の公式資料より）
+              <Phrase>事前協議書の書き方・提出のQ&A（葛飾区の公式資料より）</Phrase>
             </h2>
             <p className={LEAD}>
               葛飾区が公表している「よくあるご質問」から、個人住宅の太陽光発電・蓄電池に関係するものを抜き出しました。書類を書く前に、目を通しておくと安心です。
@@ -686,7 +687,7 @@ export default async function KatsushikaSubsidyPage() {
           {/* ───────── FAQ */}
           <section id="faq" aria-labelledby="faq-h" className="cv-block scroll-mt-24">
             <h2 id="faq-h" className={H2} {...reveal()}>
-              葛飾区の補助金についてよくある質問
+              <Phrase>葛飾区の補助金についてよくある質問</Phrase>
             </h2>
             <FaqSection items={faqItems} withSchema className="mt-6" />
           </section>
@@ -700,7 +701,7 @@ export default async function KatsushikaSubsidyPage() {
             <AuthorBox />
           </div>
           <nav className="mt-10" aria-label="関連ページ">
-            <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900">あわせて読みたい</h2>
+            <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900"><Phrase>あわせて読みたい</Phrase></h2>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 { href: "/simulation", label: "補助金シミュレーター", description: "容量と費用を入れて試算する" },
@@ -715,7 +716,7 @@ export default async function KatsushikaSubsidyPage() {
                 <li key={l.href}>
                   <Link href={l.href} className="group flex h-full min-h-14 items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-card transition-transform duration-200 hover:-translate-y-0.5 hover:border-orange-400">
                     <span className="flex-1">
-                      <span className="block text-base font-bold text-navy-900">{l.label}</span>
+                      <span className="block text-base font-bold text-navy-900"><Phrase>{l.label}</Phrase></span>
                       <span className="mt-0.5 block text-[13px] leading-[1.6] text-ink-2">{l.description}</span>
                     </span>
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-navy-900">
@@ -734,7 +735,7 @@ export default async function KatsushikaSubsidyPage() {
           <RelatedArticles posts={posts} title="葛飾区の補助金に関する記事" />
           {clusterPosts.length > posts.length && (
             <nav aria-label="申請の細かい疑問に答える記事" className="mt-8">
-              <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900">申請の細かい疑問に、1つずつ答える記事</h2>
+              <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900"><Phrase>申請の細かい疑問に、1つずつ答える記事</Phrase></h2>
               <ul className="mt-4 grid gap-x-8 gap-y-1 sm:grid-cols-2">
                 {clusterPosts
                   .filter((p) => !posts.some((x) => x.slug === p.slug))

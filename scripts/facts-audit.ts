@@ -74,6 +74,8 @@ function blocks(html: string): string[] {
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<style[\s\S]*?<\/style>/g, " ")
     .replace(/<svg[\s\S]*?<\/svg>/g, " ")
+    // 見出しなどを文節で折り返すための印（components/ui/Phrase.tsx）は、文の途中に空白を作らないように先に消す
+    .replace(/<wbr\s*\/?>|<span class="ph">/g, "")
     .replace(/<(p|li|td|th|h[1-6]|dt|dd|summary|caption|div|section|br|label|option)[^>]*>/g, "\n")
     // 隣り合う要素の文字がつながらないよう、タグは空白に置き換える（「05」「10年後」→「0510年」になるのを防ぐ）
     .replace(/<[^>]+>/g, " ")

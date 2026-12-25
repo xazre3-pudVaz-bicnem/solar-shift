@@ -35,6 +35,7 @@ import { ArticleCard } from "@/components/blog/ArticleCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/schema";
 import { routeUpdatedAt } from "@/lib/routes";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * TOP ページ。役割は「概要を伝えて、詳しいページへ送る」こと。
@@ -229,7 +230,7 @@ export default async function HomePage() {
                 <Link href={e.href} className="group flex min-h-11 flex-1 items-center justify-between gap-3 rounded-2xl px-3 py-2 transition-colors hover:bg-orange-50 sm:px-5 sm:py-3">
                   <span>
                     <span className="block text-[13px] leading-[1.6] text-ink-3">{e.lead}</span>
-                    <span className="font-heading text-base font-bold text-navy-900 underline decoration-orange-400 decoration-2 underline-offset-4 group-hover:text-accent-text">{e.label}</span>
+                    <span className="font-heading text-base font-bold text-navy-900 underline decoration-orange-400 decoration-2 underline-offset-4 group-hover:text-accent-text"><Phrase>{e.label}</Phrase></span>
                   </span>
                   <ArrowIcon />
                 </Link>
@@ -272,8 +273,8 @@ export default async function HomePage() {
                 <li key={f.term} className="flex items-center gap-4 rounded-3xl border-2 border-green-200 bg-white p-4 shadow-card sm:p-5" {...reveal(i * 90, "right")}>
                   <FactIcon>{f.icon}</FactIcon>
                   <p className="min-w-0">
-                    <span className="block font-heading text-[13px] font-bold text-green-700">{f.term}</span>
-                    <span className="mt-0.5 block text-[16px] leading-[1.6] font-bold text-navy-900 sm:text-[17px]">{f.description}</span>
+                    <span className="block font-heading text-[13px] font-bold text-green-700"><Phrase>{f.term}</Phrase></span>
+                    <span className="mt-0.5 block text-[16px] leading-[1.6] font-bold text-navy-900 sm:text-[17px]"><Phrase>{f.description}</Phrase></span>
                   </p>
                 </li>
               ))}
@@ -329,8 +330,8 @@ export default async function HomePage() {
               <caption className="sr-only">葛飾区と東京都の太陽光・蓄電池の補助金（2026年度）。区と都の金額は合算していません</caption>
               <thead>
                 <tr>
-                  <th scope="col">設備・手続き</th>
-                  <th scope="col">葛飾区（{solar.programName}）</th>
+                  <th scope="col"><Phrase>設備・手続き</Phrase></th>
+                  <th scope="col"><Phrase>葛飾区（{solar.programName}）</Phrase></th>
                   <th scope="col">東京都</th>
                 </tr>
               </thead>
@@ -355,7 +356,7 @@ export default async function HomePage() {
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row">太陽光＋蓄電池の併設加算</th>
+                  <th scope="row"><Phrase>太陽光＋蓄電池の併設加算</Phrase></th>
                   <td>{addon.amount}</td>
                   <td>—</td>
                 </tr>
@@ -463,9 +464,9 @@ export default async function HomePage() {
                 </div>
                 <div {...reveal(120)}>
                   <p>
-                    <span className="inline-block rounded-full bg-green-600 px-4 py-1 font-heading text-[13px] font-bold text-white">{sv.tag}</span>
+                    <span className="inline-block rounded-full bg-green-600 px-4 py-1 font-heading text-[13px] font-bold text-white"><Phrase>{sv.tag}</Phrase></span>
                   </p>
-                  <h3 className="mt-3 text-[26px] font-black text-navy-900 sm:text-[32px]">{sv.title}</h3>
+                  <h3 className="mt-3 text-[26px] font-black text-navy-900 sm:text-[32px]"><Phrase>{sv.title}</Phrase></h3>
                   <p className="mt-4 text-base leading-[1.95] text-ink">{sv.body}</p>
                   <div className="mt-6">
                     <LinkButton href={sv.href} variant="primary">
@@ -486,7 +487,7 @@ export default async function HomePage() {
                 <Link href={x.href} className="group flex h-full items-center gap-4 rounded-3xl bg-white p-5 shadow-card transition-transform duration-200 hover:-translate-y-1">
                   <Image src={x.icon.src} alt="" width={96} height={96} className="h-16 w-16 shrink-0 transition-transform duration-300 group-hover:scale-110 sm:h-20 sm:w-20" />
                   <span className="flex-1">
-                    <span className="block font-heading text-[20px] font-black text-navy-900">{x.title}</span>
+                    <span className="block font-heading text-[20px] font-black text-navy-900"><Phrase>{x.title}</Phrase></span>
                     <span className="mt-1 block text-[14px] leading-[1.7] text-ink-2">{x.body}</span>
                   </span>
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 text-navy-900">
@@ -541,7 +542,7 @@ export default async function HomePage() {
                 <div className="overflow-hidden rounded-2xl">
                   <Image src={r.image.src} alt={r.image.alt} width={r.image.width} height={r.image.height} sizes="(max-width: 1023px) 100vw, 33vw" className="aspect-[16/9] h-auto w-full object-cover" />
                 </div>
-                <h3 className="mt-4 text-[19px] leading-[1.5] font-black text-navy-900">{r.title}</h3>
+                <h3 className="mt-4 text-[19px] leading-[1.5] font-black text-navy-900"><Phrase>{r.title}</Phrase></h3>
                 <p className="mt-2 flex-1 text-base leading-[1.85] text-ink-2">{r.body}</p>
                 <p className="mt-2">
                   <LinkButton href={r.href} variant="ghost">
@@ -561,13 +562,13 @@ export default async function HomePage() {
           <div className="text-center" {...reveal()}>
             <p className="mb-5 flex justify-center">
               <span className="relative inline-block rounded-full bg-orange-500 px-5 py-1.5 font-heading text-[14px] font-bold tracking-wide text-navy-900 shadow-sm after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-x-[7px] after:border-t-[8px] after:border-x-transparent after:border-t-orange-500 after:content-['']">
-                導入までの流れ
+                <Phrase>導入までの流れ</Phrase>
               </span>
             </p>
             <h2 id="flow" className="font-heading text-[26px] leading-[1.4] font-black text-navy-900 sm:text-[34px]">
-              ご相談から運転開始まで、
+              <Phrase>ご相談から運転開始まで、
               <span className="num-xl mx-1.5 align-[-0.06em] text-[58px] text-orange-600 sm:text-[76px]">{FLOW.length}</span>
-              つのステップ
+              つのステップ</Phrase>
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-[1.9] text-ink-2">
               葛飾区の助成は、原則として着工の4週間前までの事前協議が必要です。契約日ではなく着工日から逆算して、申請と工事の順番を組み立てます。
@@ -586,9 +587,9 @@ export default async function HomePage() {
                     </svg>
                   </span>
                   <p className="mt-3 font-en text-[12px] font-bold tracking-wide text-accent-text">STEP.{String(i + 1).padStart(2, "0")}</p>
-                  <h3 className="mt-1 text-[16px] leading-[1.45] font-black text-navy-900">{f.title}</h3>
+                  <h3 className="mt-1 text-[16px] leading-[1.45] font-black text-navy-900"><Phrase>{f.title}</Phrase></h3>
                   <p className="mt-2">
-                    <span className="inline-block rounded-xl bg-green-600 px-2.5 py-[3px] text-[12px] leading-[1.5] font-bold text-white">{f.meta}</span>
+                    <span className="inline-block rounded-xl bg-green-600 px-2.5 py-[3px] text-[12px] leading-[1.5] font-bold text-white"><Phrase>{f.meta}</Phrase></span>
                   </p>
                 </li>
               ))}
@@ -682,7 +683,7 @@ export default async function HomePage() {
                     <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-cream">
                       <Image src={img.src} alt="" width={img.width} height={img.height} sizes="64px" className="h-12 w-12 object-contain" />
                     </span>
-                    <span className="min-w-0 flex-1 font-heading text-[15px] leading-[1.55] font-black text-navy-900 group-hover:text-accent-text">{g.title}</span>
+                    <span className="min-w-0 flex-1 font-heading text-[15px] leading-[1.55] font-black text-navy-900 group-hover:text-accent-text"><Phrase>{g.title}</Phrase></span>
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-navy-900">
                       <ArrowIcon className="h-3.5 w-3.5" />
                     </span>
@@ -750,7 +751,7 @@ export default async function HomePage() {
                       className="group flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-card transition-transform duration-200 hover:-translate-y-0.5 hover:border-orange-400"
                     >
                       <span className={`h-3 w-3 shrink-0 rounded-full ${a.status === "primary" ? "bg-orange-500" : "bg-green-500"}`} aria-hidden="true" />
-                      <span className="flex-1 text-[15px] leading-[1.5] font-bold text-navy-900">{areaPageLabel(a)}</span>
+                      <span className="flex-1 text-[15px] leading-[1.5] font-bold text-navy-900"><Phrase>{areaPageLabel(a)}</Phrase></span>
                       <span className="text-navy-900 transition-transform duration-200 group-hover:translate-x-1">
                         <ArrowIcon />
                       </span>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * AI検索・読者向けの「結論／要点」ボックス。
@@ -22,7 +23,7 @@ export function KeyPoints({
           <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.8" />
           <path d="m6.5 10 2.5 2.5 4.5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <p className="text-[13px] font-bold tracking-wide text-white">{title}</p>
+        <p className="text-[13px] font-bold tracking-wide text-white"><Phrase>{title}</Phrase></p>
       </div>
       <div className="px-5 py-5">
         <p className="text-base leading-[1.9] font-medium text-navy-900 sm:text-base">{conclusion}</p>

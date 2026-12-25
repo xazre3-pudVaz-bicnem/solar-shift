@@ -5,6 +5,7 @@ import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { getGuide } from "@/data/guides";
 import { GuideArticle } from "@/components/sections/GuideArticle";
+import { Phrase } from "@/components/ui/Phrase";
 
 const entry = getGuide("solar-lifespan")!;
 
@@ -40,7 +41,7 @@ export default function Page() {
                 <thead>
                   <tr>
                     <th>部位</th>
-                    <th>寿命の目安（一般論）</th>
+                    <th><Phrase>寿命の目安（一般論）</Phrase></th>
                     <th>補足</th>
                   </tr>
                 </thead>
@@ -104,11 +105,11 @@ export default function Page() {
           body: (
             <>
               <p>太陽光発電の保証は、大きく次の3種類に分かれます。見積もりを比べるときは、それぞれの年数と条件を分けて確認してください。</p>
-              <h3>出力保証</h3>
+              <h3><Phrase>出力保証</Phrase></h3>
               <p>パネルの発電性能に関する保証です。「○年後に定格出力の○%」という基準を下回った場合に、修理や交換の対象になります。年数が長いほど安心ですが、基準となる割合も合わせて読みます。</p>
-              <h3>機器保証（製品保証）</h3>
+              <h3><Phrase>機器保証（製品保証）</Phrase></h3>
               <p>パネル・パワーコンディショナ・架台などの製品そのものの故障に対する保証です。メーカーが定める年数で、有償で延長できる場合もあります。パワーコンディショナの機器保証年数は、交換時期の目安と合わせて確認します。</p>
-              <h3>施工保証</h3>
+              <h3><Phrase>施工保証</Phrase></h3>
               <p>設置工事に起因する不具合（雨漏りなど）に対する保証です。メーカー保証とは別に施工会社が設ける保証で、年数と対象範囲は会社ごとに違います。屋根に穴を開ける工事である以上、この保証の内容は重要です。</p>
               <p>保証書は紙でもデータでも、いつでも取り出せる場所に保管してください。保証を使うときには、設置日・機種・シリアル番号の確認が求められます。</p>
             </>

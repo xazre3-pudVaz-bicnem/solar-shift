@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { siteConfig, contactEmail } from "@/lib/site";
 import { clean, oneLine, entryLine, validTel, validEmail, defaultFrom, clientIp, createRateLimiter, isCrossSite } from "@/lib/form-server";
+import { CONTACT_PREFS, prefProblem } from "@/lib/contact-options";
+import { askBlock, receiptMail } from "@/lib/contact-mail";
+import { sendReceiptLater, takeReceiptSlot } from "@/lib/receipt";
 import {
   QUOTE_MAX_FILES,
   QUOTE_MAX_TOTAL_BYTES,
@@ -24,7 +27,7 @@ import {
  * - 同じ IP からの送信は、10分に3件まで（お問い合わせフォームとは別に数える）
  * - 必須：お名前・連絡先（メールか電話のどちらか）・見積書のファイルか見積もりの内容（ご記入）のどちらか
  *
- * 送信先・送信元・返信先の決め方は、お問い合わせ（app/api/contact/route.ts）と同じ。
+ * 送信先・送信元・返信先の決め方と、お客様への受付の確認のメール（lib/receipt.ts）は、お問い合わせ（app/api/contact/route.ts）と同じ。
  */
 
 export const dynamic = "force-dynamic";
@@ -70,11 +73,15 @@ export async function POST(req: Request) {
   const contract = (QUOTE_CONTRACT_STATES as readonly string[]).includes(contractRaw) ? contractRaw : "";
   const concerns = [...new Set(form.getAll("concerns").map((v) => clean(v, 30)))].filter((v) => (QUOTE_CONCERNS as readonly string[]).includes(v));
   const message = clean(form.get("message"), 4000);
+  const prefRaw = clean(form.get("pref"), 40);
+  const pref = CONTACT_PREFS.includes(prefRaw) ? prefRaw : "";
 
   if (!name) return bad("お名前をご記入ください。");
   if (!email && !tel) return bad("ご連絡先として、メールアドレスか電話番号のどちらかをご記入ください。");
   if (email && !validEmail(email)) return bad("メールアドレスの形式が正しくありません。");
   if (tel && !validTel(tel)) return bad("電話番号の形式が正しくありません。");
+  const prefError = prefProblem(pref, email, tel);
+  if (prefError) return bad(prefError);
 
   // ── ファイル
   const entries = form.getAll("files");
@@ -120,6 +127,7 @@ export async function POST(req: Request) {
     `お名前: ${name}`,
     `メール: ${email || "（未入力）"}`,
     `電話: ${tel || "（未入力）"}`,
+    `ご連絡の方法: ${pref || "（選択なし）"}`,
     `エリア: ${area || "（未選択）"}`,
     `契約の状況: ${contract || "（未選択）"}`,
     `特に見てほしい点: ${concerns.length ? concerns.join("、") : "（選択なし）"}`,
@@ -135,6 +143,8 @@ export async function POST(req: Request) {
           "診断が終わったら、社内で決めた保存期間に沿って削除してください。",
         ]
       : []),
+    "",
+    ...askBlock("quote_check", "", pref),
     "",
     "――",
     `入口のページ: ${entryLine(form.get("entryPage"), form.get("entryLocation"))}`,
@@ -173,5 +183,9 @@ export async function POST(req: Request) {
   }
   const sent = (await res.json().catch(() => null)) as { id?: string } | null;
   console.info("[quote-check] Resend が受け付けた", sent?.id ?? "(番号なし)", `添付${attachments.length}件`);
-  return NextResponse.json({ ok: true });
+
+  // ここから先は、ご依頼が担当者に届いたあと。確認のメールが送れなくても、成功として返す
+  const receipt = takeReceiptSlot(email, ip);
+  if (receipt) sendReceiptLater("quote-check", receiptMail({ kind: "quote_check", topic: "", pref, fileCount: attachments.length, now: new Date() }), email, { apiKey, from });
+  return NextResponse.json({ ok: true, receipt });
 }

@@ -14,6 +14,7 @@ import { INTENT_CTA } from "@/lib/cta";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema, itemListSchema } from "@/lib/schema";
 import { images } from "@/data/images";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/works";
 const DESC =
@@ -84,7 +85,7 @@ export default function WorksPage() {
           </>
         ) : (
           <div className="rounded-[2rem] border-[3px] border-dashed border-orange-200 bg-white px-5 py-6 sm:px-8 sm:py-8">
-            <p className="text-[20px] leading-[1.45] font-black text-navy-900">施工事例は順次掲載予定です</p>
+            <p className="text-[20px] leading-[1.45] font-black text-navy-900"><Phrase>施工事例は順次掲載予定です</Phrase></p>
             <p className="mt-3 max-w-3xl text-base leading-[1.9] text-ink-2">
               施工が完了し、お客様の掲載許可をいただいた事例から、次の項目とともにご紹介していきます。
             </p>

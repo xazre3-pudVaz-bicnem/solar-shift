@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, blogSchema, itemListSchema, webPageSchema } from "@/lib/schema";
 import { images } from "@/data/images";
 import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
+import { Phrase } from "@/components/ui/Phrase";
 
 export const BLOG_PATH = "/blog";
 export const BLOG_TITLE = "葛飾区の太陽光・蓄電池・補助金の最新情報";
@@ -65,12 +66,12 @@ export async function BlogIndex({ page }: { page: number }) {
           </div>
           <aside className="min-w-0 space-y-8 lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-3xl bg-cream p-5">
-              <h2 className="font-heading text-[15px] font-black text-navy-900">カテゴリ</h2>
+              <h2 className="font-heading text-[15px] font-black text-navy-900"><Phrase>カテゴリ</Phrase></h2>
               <ul className="mt-3 divide-y divide-orange-200/70">
                 {categories.map((c) => (
                   <li key={c.slug}>
                     <Link href={`/blog/category/${c.slug}`} className="flex min-h-11 items-center justify-between gap-2 text-[14px] font-bold text-navy-900 hover:text-accent-text">
-                      {c.name}
+                      <Phrase>{c.name}</Phrase>
                       <span className="rounded-full bg-white px-2 py-[1px] font-en text-[12px] text-ink-2">{c.count}</span>
                     </Link>
                   </li>
@@ -78,17 +79,17 @@ export async function BlogIndex({ page }: { page: number }) {
               </ul>
             </div>
             <div className="rounded-3xl border-2 border-green-200 bg-white p-5">
-              <h2 className="font-heading text-[15px] font-black text-navy-900">まず読むページ</h2>
+              <h2 className="font-heading text-[15px] font-black text-navy-900"><Phrase>まず読むページ</Phrase></h2>
               <ul className="mt-3 space-y-1 text-[14px]">
-                <li><Link href="/subsidy/katsushika" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11">{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Link></li>
-                <li><Link href="/subsidy/tokyo" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11">東京都の補助金</Link></li>
-                <li><Link href="/simulation" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11">補助金シミュレーター</Link></li>
-                <li><Link href="/guide" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11">導入ガイド一覧</Link></li>
-                <li><Link href="/editorial-policy" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11">記事の編集方針</Link></li>
+                <li><Link href="/subsidy/katsushika" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11"><Phrase>{KATSUSHIKA_SUBSIDY_LINK_LABEL}</Phrase></Link></li>
+                <li><Link href="/subsidy/tokyo" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11"><Phrase>東京都の補助金</Phrase></Link></li>
+                <li><Link href="/simulation" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11"><Phrase>補助金シミュレーター</Phrase></Link></li>
+                <li><Link href="/guide" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11"><Phrase>導入ガイド一覧</Phrase></Link></li>
+                <li><Link href="/editorial-policy" className="inline-flex font-bold text-navy-600 underline underline-offset-4 items-center min-h-11"><Phrase>記事の編集方針</Phrase></Link></li>
               </ul>
             </div>
             <p className="text-[12px] text-ink-3">
-              <a href="/feed.xml" className="inline-flex underline underline-offset-4 items-center min-h-11">RSSフィード</a>
+              <a href="/feed.xml" className="inline-flex underline underline-offset-4 items-center min-h-11"><Phrase>RSSフィード</Phrase></a>
             </p>
           </aside>
         </div>

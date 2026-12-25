@@ -4,6 +4,7 @@ import Link from "next/link";
 import { handlingManufacturers, manufacturerCategoryLabel, type Manufacturer, type ManufacturerCategory } from "@/data/manufacturers";
 import { CountUp } from "@/components/ui/CountUp";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 取扱メーカーの一覧。メーカー名のタイルを並べ、見出しに社数を大きく出す。
@@ -44,13 +45,15 @@ export function MakerShowcase({
       <div className="text-center" {...reveal()}>
         <p className="mb-5 flex justify-center">
           <span className="relative inline-block rounded-full bg-orange-500 px-5 py-1.5 font-heading text-[14px] font-bold tracking-wide text-navy-900 shadow-sm after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-x-[7px] after:border-t-[8px] after:border-x-transparent after:border-t-orange-500 after:content-['']">
-            取扱メーカー
+            <Phrase>取扱メーカー</Phrase>
           </span>
         </p>
         <Heading id={headingId} className="text-[21px] leading-[1.6] font-black text-navy-900 sm:text-[27px]">
-          {lead}
-          <CountUp value={list.length} className="num-xl mx-1.5 align-[-0.08em] text-[46px] text-orange-600 sm:text-[60px]" />
-          {tail}
+          <Phrase>
+            {lead}
+            <CountUp value={list.length} className="num-xl mx-1.5 align-[-0.08em] text-[46px] text-orange-600 sm:text-[60px]" />
+            {tail}
+          </Phrase>
         </Heading>
       </div>
 
@@ -62,15 +65,17 @@ export function MakerShowcase({
             {...reveal((i % 4) * 70, "pop")}
           >
             <MakerMark maker={m} />
-            <span className="mt-2.5 text-[14px] leading-[1.5] font-bold text-ink">{m.brand}</span>
-            <span className="mt-1 rounded-full bg-green-50 px-2.5 py-[1px] text-[12px] leading-[1.6] font-bold text-green-700">{categoryText(m)}</span>
+            <span className="mt-2.5 text-[14px] leading-[1.5] font-bold text-ink"><Phrase>{m.brand}</Phrase></span>
+            <span className="mt-1 rounded-full bg-green-50 px-2.5 py-[1px] text-[12px] leading-[1.6] font-bold text-green-700"><Phrase>{categoryText(m)}</Phrase></span>
           </li>
         ))}
         <li className="flex min-h-[7.5rem] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-orange-300 bg-white/60 px-2 py-4 text-center" {...reveal((list.length % 4) * 70, "pop")}>
           <span className="text-[14px] leading-[1.7] font-bold text-navy-900">
-            このほかのメーカーも
-            <br />
-            ご相談ください
+            <Phrase>
+              このほかのメーカーも
+              <br />
+              ご相談ください
+            </Phrase>
           </span>
         </li>
       </ul>
@@ -92,8 +97,8 @@ export function MakerShowcase({
                   <span className="h-2 w-2 shrink-0 rounded-full bg-orange-500" aria-hidden="true" />
                 )}
                 <span>
-                  {m.brand}
-                  {m.name !== m.brand && <span className="block text-[13px] font-normal text-ink-2">{m.name}</span>}
+                  <Phrase>{m.brand}</Phrase>
+                  {m.name !== m.brand && <span className="block text-[13px] font-normal text-ink-2"><Phrase>{m.name}</Phrase></span>}
                 </span>
               </Sub>
               <p className="text-[15px] leading-[1.8] text-ink-2">{m.summary}</p>
@@ -109,7 +114,7 @@ export function MakerShowcase({
       {!detail && (
         <p className="mt-5 text-center">
           <Link href="/products" className="inline-flex min-h-11 items-center font-bold text-navy-600 underline decoration-orange-400 decoration-2 underline-offset-4 hover:text-accent-text">
-            メーカーごとの紹介と、機器の比べ方を見る
+            <Phrase>メーカーごとの紹介と、機器の比べ方を見る</Phrase>
           </Link>
         </p>
       )}

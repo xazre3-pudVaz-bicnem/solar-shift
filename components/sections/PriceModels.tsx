@@ -15,6 +15,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * TOP の「導入モデル」（2026-12-15 の施主の指示書：料金・実質負担額の強化）。
@@ -33,7 +34,7 @@ import { reveal } from "@/lib/reveal";
 const KYUTO_ECOCUTE_URL = "https://www.katsushika-kyuto.com/ecocute";
 
 function GovAmount({ s, tone }: { s: GovernmentSubsidy; tone: "k" | "t" }) {
-  if (s.lines.length === 0) return <span className="text-[14px] font-bold text-ink-2">対象の制度なし</span>;
+  if (s.lines.length === 0) return <span className="text-[14px] font-bold text-ink-2"><Phrase>対象の制度なし</Phrase></span>;
   return (
     <span className="block">
       <span className={`font-en text-[22px] font-extrabold ${tone === "k" ? "text-accent-text" : "text-green-700"}`}>
@@ -49,7 +50,7 @@ function GovAmount({ s, tone }: { s: GovernmentSubsidy; tone: "k" | "t" }) {
 function Row({ term, children }: { term: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1 border-t border-dashed border-line-2 py-3 sm:grid-cols-[9.5rem_1fr] sm:gap-3">
-      <dt className="text-[13px] font-bold text-ink-2">{term}</dt>
+      <dt className="text-[13px] font-bold text-ink-2"><Phrase>{term}</Phrase></dt>
       <dd className="min-w-0 text-[14px] leading-[1.7] text-ink">{children}</dd>
     </div>
   );
@@ -72,10 +73,10 @@ function ModelCard({ m, i }: { m: PriceModel; i: number }) {
           </span>
           <div className="min-w-0">
             <h3 id={`model-${m.id}`} className="font-heading text-[20px] leading-[1.4] font-black text-navy-900 sm:text-[22px]">
-              {m.name}
+              <Phrase>{m.name}</Phrase>
             </h3>
             <p className="mt-1">
-              <span className="inline-block rounded-full bg-green-600 px-3 py-[2px] text-[12px] font-bold text-white">例：{modelExample(m.id)}（既存住宅）</span>
+              <span className="inline-block rounded-full bg-green-600 px-3 py-[2px] text-[12px] font-bold text-white"><Phrase>例：{modelExample(m.id)}（既存住宅）</Phrase></span>
             </p>
           </div>
         </div>
@@ -150,10 +151,10 @@ function ModelCard({ m, i }: { m: PriceModel; i: number }) {
             href={m.solarKw > 0 ? `/guide/solar-payback?from=model&model=${m.id}#calc` : "/simulation"}
             className="inline-flex min-h-11 items-center gap-1 px-2 text-[14px] font-bold text-navy-900 underline decoration-orange-400 decoration-2 underline-offset-4 hover:text-accent-text"
           >
-            {m.solarKw > 0 ? "効果と回収年数を試算する" : "補助金を試算する"}
+            <Phrase>{m.solarKw > 0 ? "効果と回収年数を試算する" : "補助金を試算する"}</Phrase>
           </Link>
           <Link href={m.detailHref} className="inline-flex min-h-11 items-center gap-1 px-2 text-[14px] text-ink-2 underline underline-offset-4 hover:text-accent-text">
-            {m.detailLabel}
+            <Phrase>{m.detailLabel}</Phrase>
           </Link>
         </div>
       </article>

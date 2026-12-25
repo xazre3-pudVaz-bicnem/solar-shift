@@ -386,7 +386,17 @@ main {
     font-variant-numeric: tabular-nums;
   }
 
-  /* 短い文章を文節で折り返したいとき（リード文・バナーなど） */
+  /*
+    文節の境目でだけ折り返す、見出しと短い文字（components/ui/Phrase.tsx が、境目に <wbr> を入れて包む）。
+    keep-all は、<wbr>・空白・句読点のあとでだけ改行する。入りきらない長い語だけは、どこででも折る。
+    Safari には、下の auto-phrase が無い（包まないと「補助金の整／理から」と語の途中で折れる。2026-12-25）。
+  */
+  .ph {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  /* 短い文章を文節で折り返したいとき（リード文・バナーなど）。対応しているブラウザだけ */
   .phrase {
     word-break: auto-phrase;
     text-wrap: pretty;

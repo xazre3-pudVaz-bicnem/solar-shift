@@ -15,6 +15,7 @@ import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/schema";
 import { images } from "@/data/images";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/reason";
 const DESC =
@@ -116,11 +117,11 @@ export default function ReasonPage() {
                   <span className="text-[13px] tracking-[0.14em]">POINT</span>
                   <span className="text-[30px] leading-none">{r.n}</span>
                 </p>
-                <h2 id={`r-${r.n}`} className="mt-2 text-[23px] leading-[1.45] font-black text-navy-900 sm:text-[28px]">{r.title}</h2>
+                <h2 id={`r-${r.n}`} className="mt-2 text-[23px] leading-[1.45] font-black text-navy-900 sm:text-[28px]"><Phrase>{r.title}</Phrase></h2>
                 <p className="mt-4 text-base leading-[1.95] text-ink">{r.body}</p>
                 <p className="mt-5">
                   <Link href={r.link.href} className="text-[14px] font-bold text-navy-600 underline underline-offset-4 hover:text-accent-text">
-                    {r.link.label} →
+                    <Phrase>{r.link.label} →</Phrase>
                   </Link>
                 </p>
               </div>
@@ -129,7 +130,7 @@ export default function ReasonPage() {
         </div>
 
         <section className="cv-block mt-16" aria-labelledby="faq-h">
-          <h2 id="faq-h" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900">よくある質問</h2>
+          <h2 id="faq-h" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900"><Phrase>よくある質問</Phrase></h2>
           <FaqSection items={faqsByIds(["service-company", "service-sales", "subsidy-guarantee", "install-survey"])} withSchema className="mt-6" />
         </section>
 

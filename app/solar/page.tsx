@@ -14,6 +14,7 @@ import { FitStepChart } from "@/components/sections/FitStepChart";
 import { ProseTable } from "@/components/ui/ProseTable";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { SubsidyExampleTable } from "@/components/subsidy/SubsidyExampleTable";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/solar";
 const DESC =
@@ -98,7 +99,7 @@ export default function SolarPage() {
             </ProseTable>
             <SourceNote sources={[verified.jpeaCost, ...subsidySources([kSolar, tExisting, tNew])]} className="mt-2" />
             <p>システム費用は、太陽光発電協会が経済産業省の資料をもとに紹介している全国の平均で、SOLAR SHIFT の見積もり額ではありません。既存の住宅では、屋根の状態や足場の条件によって変わります。</p>
-            <h3>既存住宅に5kWを載せた場合の想定助成額</h3>
+            <h3><Phrase>既存住宅に5kWを載せた場合の想定助成額</Phrase></h3>
             <SubsidyExampleTable result={ex} label="既存住宅に太陽光5kWを載せた場合の想定助成額" />
             <p>補助金シミュレーターと同じ計算による概算です。区と都は併用できますが、補助金の合計は助成対象経費が上限のため、このページでは区と都の金額を合算していません。見積もりの金額によって、受け取れる合計は変わります。</p>
             {/* TODO: 要確認 — SOLAR SHIFT の見積もりの目安（容量別の価格帯）と、補助金を差し引いた「実質負担の例」は、オーナーの確認のあとに足す（区と都を合算しない決まりとの関係も確認する） */}
@@ -127,14 +128,14 @@ export default function SolarPage() {
           image: images.roofPanelsFront,
           body: (
             <>
-              <h3>向いている条件</h3>
+              <h3><Phrase>向いている条件</Phrase></h3>
               <ul>
                 <li>南向きを中心に、東西にも面がある屋根（片流れ・切妻）</li>
                 <li>隣家や電柱・樹木の影が少ない</li>
                 <li>屋根材と下地の状態が良く、当面の葺き替え予定がない</li>
                 <li>日中に電気を使う人がいる、または蓄電池・エコキュートで昼の電気を活かせる</li>
               </ul>
-              <h3>現地での確認が特に必要な条件</h3>
+              <h3><Phrase>現地での確認が特に必要な条件</Phrase></h3>
               <ul>
                 <li>北向きの面しか空いていない、寄棟で面が小さく分かれている</li>
                 <li>隣家との距離が近く、時間帯によって影がかかる（葛飾区の住宅地では珍しくありません）</li>

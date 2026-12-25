@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { DefinitionList } from "@/components/ui/DefinitionList";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema, supervisorPersonSchema } from "@/lib/schema";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 監修者のページ。中身は data/supervisor.ts（ご本人に確認した内容だけ）。
@@ -48,7 +49,7 @@ export default function SupervisorPage() {
             { term: "監修の範囲", description: supervisor.scope },
           ]}
         />
-        <h2>経歴</h2>
+        <h2><Phrase>経歴</Phrase></h2>
         <ul>
           {supervisor.career.map((x) => (
             <li key={x}>{x}</li>
@@ -56,7 +57,7 @@ export default function SupervisorPage() {
         </ul>
         {supervisor.qualifications.length > 0 && (
           <>
-            <h2>資格</h2>
+            <h2><Phrase>資格</Phrase></h2>
             <ul>
               {supervisor.qualifications.map((x) => (
                 <li key={x}>{x}</li>
@@ -66,7 +67,7 @@ export default function SupervisorPage() {
         )}
         {supervisor.achievements.length > 0 && (
           <>
-            <h2>実績</h2>
+            <h2><Phrase>実績</Phrase></h2>
             <ul>
               {supervisor.achievements.map((x) => (
                 <li key={x}>{x}</li>

@@ -19,6 +19,7 @@ import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, articleSchema } from "@/lib/schema";
 import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 施工事例の詳細。
@@ -139,22 +140,22 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
               )}
               <div className="min-w-0">
                 <p>
-                  <span className="inline-block rounded-full bg-green-600 px-3 py-[2px] text-[12px] font-bold text-white">導入した設備</span>
+                  <span className="inline-block rounded-full bg-green-600 px-3 py-[2px] text-[12px] font-bold text-white"><Phrase>導入した設備</Phrase></span>
                 </p>
-                <p className="mt-1.5 text-[19px] leading-[1.5] font-black text-navy-900 sm:text-[21px]">{w.equipment}</p>
+                <p className="mt-1.5 text-[19px] leading-[1.5] font-black text-navy-900 sm:text-[21px]"><Phrase>{w.equipment}</Phrase></p>
               </div>
             </div>
             {w.billBefore && w.billAfter && (
               <div className="mt-4 grid items-center gap-2 text-center min-[400px]:grid-cols-[1fr_auto_1fr] sm:gap-3">
                 <p className="rounded-2xl border-2 border-line bg-white px-2 py-3.5">
-                  <span className="block text-[13px] font-bold text-ink-2">導入前の電気代</span>
+                  <span className="block text-[13px] font-bold text-ink-2"><Phrase>導入前の電気代</Phrase></span>
                   <span className="mt-1 block text-[19px] leading-[1.4] font-bold whitespace-nowrap text-ink min-[400px]:text-[18px] sm:text-[24px]">{w.billBefore}</span>
                 </p>
                 <svg className="mx-auto h-7 w-7 rotate-90 text-orange-500 min-[400px]:rotate-0 min-[400px]:animate-bob-x" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="M4 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 <p className="rounded-2xl border-2 border-orange-300 bg-orange-50 px-2 py-3.5">
-                  <span className="block text-[13px] font-bold text-ink-2">導入後の電気代</span>
+                  <span className="block text-[13px] font-bold text-ink-2"><Phrase>導入後の電気代</Phrase></span>
                   <span className="mt-1 block text-[19px] leading-[1.4] font-black whitespace-nowrap text-accent-text min-[400px]:text-[18px] sm:text-[24px]">{w.billAfter}</span>
                 </p>
               </div>
@@ -164,17 +165,17 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
         </section>
 
         <section className="prose-ss mt-10" aria-labelledby="story-h">
-          <h2 id="story-h">ご相談の内容と、ご提案した構成</h2>
+          <h2 id="story-h"><Phrase>ご相談の内容と、ご提案した構成</Phrase></h2>
           <p>{w.story}</p>
           {w.voice && (
             <>
-              <h2>お客様の声</h2>
+              <h2><Phrase>お客様の声</Phrase></h2>
               <blockquote>{w.voice}</blockquote>
             </>
           )}
           {w.staffComment && (
             <>
-              <h2>担当者から</h2>
+              <h2><Phrase>担当者から</Phrase></h2>
               <p>{w.staffComment.body}</p>
               {w.staffComment.name && <p className="text-right text-[14px] text-ink-2">担当：{w.staffComment.name}</p>}
             </>
@@ -183,7 +184,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
 
         <section className="mt-10" aria-labelledby="spec-h">
           <h2 id="spec-h" className="border-l-[8px] border-orange-500 pl-3 text-[22px] leading-[1.35] font-black text-navy-900">
-            事例の概要
+            <Phrase>事例の概要</Phrase>
           </h2>
           <DefinitionList rows={rows} className="mt-5" />
         </section>
@@ -191,7 +192,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
         {w.images.length > 1 && (
           <section className="mt-10" aria-labelledby="photos-h">
             <h2 id="photos-h" className="border-l-[8px] border-orange-500 pl-3 text-[22px] leading-[1.35] font-black text-navy-900">
-              施工写真
+              <Phrase>施工写真</Phrase>
             </h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               {w.images.slice(1).map((img) => (
@@ -216,14 +217,14 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
 
         <nav className="mt-10" aria-labelledby="related-h">
           <h2 id="related-h" className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900">
-            この事例に関係するページ
+            <Phrase>この事例に関係するページ</Phrase>
           </h2>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {relatedLinks(w).map((l, i) => (
               <li key={l.href} {...reveal((i % 2) * 70)}>
                 <Link href={l.href} className="group flex h-full min-h-14 items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-card transition-transform duration-200 hover:-translate-y-0.5 hover:border-orange-400">
                   <span className="min-w-0 flex-1">
-                    <span className="block text-base font-bold text-navy-900">{l.label}</span>
+                    <span className="block text-base font-bold text-navy-900"><Phrase>{l.label}</Phrase></span>
                     <span className="block text-[14px] leading-[1.6] text-ink-2">{l.description}</span>
                   </span>
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-navy-900">
@@ -240,7 +241,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
         <section className="cv-auto bg-green-50 py-14 sm:py-20" aria-labelledby="others-h">
           <Container>
             <h2 id="others-h" className="text-center text-[24px] leading-[1.45] font-black text-navy-900 sm:text-[30px]" {...reveal()}>
-              ほかの<span className="marker">施工事例</span>
+              <Phrase>ほかの<span className="marker">施工事例</span></Phrase>
             </h2>
             <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {others.map((x, i) => (

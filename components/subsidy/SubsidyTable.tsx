@@ -3,6 +3,7 @@ import { statusLabel, subsidySources } from "@/data/subsidies";
 import { Badge } from "@/components/ui/Badge";
 import { TableScroll } from "@/components/ui/TableScroll";
 import { SourceNote } from "@/components/ui/SourceNote";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 制度内のメニューを表にする。角丸の白パネル、見出し行は緑、対象機器の列はクリーム。
@@ -27,7 +28,7 @@ export function SubsidyTable({
         <table className="w-full min-w-[44rem] border-collapse text-[14px]">
           {caption && <caption className="px-4 pt-3 pb-1 text-left text-[12px] text-ink-3">{caption}</caption>}
           <thead>
-            <tr className="bg-green-600 text-left text-white">
+            <tr className="bg-green-600 text-left whitespace-nowrap text-white">
               {showArea && <th className="px-3 py-3 font-bold">自治体</th>}
               <th className="px-3 py-3 font-bold">対象機器</th>
               <th className="px-3 py-3 font-bold">助成額</th>
@@ -39,15 +40,15 @@ export function SubsidyTable({
           <tbody>
             {menus.map((m, i) => (
               <tr key={m.id} className={`border-t border-line ${i % 2 === 1 ? "bg-paper-2" : "bg-white"}`}>
-                {showArea && <td className="px-3 py-3 font-bold text-navy-900">{m.areaLabel}</td>}
+                {showArea && <td className="px-3 py-3 font-bold whitespace-nowrap text-navy-900">{m.areaLabel}</td>}
                 <th scope="row" className="bg-cream/70 px-3 py-3 text-left font-bold text-navy-900">
-                  {m.name}
+                  <Phrase>{m.name}</Phrase>
                 </th>
                 <td className="px-3 py-3 font-bold whitespace-pre-line text-accent-text">{m.amount}</td>
                 <td className="px-3 py-3">{m.maxAmount}</td>
                 <td className="px-3 py-3">{m.preApplicationRequired ? "必要" : "不要"}</td>
                 <td className="px-3 py-3">
-                  <Badge tone={m.status === "open" ? "open" : "closed"}>{statusLabel[m.status]}</Badge>
+                  <Badge tone={m.status === "open" ? "open" : "closed"} className="whitespace-nowrap">{statusLabel[m.status]}</Badge>
                 </td>
               </tr>
             ))}

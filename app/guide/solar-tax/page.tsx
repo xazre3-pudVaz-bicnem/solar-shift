@@ -6,6 +6,7 @@ import { sources as verified } from "@/data/sources";
 import { reveal } from "@/lib/reveal";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 売電収入と税金のガイド。
@@ -33,7 +34,7 @@ export const metadata: Metadata = buildMetadata({
 function IncomeFigure() {
   return (
     <figure className="rounded-3xl bg-cream px-4 py-6 sm:px-7 sm:py-8">
-      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]">売電の所得の考え方</figcaption>
+      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]"><Phrase>売電の所得の考え方</Phrase></figcaption>
       <div className="mt-5 grid items-center gap-2.5 sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:gap-3">
         <p className="rounded-2xl bg-white px-4 py-4 text-center shadow-card" {...reveal(0, "pop")}>
           <span className="block text-[15px] font-black text-navy-900">売電収入</span>
@@ -51,7 +52,7 @@ function IncomeFigure() {
         </span>
         <p className="rounded-2xl bg-orange-500 px-4 py-4 text-center text-navy-900 shadow-card" {...reveal(240, "pop")}>
           <span className="block text-[15px] font-black">雑所得</span>
-          <span className="mt-1 block text-[12px] leading-[1.6] font-bold">確定申告が必要かどうかは、この「所得」で判断する</span>
+          <span className="mt-1 block text-[12px] leading-[1.6] font-bold"><Phrase>確定申告が必要かどうかは、この「所得」で判断する</Phrase></span>
         </p>
       </div>
       <p className="mt-4 text-[12px] leading-[1.8] text-ink-2">
@@ -65,7 +66,7 @@ function IncomeFigure() {
 function FilingFigure() {
   return (
     <figure className="rounded-3xl bg-cream px-4 py-6 sm:px-7 sm:py-8">
-      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]">会社員の場合の、申告の分かれ目</figcaption>
+      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]"><Phrase>会社員の場合の、申告の分かれ目</Phrase></figcaption>
       <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-[14px] leading-[1.7] font-bold text-navy-900 shadow-card" {...reveal()}>
         給与を1か所から受けていて、その全部が源泉徴収の対象。給与と退職金以外の所得の合計は、20万円を超える？
       </p>
@@ -117,7 +118,7 @@ export default function Page() {
               </p>
               <p>同じ質疑応答事例によると、売電を事業として行っている場合や、ほかに事業所得があり、その付随業務として行っているような場合は、事業所得に当たると考えられます。給与所得者が全量売電を行っている場合の収入も、事業として行われている場合を除き、雑所得に当たると考えられます。</p>
               <p>国税庁によると、質疑応答事例は一般的な回答で、具体的な取引に当てはめると、回答と異なる課税関係が生ずることがあります。</p>
-              <h3>消費税はかからない</h3>
+              <h3><Phrase>消費税はかからない</Phrase></h3>
               <p>
                 国税庁の質疑応答事例（消費税）によると、事業者ではない人が、生活のために設置した太陽光発電設備から出た余剰電力を売ることは、消費税の課税の対象になりません。一方で、会社員が行う全量売電は、反復・継続・独立して行う取引に当たり、課税の対象になります。
               </p>
@@ -151,7 +152,7 @@ export default function Page() {
                 <li>給与を1か所から受けていて、その全部が源泉徴収の対象となる場合に、給与所得・退職所得以外の所得金額の合計が20万円を超える人</li>
               </ul>
               <p>確定申告をすれば税金が還付される人は、この条件から除かれます。給与を2か所以上から受けている人などの条件も、No.1900 にあります。</p>
-              <h3>20万円以下でも、確定申告をするなら売電の所得も書く</h3>
+              <h3><Phrase>20万円以下でも、確定申告をするなら売電の所得も書く</Phrase></h3>
               <p>
                 国税庁の Q&A「確定申告を要しない場合の意義」によると、20万円以下の決まりは、確定申告をしなくてよい場合を定めたものです。たとえば医療費控除を受けるために還付申告をするときは、給与所得だけでなく、20万円以下の所得もあわせて申告する必要があります。
               </p>

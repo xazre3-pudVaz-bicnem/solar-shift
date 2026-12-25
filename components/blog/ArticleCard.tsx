@@ -4,6 +4,7 @@ import type { BlogPost } from "@/lib/blog";
 import { getCategory } from "@/data/blog-categories";
 import { images } from "@/data/images";
 import { formatDateJa } from "@/lib/seo";
+import { Phrase } from "@/components/ui/Phrase";
 
 /** 記事カード。カテゴリごとのイラストをサムネイル代わりに出す（写真の使い回しを避ける）。 */
 export function ArticleCard({ post, headingLevel = "h3" }: { post: BlogPost; headingLevel?: "h2" | "h3" }) {
@@ -16,13 +17,13 @@ export function ArticleCard({ post, headingLevel = "h3" }: { post: BlogPost; hea
         <span className="absolute -right-6 -bottom-10 h-28 w-28 rounded-full bg-orange-200/70" aria-hidden="true" />
         <span className="absolute top-4 left-6 h-3 w-3 rounded-full bg-green-400" aria-hidden="true" />
         <Image src={icon.src} alt="" width={160} height={160} sizes="112px" className="relative h-28 w-28 transition-transform duration-300 group-hover:scale-110" />
-        <span className="absolute top-3 right-3 rounded-full bg-green-600 px-3 py-[3px] text-[12px] font-bold text-white">{post.categoryName}</span>
+        <span className="absolute top-3 right-3 rounded-full bg-green-600 px-3 py-[3px] text-[12px] font-bold text-white"><Phrase>{post.categoryName}</Phrase></span>
       </div>
       <div className="flex flex-1 flex-col p-5">
         <H className="text-[16px] leading-[1.6] font-bold text-navy-900">
           {/* カード全体をクリックできるように、リンクを絶対配置で広げる */}
           <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0 after:content-[''] group-hover:text-accent-text">
-            {post.title}
+            <Phrase>{post.title}</Phrase>
           </Link>
         </H>
         <p className="mt-2 line-clamp-3 text-[14px] leading-[1.8] text-ink-2">{post.description}</p>

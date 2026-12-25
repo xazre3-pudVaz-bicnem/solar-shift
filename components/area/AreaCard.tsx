@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { areasWithPage, type Area } from "@/data/areas";
 import { Badge } from "@/components/ui/Badge";
+import { Phrase } from "@/components/ui/Phrase";
 
 const statusLabel: Record<Area["status"], string> = {
   primary: "主要対応エリア",
@@ -37,7 +38,7 @@ export function AreaCard({ area }: { area: Area }) {
       <p className="mt-3 text-[14px] leading-[1.8] text-ink-2">{area.summary}</p>
       {hasPage && (
         <p className="mt-3 font-heading text-[14px] font-bold text-navy-600">
-          {primary ? "エリアページを見る" : `${area.name}の補助金を見る`} →
+          <Phrase>{primary ? "エリアページを見る" : `${area.name}の補助金を見る`} →</Phrase>
         </p>
       )}
     </>

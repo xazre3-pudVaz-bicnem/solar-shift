@@ -1,7 +1,7 @@
 /**
  * 補助金シミュレーターの条件を、お問い合わせフォームへ渡す（/contact?from=simulation&...）。
  *
- * - 渡すのは、選んだ条件だけ（住所エリア・住宅区分・容量・V2H・HEMS）。想定助成額・入力した経費は渡さない。
+ * - 渡すのは、選んだ条件だけ（住所エリア・住宅区分・容量・V2H・HEMS・工事を始めたい月）。想定助成額・入力した経費は渡さない。
  * - フォームは、受け取った条件を「ご相談内容」に書き込んで開く。お客様は送る前に書き換えられる。
  * - URL に入るのは選択肢と数字だけなので、個人の情報は入らない。
  * - このファイルはお問い合わせフォーム（クライアント）からも読むので、ほかのモジュールを import しない（配信する JS を増やさない）。
@@ -14,7 +14,11 @@ export interface SimulationHandoff {
   batteryKwh: number;
   v2h: boolean;
   hems: boolean;
+  /** 工事を始めたい時期（YYYY-MM）。未定なら空か省略 */
+  when?: string;
 }
+
+const MONTH = /^(20\d{2})-(0[1-9]|1[0-2])$/;
 
 export function simulationContactHref(i: SimulationHandoff): string {
   const q = new URLSearchParams({
@@ -25,6 +29,7 @@ export function simulationContactHref(i: SimulationHandoff): string {
     battery: String(i.batteryKwh),
     v2h: i.v2h ? "1" : "0",
     hems: i.hems ? "1" : "0",
+    ...(i.when && MONTH.test(i.when) ? { when: i.when } : {}),
   });
   return `/contact?${q.toString()}`;
 }
@@ -88,7 +93,8 @@ export function parseSimulationHandoff(search: string): SimulationHandoff | null
   const solarKw = capacity(q.get("solar"));
   const batteryKwh = capacity(q.get("battery"));
   if ((area !== "katsushika" && area !== "tokyo-other") || (housing !== "existing" && housing !== "new") || solarKw === null || batteryKwh === null) return null;
-  return { area, housing, solarKw, batteryKwh, v2h: q.get("v2h") === "1", hems: q.get("hems") === "1" };
+  const when = q.get("when") ?? "";
+  return { area, housing, solarKw, batteryKwh, v2h: q.get("v2h") === "1", hems: q.get("hems") === "1", when: MONTH.test(when) ? when : "" };
 }
 
 /** フォームの「ご住所のエリア」の選択肢 */
@@ -98,6 +104,7 @@ export function handoffAreaLabel(h: SimulationHandoff): string {
 
 /** 「ご相談内容」に書き込む文 */
 export function handoffMessage(h: SimulationHandoff): string {
+  const m = MONTH.exec(h.when ?? "");
   return [
     "補助金シミュレーターで試算した条件で、見積もりを依頼します。",
     `・住所エリア：${h.area === "katsushika" ? "東京都葛飾区" : "東京都（葛飾区以外）"}`,
@@ -105,5 +112,6 @@ export function handoffMessage(h: SimulationHandoff): string {
     `・太陽光発電：${h.solarKw > 0 ? `${h.solarKw}kW` : "導入しない"}`,
     `・蓄電池：${h.batteryKwh > 0 ? `${h.batteryKwh}kWh` : "導入しない"}`,
     `・V2H：${h.v2h ? "導入する" : "導入しない"}／HEMS：${h.hems ? "導入する" : "導入しない"}`,
+    ...(m ? [`・工事を始めたい時期：${m[1]}年${Number(m[2])}月ごろ`] : []),
   ].join("\n");
 }

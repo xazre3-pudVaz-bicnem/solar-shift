@@ -5,6 +5,7 @@ import { buildMetadata } from "@/lib/seo";
 import { getGuide } from "@/data/guides";
 import { getSubsidy } from "@/data/subsidies";
 import { GuideArticle } from "@/components/sections/GuideArticle";
+import { Phrase } from "@/components/ui/Phrase";
 
 const entry = getGuide("battery-how-to-choose")!;
 
@@ -117,7 +118,7 @@ export default function Page() {
                 <thead>
                   <tr>
                     <th>比較項目</th>
-                    <th>ハイブリッド型</th>
+                    <th><Phrase>ハイブリッド型</Phrase></th>
                     <th>単機能型</th>
                   </tr>
                 </thead>

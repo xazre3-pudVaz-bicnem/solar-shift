@@ -3,6 +3,7 @@ import remarkGfm from "remark-gfm";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Element, ElementContent, Root, RootContent } from "hast";
+import { Phrase } from "@/components/ui/Phrase";
 
 /** 記事の途中の入口（inlineCta）を、何番目の大見出しの前に差し込むか。大見出しがこれより少ない記事には出さない */
 const INLINE_CTA_BEFORE_HEADING = 3;
@@ -89,13 +90,18 @@ export function ArticleBody({ markdown, inlineCta }: { markdown: string; inlineC
           // 本文内の h1 は見出し階層を壊すので h2 に落とす（id は rehypeSections が付けたものを引き継ぐ）
           h1: ({ children, id }) => (
             <h2 id={id} className="scroll-mt-24">
-              {children}
+              <Phrase>{children}</Phrase>
             </h2>
           ),
           h2: ({ children, id }) => (
             <h2 id={id} className="scroll-mt-24">
-              {children}
+              <Phrase>{children}</Phrase>
             </h2>
+          ),
+          h3: ({ children }) => (
+            <h3>
+              <Phrase>{children}</Phrase>
+            </h3>
           ),
           img: ({ src, alt }) => (
             // 記事内画像は <img> のまま（サイズ不明のため next/image を使わない）。後から画像を整備したら差し替える。

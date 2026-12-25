@@ -112,6 +112,11 @@ export const siteConfig = {
      * 年末年始などの休みは未確認なので、ここでは扱わない
      */
     openDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as string[],
+    /**
+     * お客様への受付の確認のメールを送るか（2026-12-25 から。lib/receipt.ts）。
+     * 入力されたアドレスにメールが飛ぶ仕組みなので、いたずらなどで困ったときは false にする（お問い合わせは、これまでどおり担当者に届く）
+     */
+    autoReply: true as boolean,
     /** 問い合わせフォームの下に出す案内（送信は app/api/contact/route.ts。RESEND_API_KEY が無い間は、メールと電話の案内になる） */
     formNote: "フォーム送信後、内容を確認のうえ、担当者よりご連絡します。",
   },

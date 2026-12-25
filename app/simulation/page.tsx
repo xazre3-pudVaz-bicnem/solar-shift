@@ -5,6 +5,7 @@ import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, KATSUSHIKA_SUBSIDY_LINK_LABEL, SUBSIDY_INFO_DATE } from "@/data/subsidies";
+import { KATSUSHIKA_PRE_CONSULTATION_WEEKS, KATSUSHIKA_REPLY_WEEKS, KATSUSHIKA_REPORT_DEADLINE } from "@/data/subsidies/katsushika-details";
 import { faqsByIds } from "@/data/faq";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -18,6 +19,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webApplicationSchema, webPageSchema } from "@/lib/schema";
 import { images } from "@/data/images";
 import { routeUpdatedAt } from "@/lib/routes";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/simulation";
 
@@ -59,10 +61,19 @@ export default async function SimulationPage() {
       </PageHeader>
 
       <Container className="py-10 sm:py-14">
-        <SubsidyCalculator infoDate={SUBSIDY_INFO_DATE} />
+        <SubsidyCalculator
+          infoDate={SUBSIDY_INFO_DATE}
+          timing={{
+            fiscalYear: katsushikaProgram.fiscalYear.split("（")[0],
+            preConsultationWeeks: KATSUSHIKA_PRE_CONSULTATION_WEEKS,
+            applyEnd: katsushikaProgram.menus[0].applicationEnd ?? "",
+            replyWeeks: KATSUSHIKA_REPLY_WEEKS,
+            reportDeadline: KATSUSHIKA_REPORT_DEADLINE.replace(/\D+/g, "-").replace(/-$/, ""),
+          }}
+        />
 
         <div className="mt-12 rounded-3xl bg-beige p-6 text-[14px] leading-[1.9] text-ink-2">
-          <p className="text-[15px] font-bold text-navy-900">この試算の前提</p>
+          <p className="text-[15px] font-bold text-navy-900"><Phrase>この試算の前提</Phrase></p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             {/* 対象の制度を名前で示す（2026-12-14 の改善指示書 P1-2）。名前と年度は data/subsidies の値 */}
             <li>
@@ -83,7 +94,7 @@ export default async function SimulationPage() {
         </div>
 
         <section className="cv-block mt-14" aria-labelledby="faq">
-          <h2 id="faq" className="border-l-[8px] border-orange-500 pl-3 text-[22px] leading-[1.35] font-black text-navy-900">シミュレーターについてよくある質問</h2>
+          <h2 id="faq" className="border-l-[8px] border-orange-500 pl-3 text-[22px] leading-[1.35] font-black text-navy-900"><Phrase>シミュレーターについてよくある質問</Phrase></h2>
           <FaqSection items={faqItems} withSchema className="mt-5" />
         </section>
 

@@ -4,6 +4,7 @@ import { formatDateJa } from "@/lib/seo";
 import { reveal } from "@/lib/reveal";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { getPost } from "@/lib/blog";
+import { Phrase } from "@/components/ui/Phrase";
 
 /** 区の「高断熱住宅」の助成を説明した記事（毎日の自動投稿。Vercel Blob にある。無いとき・読めないときはリンクを出さない） */
 const HIGH_INSULATION_POST = "katsushika-new-house-high-insulation-subsidy";
@@ -28,7 +29,7 @@ export async function ZehSection({ className = "" }: { className?: string }) {
   return (
     <section id="zeh" aria-labelledby="zeh-h" className={`cv-block scroll-mt-24 ${className}`}>
       <h2 id="zeh-h" className={H2} {...reveal()}>
-        ZEHの補助金：葛飾区で家を新築する場合
+        <Phrase>ZEHの補助金：葛飾区で家を新築する場合</Phrase>
       </h2>
       <p className="mt-4 max-w-3xl text-base leading-[1.9] text-ink">
         葛飾区で家を新築して ZEH（ネット・ゼロ・エネルギー・ハウス）や高断熱の家にする場合、区・東京都・国にそれぞれ補助金があります。
@@ -38,8 +39,8 @@ export async function ZehSection({ className = "" }: { className?: string }) {
         {zehPrograms.map((z, i) => (
           <li key={z.id} className="flex flex-col rounded-3xl border-2 border-line bg-white p-5 shadow-card sm:p-6" {...reveal(i * 70)}>
             <p className="flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-3 py-[3px] text-[13px] font-bold ${LEVEL_STYLE[z.level]}`}>{z.level}</span>
-              <span className="text-[17px] leading-[1.5] font-black text-navy-900">{z.name}</span>
+              <span className={`rounded-full px-3 py-[3px] text-[13px] font-bold ${LEVEL_STYLE[z.level]}`}><Phrase>{z.level}</Phrase></span>
+              <span className="text-[17px] leading-[1.5] font-black text-navy-900"><Phrase>{z.name}</Phrase></span>
             </p>
             <p className="mt-3 text-[14px] leading-[1.8] text-ink-2">
               <span className="font-bold text-navy-900">対象：</span>
@@ -50,7 +51,7 @@ export async function ZehSection({ className = "" }: { className?: string }) {
                 <li key={a}>{a}</li>
               ))}
             </ul>
-            <p className="mt-3 text-[14px] font-bold text-navy-900">申請のしかた・時期</p>
+            <p className="mt-3 text-[14px] font-bold text-navy-900"><Phrase>申請のしかた・時期</Phrase></p>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-[14px] leading-[1.8] text-ink marker:text-orange-600">
               {z.howToApply.map((h) => (
                 <li key={h}>{h}</li>

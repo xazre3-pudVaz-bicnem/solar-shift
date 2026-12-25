@@ -8,6 +8,7 @@ import { SourceNote } from "@/components/ui/SourceNote";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
 import { INTENT_CTA } from "@/lib/cta";
+import { Phrase } from "@/components/ui/Phrase";
 
 const entry = getGuide("battery-cost")!;
 
@@ -46,13 +47,13 @@ export default function Page() {
           body: (
             <>
               <p>蓄電池の見積もりを見ると、同じ「蓄電池一式」でも金額に大きな幅があります。価格差を生む要素は次の4つです。</p>
-              <h3>1. 容量（kWh）</h3>
+              <h3><Phrase>1. 容量（kWh）</Phrase></h3>
               <p>蓄電池に貯められる電気の量です。容量が大きいほど機器費は上がります。工事費が容量によってどう変わるかは、見積もりの内訳で確認します。</p>
-              <h3>2. 全負荷型か特定負荷型か</h3>
+              <h3><Phrase>2. 全負荷型か特定負荷型か</Phrase></h3>
               <p>停電時に家全体へ電気を送れる「全負荷型」と、あらかじめ決めた回路だけに送る「特定負荷型」があります。全負荷型は分電盤まわりの工事が増えるため、同じ容量でも費用は高くなります。</p>
-              <h3>3. ハイブリッド型か単機能型か</h3>
+              <h3><Phrase>3. ハイブリッド型か単機能型か</Phrase></h3>
               <p>太陽光のパワーコンディショナと蓄電池のパワーコンディショナを1台にまとめた「ハイブリッド型」と、蓄電池専用の「単機能型」があります。太陽光と同時に導入する場合や、既存のパワコンが交換時期に近い場合はハイブリッド型が候補になります。</p>
-              <h3>4. 設置場所と工事条件</h3>
+              <h3><Phrase>4. 設置場所と工事条件</Phrase></h3>
               <p>屋外設置か屋内設置か、基礎工事の要否、分電盤からの距離、搬入経路などで工事費が変わります。敷地に余裕がない場合は、設置場所の確保が費用に影響することがあります。</p>
               <p>機能の選び方の詳細は<Link href="/guide/battery-how-to-choose">蓄電池の選び方ガイド</Link>で解説しています。</p>
             </>

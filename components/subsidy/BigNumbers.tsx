@@ -4,6 +4,7 @@ import type { SiteImage } from "@/data/images";
 import { headline } from "@/lib/subsidy-headline";
 import { CountUp } from "@/components/ui/CountUp";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 補助金額を「大きな数字」で見せるタイル。
@@ -45,7 +46,7 @@ export function BigNumbers({
           >
             <p className="flex min-h-[2.6rem] items-center justify-center gap-1.5 font-heading text-[13px] leading-[1.35] font-bold text-navy-900 sm:min-h-0 sm:gap-2 sm:text-[16px]">
               {icon && <Image src={icon.src} alt="" width={64} height={64} className="h-8 w-8 shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 sm:h-11 sm:w-11" />}
-              <span>{label ?? s.name}</span>
+              <Phrase>{label ?? s.name}</Phrase>
             </p>
             <p className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-1 text-navy-900 sm:mt-2">
               {h ? (
@@ -55,7 +56,7 @@ export function BigNumbers({
                   <span className="font-heading text-[13px] font-black sm:text-[18px]">{h.unit}</span>
                 </>
               ) : (
-                <span className="font-heading text-[16px] font-black sm:text-[18px]">{s.amount}</span>
+                <span className="font-heading text-[16px] font-black sm:text-[18px]"><Phrase>{s.amount}</Phrase></span>
               )}
             </p>
             <p className="mt-1.5 text-[12px] leading-[1.5] text-ink-2 sm:mt-2 sm:text-[13px]">{h ? h.note : s.maxAmount}</p>

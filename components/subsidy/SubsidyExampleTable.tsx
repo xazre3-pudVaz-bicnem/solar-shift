@@ -1,5 +1,6 @@
 import { ProseTable } from "@/components/ui/ProseTable";
 import type { SimulationResult } from "@/lib/subsidy-calc";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * シミュレーターと同じ計算（lib/subsidy-calc.ts）で出した想定助成額を、制度ごとに1行ずつ並べる表。
@@ -11,7 +12,7 @@ export function SubsidyExampleTable({ result, label }: { result: SimulationResul
       <thead>
         <tr>
           <th>自治体</th>
-          <th>制度・メニュー</th>
+          <th><Phrase>制度・メニュー</Phrase></th>
           <th>計算式</th>
           <th>想定額</th>
         </tr>

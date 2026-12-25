@@ -33,6 +33,7 @@ import { ApplyOrderFigure } from "@/components/area/ApplyOrderFigure";
 import { ServiceLinksText } from "@/components/area/ServiceLinksText";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, serviceSchema, webPageSchema, wardIncentiveSchema } from "@/lib/schema";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 周辺の対応エリア（足立区・墨田区・江戸川区）のページ。
@@ -114,7 +115,7 @@ export function WardCompareTable({ current, className = "" }: { current?: string
                     r.name
                   ) : (
                     <Link href={r.slug === "katsushika" ? "/subsidy/katsushika" : `/area/${r.slug}`} className="inline-flex min-h-11 items-center underline decoration-orange-400 decoration-2 underline-offset-4 hover:text-accent-text">
-                      {r.name}
+                      <Phrase>{r.name}</Phrase>
                     </Link>
                   )}
                 </th>
@@ -231,7 +232,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
               {/* ───────── 業者として：SOLAR SHIFT について */}
               <section id="about" aria-labelledby="about-h" className="scroll-mt-24">
                 <h2 id="about-h" className={H2}>
-                  {area.name}の業者として、SOLAR SHIFT について
+                  <Phrase>{area.name}の業者として、SOLAR SHIFT について</Phrase>
                 </h2>
                 <p className={LEAD}>どこの会社が、どこまで対応するのか。はじめにお伝えします。</p>
                 <DefinitionList
@@ -283,7 +284,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
               {/* ───────── 業者として：この区の施工事例 */}
               <section id="works" aria-labelledby="works-h" className="cv-block scroll-mt-24">
                 <h2 id="works-h" className={H2} {...reveal()}>
-                  {area.name}の施工事例
+                  <Phrase>{area.name}の施工事例</Phrase>
                 </h2>
                 <p className={LEAD}>{area.name}で太陽光発電・蓄電池を導入されたお客様の事例です。掲載の許可をいただいた範囲で紹介しています。</p>
                 <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -303,7 +304,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
               {/* ───────── 業者として：進め方 */}
               <section id="flow" aria-labelledby="flow-h" className="cv-block scroll-mt-24">
                 <h2 id="flow-h" className={H2} {...reveal()}>
-                  ご相談から設置までの進め方
+                  <Phrase>ご相談から設置までの進め方</Phrase>
                 </h2>
                 <p className={LEAD}>{area.name}の住宅では、東京都の助成の手続きを軸に、日程を組み立てます。</p>
                 <div className="mt-8 max-w-3xl">
@@ -321,7 +322,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
           {/* ───────── 区の補助金 */}
           <section id="program" aria-labelledby="program-h" className="scroll-mt-24">
             <h2 id="program-h" className={H2}>
-              {area.name}の補助金の要点（{w.fiscalYear}）
+              <Phrase>{area.name}の補助金の要点（{w.fiscalYear}）</Phrase>
             </h2>
             <p className={LEAD}>
               制度の名前は「{w.programName}」です。{formatDateJa(verifiedAt)}に、{area.name}の公式ページで確認しました（区のページの更新日は{formatDateJa(w.pageUpdatedAt)}）。
@@ -334,15 +335,15 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
                 <thead>
                   <tr className="bg-green-600 text-left text-white">
                     <th scope="col" className="w-[10.5rem] border border-green-700 px-3 py-2.5">対象</th>
-                    <th scope="col" className="border border-green-700 px-3 py-2.5">金額の決まり方</th>
+                    <th scope="col" className="border border-green-700 px-3 py-2.5"><Phrase>金額の決まり方</Phrase></th>
                     <th scope="col" className="border border-green-700 px-3 py-2.5 whitespace-nowrap">上限など</th>
-                    <th scope="col" className="border border-green-700 px-3 py-2.5">対象になる機器の条件</th>
+                    <th scope="col" className="border border-green-700 px-3 py-2.5"><Phrase>対象になる機器の条件</Phrase></th>
                   </tr>
                 </thead>
                 <tbody>
                   {w.items.map((it, i) => (
                     <tr key={it.equipment} className={i % 2 ? "bg-green-50/60" : "bg-white"}>
-                      <th scope="row" className="border border-line bg-cream/70 px-3 py-2.5 text-left font-bold text-navy-900">{it.equipment}</th>
+                      <th scope="row" className="border border-line bg-cream/70 px-3 py-2.5 text-left font-bold text-navy-900"><Phrase>{it.equipment}</Phrase></th>
                       <td className="border border-line px-3 py-2.5">{it.amount}</td>
                       <td className={`border border-line px-3 py-2.5 font-bold text-accent-text ${it.cap.length <= 12 ? "whitespace-nowrap" : "min-w-[14rem]"}`}>{it.cap}</td>
                       <td className="border border-line px-3 py-2.5 text-[13px] text-ink-2">{it.requirement ?? "—"}</td>
@@ -354,11 +355,11 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
 
             <div className="mt-8 grid gap-8 lg:grid-cols-2">
               <div>
-                <h3 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900">受付の期間</h3>
+                <h3 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900"><Phrase>受付の期間</Phrase></h3>
                 <DefinitionList className="mt-4" rows={w.schedule.map((s) => ({ term: s.label, description: s.value }))} />
               </div>
               <div>
-                <h3 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900">主な条件</h3>
+                <h3 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900"><Phrase>主な条件</Phrase></h3>
                 <ul className="mt-4 space-y-2 text-base leading-[1.8] text-ink">
                   {w.conditions.map((x) => (
                     <li key={x} className="flex gap-3">
@@ -390,7 +391,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
           {/* ───────── 区ごとの違い */}
           <section id="compare" aria-labelledby="compare-h" className="cv-block scroll-mt-24">
             <h2 id="compare-h" className={H2} {...reveal()}>
-              葛飾区・周辺の区との違い
+              <Phrase>葛飾区・周辺の区との違い</Phrase>
             </h2>
             <p className={LEAD}>区の補助金は、区ごとに申請の時期と金額が違います。SOLAR SHIFT が対応している4つの区を並べました。金額は合算せず、区ごとに見てください。</p>
             {w.order && <ApplyOrderFigure only={w.slug} className="mt-6" />}
@@ -407,7 +408,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
           {/* ───────── 東京都の助成 */}
           <section id="tokyo" aria-labelledby="tokyo-h" className="cv-block scroll-mt-24">
             <h2 id="tokyo-h" className={H2} {...reveal()}>
-              {area.name}の住宅でも検討できる、東京都の助成
+              <Phrase>{area.name}の住宅でも検討できる、東京都の助成</Phrase>
             </h2>
             <p className={LEAD}>
               東京都（クール・ネット東京）の家庭向けの助成は、都内の住宅が対象です。区の制度とは別の制度で、金額は合算しません。条件と申請の順番は、東京都の補助金のページにまとめています。
@@ -436,7 +437,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
           {/* ───────── 区が知らせている注意 */}
           <section id="caution" aria-labelledby="caution-h" className="cv-block scroll-mt-24">
             <h2 id="caution-h" className={H2} {...reveal()}>
-              {area.name}が知らせている注意
+              <Phrase>{area.name}が知らせている注意</Phrase>
             </h2>
             <Callout tone="warn" title={`${area.name}の公式ページにある内容`} className="mt-6 max-w-3xl">
               <ul className="list-disc space-y-2 pl-5 marker:text-orange-600">
@@ -459,12 +460,12 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
               {/* ───────── 業者として：住まいと水害 */}
               <section id="housing" aria-labelledby="housing-h" className="cv-block scroll-mt-24">
                 <h2 id="housing-h" className={H2} {...reveal()}>
-                  {area.name}の住まいで、設置のときに気をつけること
+                  <Phrase>{area.name}の住まいで、設置のときに気をつけること</Phrase>
                 </h2>
                 <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-2">
                   {cx.housing.map((h) => (
                     <div key={h.title}>
-                      <h3 className="text-[19px] leading-[1.5] font-black text-navy-900">{h.title}</h3>
+                      <h3 className="text-[19px] leading-[1.5] font-black text-navy-900"><Phrase>{h.title}</Phrase></h3>
                       <p className="mt-2 text-base leading-[1.9] text-ink">{h.body}</p>
                       {h.sourceUrl && (
                         <p className="mt-2 text-[13px] leading-[1.7] text-ink-3">
@@ -493,7 +494,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
               {/* ───────── 業者として：確かめること */}
               <section id="checkpoints" aria-labelledby="checkpoints-h" className="cv-block scroll-mt-24">
                 <h2 id="checkpoints-h" className={H2} {...reveal()}>
-                  設置業者を選ぶとき・申請するときに、確かめてほしい{cx.checkpoints.length}つのこと
+                  <Phrase>設置業者を選ぶとき・申請するときに、確かめてほしい{cx.checkpoints.length}つのこと</Phrase>
                 </h2>
                 <p className={LEAD}>SOLAR SHIFT に限らず、どの業者に頼むときにも役に立つ確認点です。東京都と{area.name}の公式の案内にもとづいています。</p>
                 <ol className="mt-6 max-w-3xl divide-y divide-dashed divide-line overflow-hidden rounded-3xl bg-white shadow-card">
@@ -503,7 +504,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span>
-                        <span className="block text-[17px] leading-[1.6] font-bold text-navy-900">{cp.title}</span>
+                        <span className="block text-[17px] leading-[1.6] font-bold text-navy-900"><Phrase>{cp.title}</Phrase></span>
                         <span className="mt-1 block text-base leading-[1.85] text-ink-2">{cp.body}</span>
                       </span>
                     </li>
@@ -528,7 +529,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
           {!cx && (
           <section id="solarshift" aria-labelledby="solarshift-h" className="cv-block scroll-mt-24">
             <h2 id="solarshift-h" className={H2} {...reveal()}>
-              {area.name}で、SOLAR SHIFT に相談する場合
+              <Phrase>{area.name}で、SOLAR SHIFT に相談する場合</Phrase>
             </h2>
             <p className={LEAD}>
               {area.name}は、SOLAR SHIFT の周辺対応エリアです。拠点は{c.address.city}
@@ -568,7 +569,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
           {!cx && cityWorks.length > 0 && (
             <section id="works" aria-labelledby="works-h" className="cv-block scroll-mt-24">
               <h2 id="works-h" className={H2} {...reveal()}>
-                {area.name}の施工事例
+                <Phrase>{area.name}の施工事例</Phrase>
               </h2>
               <p className={LEAD}>掲載の許可をいただいた事例です。お名前はイニシャル、地域は市区までの掲載です。</p>
               <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -584,7 +585,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
           {/* ───────── FAQ */}
           <section id="faq" aria-labelledby="faq-h" className="cv-block scroll-mt-24">
             <h2 id="faq-h" className={H2} {...reveal()}>
-              {cx ? `${area.name}でのご相談と補助金について、よくある質問` : `${area.name}の補助金について、よくある質問`}
+              <Phrase>{cx ? `${area.name}でのご相談と補助金について、よくある質問` : `${area.name}の補助金について、よくある質問`}</Phrase>
             </h2>
             <FaqSection items={cx ? [...cx.faq, ...w.faq] : w.faq} withSchema className="mt-6" />
           </section>
@@ -596,7 +597,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
             <AuthorBox />
           </div>
           <nav className="mt-10" aria-label="関連ページ">
-            <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900">あわせて読みたい</h2>
+            <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900"><Phrase>あわせて読みたい</Phrase></h2>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ...others.map((a) => ({ href: `/area/${a.slug}`, label: areaPageLabel(a), description: contractorFor(a.slug) ? "対応の範囲・施工事例・区の制度" : "区の制度と、申請の時期" })),
@@ -606,7 +607,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
                 <li key={l.href}>
                   <Link href={l.href} className="group flex h-full min-h-14 items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-card transition-transform duration-200 hover:-translate-y-0.5 hover:border-orange-400">
                     <span className="flex-1">
-                      <span className="block text-base font-bold text-navy-900">{l.label}</span>
+                      <span className="block text-base font-bold text-navy-900"><Phrase>{l.label}</Phrase></span>
                       <span className="mt-0.5 block text-[13px] leading-[1.6] text-ink-2">{l.description}</span>
                     </span>
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-navy-900">

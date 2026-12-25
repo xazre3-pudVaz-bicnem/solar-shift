@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * セクション見出し。eyebrow は吹き出し型のピル（下に小さな三角）。
@@ -49,11 +50,11 @@ export function SectionHeading({
               center ? "after:left-1/2 after:-translate-x-1/2" : "after:left-7"
             } ${pill}`}
           >
-            {eyebrow}
+            <Phrase>{eyebrow}</Phrase>
           </span>
         </p>
       )}
-      <Tag id={id} className={`text-[26px] leading-[1.4] font-black sm:text-[34px] ${titleColor}`}>{title}</Tag>
+      <Tag id={id} className={`text-[26px] leading-[1.4] font-black sm:text-[34px] ${titleColor}`}><Phrase>{title}</Phrase></Tag>
       {lead && <p className={`mt-4 text-base leading-[1.9] sm:text-base ${leadColor}`}>{lead}</p>}
     </div>
   );

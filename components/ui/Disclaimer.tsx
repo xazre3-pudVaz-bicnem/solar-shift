@@ -1,5 +1,6 @@
 import { formatDateJa } from "@/lib/seo";
 import { SUBSIDY_INFO_DATE } from "@/data/subsidies";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 補助金・費用情報の免責。補助金に触れる全ページで使う。
@@ -13,7 +14,7 @@ export function SubsidyDisclaimer({ className = "", dateOverride }: { className?
         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[12px] text-white" aria-hidden="true">
           !
         </span>
-        補助金情報についてのご注意（{formatDateJa(date)}時点）
+        <Phrase>補助金情報についてのご注意（{formatDateJa(date)}時点）</Phrase>
       </p>
       <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-orange-600">
         <li>当ページの補助金・助成金の情報は {formatDateJa(date)} 時点で各自治体・団体の公式情報を確認して掲載しています。制度は予告なく変更・終了される場合があります。</li>

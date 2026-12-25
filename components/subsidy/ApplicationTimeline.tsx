@@ -1,5 +1,6 @@
 import { KATSUSHIKA_REPORT_DEADLINE } from "@/data/subsidies/katsushika-details";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 申請の時系列を横に並べた図（スマホでは縦）。
@@ -41,8 +42,8 @@ export function ApplicationTimeline({ steps = KATSUSHIKA_TIMELINE, className = "
             <div className={`flex w-full items-center gap-4 rounded-2xl px-4 py-4 lg:mx-1.5 lg:h-full lg:flex-col lg:items-center lg:gap-2 lg:px-3 lg:text-center ${s.alert ? "bg-cta text-white shadow-pill" : "bg-white text-navy-900 shadow-card"}`}>
               <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-en text-[18px] font-extrabold ${s.alert ? "bg-white text-cta" : "bg-orange-500 text-navy-900"}`}>{i + 1}</span>
               <div>
-                <p className={`inline-block rounded-full px-2.5 py-[1px] text-[12px] font-bold ${s.alert ? "bg-white text-cta" : "bg-green-600 text-white"}`}>{s.label}</p>
-                <p className={`mt-1 font-heading text-[16px] leading-[1.4] font-black ${s.alert ? "text-white" : "text-navy-900"}`}>{s.title}</p>
+                <p className={`inline-block rounded-full px-2.5 py-[1px] text-[12px] font-bold ${s.alert ? "bg-white text-cta" : "bg-green-600 text-white"}`}><Phrase>{s.label}</Phrase></p>
+                <p className={`mt-1 font-heading text-[16px] leading-[1.4] font-black ${s.alert ? "text-white" : "text-navy-900"}`}><Phrase>{s.title}</Phrase></p>
                 {s.note && <p className={`mt-0.5 text-[13px] leading-[1.5] ${s.alert ? "text-white" : "text-ink-2"}`}>{s.note}</p>}
               </div>
             </div>

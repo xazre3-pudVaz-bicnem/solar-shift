@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Container } from "@/components/ui/Container";
 import { images, type SiteImage } from "@/data/images";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 「でも…」お悩みチェックリスト → 緑の帯（SOLAR SHIFT の考え方）→ POINT 01〜。
@@ -64,9 +65,11 @@ export function WorrySection({
                     </svg>
                   </span>
                   <span>
-                    {w.pre}
-                    <span className="text-green-700">{w.em}</span>
-                    {w.post}
+                    <Phrase>
+                      {w.pre}
+                      <span className="text-green-700">{w.em}</span>
+                      {w.post}
+                    </Phrase>
                   </span>
                 </li>
               ))}
@@ -83,13 +86,13 @@ export function WorrySection({
         <div className="relative mx-auto mt-1 max-w-4xl rounded-[2rem] bg-green-600 px-6 py-9 text-center text-white shadow-pop sm:px-10" {...reveal(0, "zoom")}>
           <p className="flex justify-center">
             <span className="relative inline-block rounded-full bg-white px-5 py-1.5 font-heading text-[15px] font-bold text-green-700 after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-x-[7px] after:border-t-[8px] after:border-x-transparent after:border-t-white after:content-['']">
-              SOLAR SHIFT の考え方
+              <Phrase>SOLAR SHIFT の考え方</Phrase>
             </span>
           </p>
           <h2 id={id} className="mt-5 text-[23px] leading-[1.5] font-black text-white sm:text-[32px]">
-            {heading}
+            <Phrase>{heading}</Phrase>
           </h2>
-          {note && <p className="mt-3 font-heading text-[17px] font-bold text-white sm:text-[19px]">{note}</p>}
+          {note && <p className="mt-3 font-heading text-[17px] font-bold text-white sm:text-[19px]"><Phrase>{note}</Phrase></p>}
           <Image src={staff.src} alt="" width={staff.width} height={staff.height} sizes="120px" className="absolute right-4 bottom-0 hidden h-auto w-24 lg:block" />
         </div>
 
@@ -124,7 +127,7 @@ export function WorrySection({
                     <span className="text-[34px] leading-none">{String(i + 1).padStart(2, "0")}</span>
                   </p>
                   <h3 className="mt-3 text-[23px] leading-[1.45] font-black text-navy-900 sm:text-[28px]">
-                    <span className="marker">{p.title}</span>
+                    <Phrase><span className="marker">{p.title}</span></Phrase>
                   </h3>
                   <p className="mt-4 text-base leading-[1.95] text-ink-2">{p.body}</p>
                 </div>

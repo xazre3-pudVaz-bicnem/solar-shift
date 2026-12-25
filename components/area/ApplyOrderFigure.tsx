@@ -3,6 +3,7 @@ import { reveal } from "@/lib/reveal";
 import { areas } from "@/data/areas";
 import { wardPrograms, type WardOrderStep } from "@/data/ward-programs";
 import { KATSUSHIKA_PRE_CONSULTATION_WEEKS } from "@/data/subsidies/katsushika-details";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 区ごとの「申請の順番」を横に並べた図。
@@ -30,8 +31,8 @@ function Chip({ step, index }: { step: WardOrderStep; index: number }) {
       {step.apply && (
         <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-navy-900 px-2.5 py-[1px] text-[11px] font-bold whitespace-nowrap text-white">ここで申請</span>
       )}
-      <span className="phrase block text-[14px] leading-[1.45] font-bold sm:text-[15px]">{step.label}</span>
-      {step.note && <span className={`phrase mt-0.5 block text-[12px] leading-[1.45] ${step.apply ? "font-bold text-navy-900" : "text-ink-2"}`}>{step.note}</span>}
+      <span className="phrase block text-[14px] leading-[1.45] font-bold sm:text-[15px]"><Phrase>{step.label}</Phrase></span>
+      {step.note && <span className={`phrase mt-0.5 block text-[12px] leading-[1.45] ${step.apply ? "font-bold text-navy-900" : "text-ink-2"}`}><Phrase>{step.note}</Phrase></span>}
     </li>
   );
 }
@@ -56,7 +57,7 @@ export function ApplyOrderFigure({ only, className = "" }: { only?: string; clas
         {rows.map((r) => (
           <div key={r.slug} className="grid gap-3 lg:grid-cols-[6.5rem_1fr] lg:items-center lg:gap-5">
             <p className="flex">
-              <span className={`inline-flex items-center rounded-full px-4 py-1 text-[15px] font-black ${r.slug === only ? "bg-green-600 text-white" : "bg-white text-navy-900 shadow-card"}`}>{r.name}</span>
+              <span className={`inline-flex items-center rounded-full px-4 py-1 text-[15px] font-black ${r.slug === only ? "bg-green-600 text-white" : "bg-white text-navy-900 shadow-card"}`}><Phrase>{r.name}</Phrase></span>
             </p>
             {r.order.length > 0 ? (
               <ol className="flex flex-col gap-2 sm:flex-row sm:items-stretch sm:gap-0">
@@ -73,7 +74,7 @@ export function ApplyOrderFigure({ only, className = "" }: { only?: string; clas
                 ))}
               </ol>
             ) : (
-              <p className="rounded-2xl border-2 border-dashed border-[#e2d9c8] bg-white/70 px-4 py-3 text-[14px] leading-[1.7] font-bold text-ink-2 sm:text-[15px]">{r.ended}</p>
+              <p className="rounded-2xl border-2 border-dashed border-[#e2d9c8] bg-white/70 px-4 py-3 text-[14px] leading-[1.7] font-bold text-ink-2 sm:text-[15px]"><Phrase>{r.ended}</Phrase></p>
             )}
           </div>
         ))}

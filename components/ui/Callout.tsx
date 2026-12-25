@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Phrase } from "@/components/ui/Phrase";
 
 type Tone = "info" | "warn" | "important" | "note";
 
@@ -23,7 +24,7 @@ export function Callout({
   const t = tones[tone];
   return (
     <div className={`rounded-2xl border ${t.box} px-5 py-4 text-base leading-[1.85] ${className}`} role={tone === "warn" ? "note" : undefined}>
-      {title && <p className={`mb-1 font-bold ${t.title}`}>{title}</p>}
+      {title && <p className={`mb-1 font-bold ${t.title}`}><Phrase>{title}</Phrase></p>}
       <div className="text-ink">{children}</div>
     </div>
   );

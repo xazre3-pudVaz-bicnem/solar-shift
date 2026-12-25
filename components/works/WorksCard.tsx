@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Work } from "@/data/works";
 import { images } from "@/data/images";
 import { ArrowIcon } from "@/components/ui/Button";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 施工事例のカード（一覧・TOP・エリアページで使う）。
@@ -29,13 +30,13 @@ export function WorksCard({ work, level = 3 }: { work: Work; level?: 2 | 3 }) {
       )}
       <div className="flex flex-1 flex-col p-5">
         <p>
-          <span className="inline-block rounded-full bg-green-600 px-3 py-[3px] text-[12px] leading-[1.5] font-bold text-white">{work.label}</span>
+          <span className="inline-block rounded-full bg-green-600 px-3 py-[3px] text-[12px] leading-[1.5] font-bold text-white"><Phrase>{work.label}</Phrase></span>
         </p>
         <Heading className="mt-3 text-[18px] leading-[1.55] font-black text-navy-900">
           <Link href={`/works/${work.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {/* リンクの文言に地域と設備を含める（見た目は上のラベルと重なるので、読み上げ・検索用だけ） */}
             <span className="sr-only">{work.label}の施工事例：</span>
-            {work.title}
+            <Phrase>{work.title}</Phrase>
           </Link>
         </Heading>
         <p className="mt-2 text-[14px] leading-[1.7] text-ink-2">
@@ -45,20 +46,20 @@ export function WorksCard({ work, level = 3 }: { work: Work; level?: 2 | 3 }) {
         <div className="mt-4 text-center">
           <p className="rounded-2xl bg-beige px-3 py-2 text-[14px] leading-[1.6] font-bold text-navy-900">
             <span className="sr-only">導入した設備：</span>
-            {work.equipment}
+            <Phrase>{work.equipment}</Phrase>
           </p>
           {work.billBefore && work.billAfter && (
             <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
               <p className="rounded-2xl border-2 border-line bg-white px-2 py-2.5">
-                <span className="block text-[12px] font-bold text-ink-2">導入前の電気代</span>
-                <span className="mt-0.5 block text-[15px] leading-[1.4] font-bold text-ink">{work.billBefore}</span>
+                <span className="block text-[12px] font-bold text-ink-2"><Phrase>導入前の電気代</Phrase></span>
+                <span className="mt-0.5 block text-[15px] leading-[1.4] font-bold text-ink"><Phrase>{work.billBefore}</Phrase></span>
               </p>
               <svg className="h-5 w-5 text-orange-500" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M4 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <p className="rounded-2xl border-2 border-orange-300 bg-orange-50 px-2 py-2.5">
-                <span className="block text-[12px] font-bold text-ink-2">導入後の電気代</span>
-                <span className="mt-0.5 block text-[15px] leading-[1.4] font-black text-accent-text">{work.billAfter}</span>
+                <span className="block text-[12px] font-bold text-ink-2"><Phrase>導入後の電気代</Phrase></span>
+                <span className="mt-0.5 block text-[15px] leading-[1.4] font-black text-accent-text"><Phrase>{work.billAfter}</Phrase></span>
               </p>
             </div>
           )}

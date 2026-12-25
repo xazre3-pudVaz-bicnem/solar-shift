@@ -21,6 +21,7 @@ import { ApplicationTimeline } from "@/components/subsidy/ApplicationTimeline";
 import { StaffTip } from "@/components/ui/StaffTip";
 import { reveal } from "@/lib/reveal";
 import { routeUpdatedAt } from "@/lib/routes";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/flow";
 const DESC =
@@ -137,9 +138,9 @@ export default async function FlowPage() {
         />
 
         <h2 className="mt-14 text-center font-heading text-[26px] leading-[1.3] font-black text-navy-900 sm:text-[36px]" {...reveal()}>
-          設置までの
+          <Phrase>設置までの
           <span className="num-xl mx-2 text-[60px] text-orange-600 sm:text-[80px]">{steps.length}</span>
-          <span className="font-en font-extrabold text-orange-600">STEP</span>
+          <span className="font-en font-extrabold text-orange-600">STEP</span></Phrase>
         </h2>
         <div className="cv-block cv-tall mx-auto mt-10 max-w-3xl">
           <Steps steps={steps} />
@@ -147,7 +148,7 @@ export default async function FlowPage() {
 
         <section className="mt-16 rounded-[2rem] bg-cream p-5 sm:p-8" aria-labelledby="timeline-h">
           <h2 id="timeline-h" className="text-center text-[22px] font-black text-navy-900 sm:text-[26px]">
-            葛飾区の助成を使うときの<span className="marker">申請の時系列</span>
+            <Phrase>葛飾区の助成を使うときの<span className="marker">申請の時系列</span></Phrase>
           </h2>
           <p className="mt-2 text-center text-[13px] text-ink-2">朱色のところが、順番を間違えやすいポイントです。</p>
           <div className="mt-6">
@@ -167,7 +168,7 @@ export default async function FlowPage() {
         </Callout>
 
         <section className="cv-block mt-16" aria-labelledby="faq-h">
-          <h2 id="faq-h" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900">流れについてよくある質問</h2>
+          <h2 id="faq-h" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900"><Phrase>流れについてよくある質問</Phrase></h2>
           <FaqSection items={faqsByIds(["install-period", "install-survey", "subsidy-pre-consultation"])} withSchema className="mt-6" />
         </section>
 
@@ -180,7 +181,7 @@ export default async function FlowPage() {
             { href: "/guide/solar-cost", label: "太陽光発電の費用" },
           ].map((l) => (
             <Link key={l.href} href={l.href} className="rounded-2xl border border-line bg-white px-4 py-3 text-[14px] font-bold text-navy-900 shadow-card transition-transform duration-200 hover:-translate-y-0.5 hover:border-orange-400">
-              {l.label} →
+              <Phrase>{l.label} →</Phrase>
             </Link>
           ))}
         </nav>

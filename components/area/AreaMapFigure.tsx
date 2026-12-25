@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { reveal } from "@/lib/reveal";
 import { siteConfig } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 対応エリアの位置関係の図（正確な地図ではなく、となり合う向きだけを示す模式図）。
@@ -54,7 +55,7 @@ export function AreaMapFigure({ className = "" }: { className?: string }) {
           {...reveal(500, "pop")}
         >
           <span className="text-[14px] leading-[1.3] font-black text-ink-2 sm:text-[16px]">松戸市</span>
-          <span className="mt-0.5 text-[11px] leading-[1.35] font-bold text-ink-2 sm:text-[12px]">対応を検討中</span>
+          <span className="mt-0.5 text-[11px] leading-[1.35] font-bold text-ink-2 sm:text-[12px]"><Phrase>対応を検討中</Phrase></span>
         </div>
 
         <Link

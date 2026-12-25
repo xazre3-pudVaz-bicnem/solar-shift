@@ -1,3 +1,5 @@
+import { Phrase } from "@/components/ui/Phrase";
+
 export interface SourceItem {
   name: string;
   url: string;
@@ -24,7 +26,7 @@ export function SourceList({
         <svg className="h-5 w-5 text-green-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M5 4h10l4 4v12H5zM14 4v5h5M8.5 13h7M8.5 16.5h7" />
         </svg>
-        {title}
+        <Phrase>{title}</Phrase>
       </h2>
       <ol className="mt-3 space-y-2 text-[14px] leading-[1.7] text-ink-2">
         {items.map((s, i) => (

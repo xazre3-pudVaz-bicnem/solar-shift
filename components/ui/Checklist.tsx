@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 確認用のチェックリスト。
@@ -38,7 +39,7 @@ export function Checklist({
                     {String(i + 1).padStart(2, "0")}
                   </span>
                 )}
-                {it.title}
+                <Phrase>{it.title}</Phrase>
               </span>
               {it.body && <span className="mt-0.5 block text-base leading-[1.8] font-normal text-ink-2">{it.body}</span>}
             </span>

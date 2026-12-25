@@ -3,6 +3,7 @@ import Image from "next/image";
 import { footerNav, legalNav } from "@/lib/nav";
 import { siteConfig, contactEmail } from "@/lib/site";
 import { secondaryAreas, primaryAreas, areasWithPage } from "@/data/areas";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * フッター。運営会社の名称・所在地・電話・メール・対応エリア（NAP）を、全ページで同じ表記で出す。
@@ -32,7 +33,7 @@ export function Footer() {
               <div className="flex gap-3">
                 <dt className="w-[4.5rem] shrink-0 text-navy-100/70">運営会社</dt>
                 <dd>
-                  <Link href="/company" className="underline decoration-white/30 underline-offset-4 hover:text-white">{siteConfig.company.name}</Link>
+                  <Link href="/company" className="underline decoration-white/30 underline-offset-4 hover:text-white"><Phrase>{siteConfig.company.name}</Phrase></Link>
                 </dd>
               </div>
               <div className="flex gap-3">
@@ -52,7 +53,7 @@ export function Footer() {
                   <dt className="w-[4.5rem] shrink-0 text-navy-100/70">電話</dt>
                   <dd>
                     <a href={`tel:${siteConfig.contact.tel}`} className="-my-2 inline-flex min-h-11 items-center font-en text-[17px] font-bold tracking-[0.03em] text-white hover:text-orange-300">{siteConfig.contact.telDisplay}</a>
-                    {siteConfig.contact.hours && <span className="ml-2">（営業時間 {siteConfig.contact.hours}{siteConfig.contact.businessDays ? `・${siteConfig.contact.businessDays}` : ""}）</span>}
+                    {siteConfig.contact.hours && <span className="ml-2"><Phrase>（営業時間 {siteConfig.contact.hours}{siteConfig.contact.businessDays ? `・${siteConfig.contact.businessDays}` : ""}）</Phrase></span>}
                   </dd>
                 </div>
               )}
@@ -68,7 +69,7 @@ export function Footer() {
                 <dt className="w-[4.5rem] shrink-0 text-navy-100/70">対応エリア</dt>
                 <dd>
                   {primaryAreas.map((area) => (
-                    <Link key={area.slug} href={`/area/${area.slug}`} className="underline decoration-white/30 underline-offset-4 hover:text-white">{area.name}</Link>
+                    <Link key={area.slug} href={`/area/${area.slug}`} className="underline decoration-white/30 underline-offset-4 hover:text-white"><Phrase>{area.name}</Phrase></Link>
                   ))}
                   {secondaryAreas.length > 0 && (
                     <>
@@ -78,7 +79,7 @@ export function Footer() {
                           {i > 0 && "・"}
                           {areasWithPage.some((a) => a.slug === area.slug) ? (
                             <Link href={`/area/${area.slug}`} className="underline decoration-white/30 underline-offset-4 hover:text-white">
-                              {area.name}
+                              <Phrase>{area.name}</Phrase>
                             </Link>
                           ) : (
                             area.name
@@ -96,12 +97,12 @@ export function Footer() {
           <nav aria-label="フッターナビゲーション" className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
             {footerNav.map((g) => (
               <div key={g.label}>
-                <p className="mb-2 border-b border-white/15 pb-2 text-[13px] font-bold tracking-wide text-white">{g.label}</p>
+                <p className="mb-2 border-b border-white/15 pb-2 text-[13px] font-bold tracking-wide text-white"><Phrase>{g.label}</Phrase></p>
                 <ul>
                   {g.links.map((l) => (
                     <li key={l.href}>
                       <Link href={l.href} className={navLink}>
-                        {l.label}
+                        <Phrase>{l.label}</Phrase>
                       </Link>
                     </li>
                   ))}
@@ -115,12 +116,12 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-5">
             {legalNav.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="inline-flex min-h-11 items-center hover:text-white md:min-h-0 md:py-1">{l.label}</Link>
+                <Link href={l.href} className="inline-flex min-h-11 items-center hover:text-white md:min-h-0 md:py-1"><Phrase>{l.label}</Phrase></Link>
               </li>
             ))}
             <li>
               <a href={siteConfig.company.corporateUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-white md:min-h-0 md:py-1">
-                株式会社サイプレス コーポレートサイト
+                <Phrase>株式会社サイプレス コーポレートサイト</Phrase>
               </a>
             </li>
           </ul>

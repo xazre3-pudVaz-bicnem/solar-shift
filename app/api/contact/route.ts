@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { siteConfig, contactEmail } from "@/lib/site";
 import { clean, oneLine, entryLine, validTel, validEmail, defaultFrom, clientIp, createRateLimiter, isCrossSite } from "@/lib/form-server";
+import { CONTACT_PREFS, SURVEY_DAYS, prefProblem } from "@/lib/contact-options";
+import { askBlock, receiptMail } from "@/lib/contact-mail";
+import { sendReceiptLater, takeReceiptSlot } from "@/lib/receipt";
 
 /**
  * お問い合わせフォームの送信先。
@@ -14,7 +17,10 @@ import { clean, oneLine, entryLine, validTel, validEmail, defaultFrom, clientIp,
  *
  * 必須：お名前・連絡先（メールアドレスか電話番号のどちらか）
  * 任意：ご相談内容（2026-12-14 から任意。書かれていなければ本文に「（記入なし）」。相談の種類は選択肢で届く）・町名・月の電気代・太陽光の有無・蓄電池の有無
+ *       ご連絡の方法・時間帯、現地調査の希望（2026-12-25 から。決まった選択肢だけを受け取る）
  * 自動：入口のページ（entryPage・entryLocation。フォームが付ける。2026-12-15 から、本文の最後に書くだけ）
+ *
+ * 担当者へのお知らせが送れたら、メールアドレスを書いたお客様に、受付の確認のメールを送る（2026-12-25 から。歯止めは lib/receipt.ts）
  */
 
 export const dynamic = "force-dynamic";
@@ -30,6 +36,8 @@ interface Payload {
   bill?: string;
   hasSolar?: string;
   hasBattery?: string;
+  pref?: string;
+  surveyDays?: unknown;
   website?: string; // ハニーポット
   entryPage?: string; // 入口：お問い合わせページへのリンクを押したページのパス（GA4 の link_page と同じ値）
   entryLocation?: string; // 入口：そのページのどこで押したか（GA4 の link_location と同じ値）
@@ -68,6 +76,10 @@ export async function POST(req: Request) {
   const bill = clean(data.bill, 40);
   const hasSolar = clean(data.hasSolar, 20);
   const hasBattery = clean(data.hasBattery, 20);
+  const prefRaw = clean(data.pref, 40);
+  const pref = CONTACT_PREFS.includes(prefRaw) ? prefRaw : "";
+  const days = Array.isArray(data.surveyDays) ? (data.surveyDays as unknown[]) : [];
+  const surveyDays = SURVEY_DAYS.filter((d) => days.includes(d));
 
   if (!name) {
     return NextResponse.json({ error: "お名前をご記入ください。" }, { status: 400 });
@@ -81,6 +93,8 @@ export async function POST(req: Request) {
   if (tel && !validTel(tel)) {
     return NextResponse.json({ error: "電話番号の形式が正しくありません。" }, { status: 400 });
   }
+  const prefError = prefProblem(pref, email, tel);
+  if (prefError) return NextResponse.json({ error: prefError }, { status: 400 });
 
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_EMAIL_TO || contactEmail();
@@ -107,14 +121,18 @@ export async function POST(req: Request) {
     `お名前: ${name}`,
     `メール: ${email || "（未入力）"}`,
     `電話: ${tel || "（未入力）"}`,
+    `ご連絡の方法: ${pref || "（選択なし）"}`,
     `エリア: ${area}${town ? `（${town}）` : ""}`,
     `種類: ${topic}`,
+    ...(surveyDays.length ? [`現地調査の希望: ${surveyDays.join("、")}`] : []),
     `月の電気代: ${bill || "（未選択）"}`,
     `太陽光発電: ${hasSolar || "（未選択）"}`,
     `蓄電池: ${hasBattery || "（未選択）"}`,
     "",
     "ご相談内容:",
     message || "（記入なし）",
+    "",
+    ...askBlock("contact", topic, pref),
     "",
     "――",
     `入口のページ: ${entryLine(data.entryPage, data.entryLocation)}`,
@@ -153,5 +171,9 @@ export async function POST(req: Request) {
   // （受け付けた＝届いた、ではない。送り先のサーバーが断ったり、迷惑メールに分けたりすることがある）
   const sent = (await res.json().catch(() => null)) as { id?: string } | null;
   console.info("[contact] Resend が受け付けた", sent?.id ?? "(番号なし)");
-  return NextResponse.json({ ok: true });
+
+  // ここから先は、お問い合わせが担当者に届いたあと。確認のメールが送れなくても、成功として返す
+  const receipt = takeReceiptSlot(email, ip);
+  if (receipt) sendReceiptLater("contact", receiptMail({ kind: "contact", topic, pref, now: new Date() }), email, { apiKey, from });
+  return NextResponse.json({ ok: true, receipt });
 }

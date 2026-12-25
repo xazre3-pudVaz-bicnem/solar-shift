@@ -23,6 +23,7 @@ import { LastUpdated } from "@/components/ui/LastUpdated";
 import { ArrowIcon } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, articleSchema } from "@/lib/schema";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * ブログ記事。
@@ -91,10 +92,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           {category && <Image src={images[category.icon].src} alt="" width={120} height={120} className="absolute -top-6 right-4 h-20 w-20 animate-float-slow sm:h-24 sm:w-24" />}
           <p className="pr-20 sm:pr-28">
             <Link href={`/blog/category/${post.category}`} className="inline-flex min-h-11 items-center">
-              <span className="rounded-full bg-green-600 px-4 py-1 font-heading text-[13px] font-bold text-white">{post.categoryName}</span>
+              <span className="rounded-full bg-green-600 px-4 py-1 font-heading text-[13px] font-bold text-white"><Phrase>{post.categoryName}</Phrase></span>
             </Link>
           </p>
-          <h1 className="mt-1 text-[25px] leading-[1.5] font-black text-navy-900 sm:text-[34px]">{post.title}</h1>
+          <h1 className="mt-1 text-[25px] leading-[1.5] font-black text-navy-900 sm:text-[34px]"><Phrase>{post.title}</Phrase></h1>
           <p className="mt-4 text-base leading-[1.9] text-ink-2">{post.description}</p>
           <LastUpdated updatedAt={post.updatedAt} publishedAt={post.publishedAt} className="mt-5" />
         </header>
@@ -107,7 +108,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
         {post.faq.length > 0 && (
           <section className="cv-block mt-12" aria-labelledby="faq-h">
-            <h2 id="faq-h" className="border-l-[8px] border-orange-500 pl-3 text-[22px] leading-[1.35] font-black text-navy-900">この記事に関するよくある質問</h2>
+            <h2 id="faq-h" className="border-l-[8px] border-orange-500 pl-3 text-[22px] leading-[1.35] font-black text-navy-900"><Phrase>この記事に関するよくある質問</Phrase></h2>
             <FaqSection items={post.faq} withSchema className="mt-5" />
           </section>
         )}
@@ -115,7 +116,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         {pillars.length > 0 && (
           <nav className="mt-12" aria-labelledby="pillar-h">
             <h2 id="pillar-h" className="border-l-[6px] border-green-500 pl-3 text-[18px] leading-[1.4] font-black text-navy-900">
-              制度の全体や基本は、こちらのページで
+              <Phrase>制度の全体や基本は、こちらのページで</Phrase>
             </h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {pillars.map((p) => (
@@ -156,7 +157,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {older ? (
               <Link href={`/blog/${older.slug}`} rel="prev" className="group rounded-2xl border border-line bg-white px-4 py-3 shadow-card hover:border-orange-400">
                 <span className="block text-[13px] font-bold text-ink-2">← 前の記事</span>
-                <span className="mt-1 block text-[15px] leading-[1.6] font-bold text-navy-900 group-hover:text-accent-text">{older.title}</span>
+                <span className="mt-1 block text-[15px] leading-[1.6] font-bold text-navy-900 group-hover:text-accent-text"><Phrase>{older.title}</Phrase></span>
               </Link>
             ) : (
               <span className="hidden sm:block" />
@@ -164,7 +165,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {newer ? (
               <Link href={`/blog/${newer.slug}`} rel="next" className="group rounded-2xl border border-line bg-white px-4 py-3 shadow-card hover:border-orange-400 sm:text-right">
                 <span className="block text-[13px] font-bold text-ink-2">次の記事 →</span>
-                <span className="mt-1 block text-[15px] leading-[1.6] font-bold text-navy-900 group-hover:text-accent-text">{newer.title}</span>
+                <span className="mt-1 block text-[15px] leading-[1.6] font-bold text-navy-900 group-hover:text-accent-text"><Phrase>{newer.title}</Phrase></span>
               </Link>
             ) : (
               <span className="hidden sm:block" />

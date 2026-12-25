@@ -3,6 +3,7 @@ import type { ManufacturerCategory } from "@/data/manufacturers";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductComparison } from "@/components/product/ProductComparison";
 import { MakerShowcase } from "@/components/product/MakerShowcase";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 商品ページの本体。取扱メーカーの一覧を出す。
@@ -41,7 +42,7 @@ export function ProductCatalog({
           </div>
           {showComparison && (category === "solar" || category === "battery") && (
             <section aria-label="比較表">
-              <h3 className="text-[20px] leading-[1.45] font-black text-navy-900">主な仕様の比較</h3>
+              <h3 className="text-[20px] leading-[1.45] font-black text-navy-900"><Phrase>主な仕様の比較</Phrase></h3>
               <div className="mt-4">
                 <ProductComparison products={products} category={category} />
               </div>

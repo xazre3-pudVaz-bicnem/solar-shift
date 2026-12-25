@@ -15,6 +15,7 @@ import { graph, faqSchema, webPageSchema } from "@/lib/schema";
 import { images } from "@/data/images";
 import { routeUpdatedAt } from "@/lib/routes";
 import { SUBSIDY_INFO_DATE } from "@/data/subsidies";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/faq";
 const DESC =
@@ -49,7 +50,7 @@ export default async function FaqPage() {
         <nav aria-label="カテゴリ" className="flex flex-wrap gap-2">
           {ORDER.map((c) => (
             <a key={c} href={`#${c}`} className="inline-flex rounded-full border border-line bg-white px-4 py-1.5 text-[13px] font-bold text-navy-900 hover:border-orange-400 hover:bg-cream items-center min-h-11">
-              {faqCategoryLabel[c]}
+              <Phrase>{faqCategoryLabel[c]}</Phrase>
             </a>
           ))}
         </nav>
@@ -65,7 +66,7 @@ export default async function FaqPage() {
             if (items.length === 0) return null;
             return (
               <section key={c} id={c} aria-labelledby={`${c}-h`} className="cv-block scroll-mt-24">
-                <h2 id={`${c}-h`} className="border-l-[8px] border-orange-500 pl-3 text-[22px] leading-[1.35] font-black text-navy-900 sm:text-[26px]">{faqCategoryLabel[c]}</h2>
+                <h2 id={`${c}-h`} className="border-l-[8px] border-orange-500 pl-3 text-[22px] leading-[1.35] font-black text-navy-900 sm:text-[26px]"><Phrase>{faqCategoryLabel[c]}</Phrase></h2>
                 <FaqSection items={items} className="mt-5" moreLink={false} />
               </section>
             );

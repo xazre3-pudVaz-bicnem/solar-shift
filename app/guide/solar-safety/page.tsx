@@ -6,6 +6,7 @@ import { getGuide } from "@/data/guides";
 import { sources as verified } from "@/data/sources";
 import { reveal } from "@/lib/reveal";
 import { GuideArticle } from "@/components/sections/GuideArticle";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 太陽光パネルの安全性のガイド（火災・台風・雹・落雷・地震・水害・反射光・保険・撤去）。
@@ -53,7 +54,7 @@ function RiskFigure() {
   ];
   return (
     <figure className="rounded-3xl bg-cream px-4 py-6 sm:px-6 sm:py-8">
-      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]">東京都のQ&Aの答えを、ひと目で</figcaption>
+      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]"><Phrase>東京都のQ&Aの答えを、ひと目で</Phrase></figcaption>
       <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
         {tiles.map((t, i) => (
           <li key={t.title} className="flex flex-col items-start rounded-2xl bg-white p-3.5 shadow-card sm:p-4" {...reveal((i % 4) * 80, "pop")}>
@@ -63,7 +64,7 @@ function RiskFigure() {
                   {ICON[t.icon]}
                 </svg>
               </span>
-              <span className="text-[16px] font-black text-navy-900">{t.title}</span>
+              <span className="text-[16px] font-black text-navy-900"><Phrase>{t.title}</Phrase></span>
             </span>
             <span className="mt-2 text-[13px] leading-[1.65] text-ink">{t.text}</span>
           </li>
@@ -112,13 +113,13 @@ export default function Page() {
           heading: "台風・雹・落雷",
           body: (
             <>
-              <h3>台風</h3>
+              <h3><Phrase>台風</Phrase></h3>
               <p>東京都のQ&Aによると、太陽光パネルの耐風圧はJIS規格で定められていて、風速に換算すると毎秒62mに耐えうる設計です。取り付けの強度も、JIS規格にもとづいて荷重を計算しています。</p>
-              <h3>雹</h3>
+              <h3><Phrase>雹</Phrase></h3>
               <p>
                 東京都のQ&Aによると、JIS規格では、最小値25mmの氷球を毎秒23.0mの速度で当てて、それに耐えることが条件です。ただし、大粒の雹に集中的に打ち付けられるなど、想定以上の負荷がかかった場合は、破損やひび割れ、目視では確認できない傷が生じる可能性もあるとしています。
               </p>
-              <h3>落雷</h3>
+              <h3><Phrase>落雷</Phrase></h3>
               <p>東京都のQ&Aによると、太陽光発電協会は、太陽光パネルが直接落雷を受けた事例は極めて稀で、屋外のほかの電気機器と同様に、特に落雷を受けやすいという事実はないとしています。</p>
             </>
           ),
@@ -143,14 +144,14 @@ export default function Page() {
           heading: "地震・水害のときに気をつけること",
           body: (
             <>
-              <h3>地震</h3>
+              <h3><Phrase>地震</Phrase></h3>
               <p>
                 東京都のQ&Aによると、太陽光パネルが家屋とともに損壊した場合は、切れた電線や一般的な家電製品と同様に、感電の恐れがあります。むやみに近づかず、復旧は販売・施工店に依頼します。家屋が倒壊する危険がある場合は、分電盤の遮断器を切り、パワーコンディショナの運転ボタンを停止にしてから避難します。
               </p>
               <p>
                 家屋や太陽光パネルに損傷が見られない場合は、自立運転機能で、停電のときにも電気を使えます。自立運転モードでは1,500Wまで使えると、東京都のQ&Aは書いています。使い方は<Link href="/guide/blackout">停電時の備え</Link>にまとめています。
               </p>
-              <h3>水害</h3>
+              <h3><Phrase>水害</Phrase></h3>
               <p>東京都のQ&Aによると、パワーコンディショナを含むシステムが水没・浸水した場合は、そのまま使用（通電）せず、販売・施工店に確認を依頼します。平時から、ハザードマップで住まいの地域の風水害のリスクを確かめておくことも勧めています。</p>
               <p>
                 葛飾区は、区の半分近くが海抜ゼロメートル地帯です。蓄電池やパワーコンディショナを置く場所は、浸水想定を踏まえて考えます。<Link href="/area/katsushika#housing">葛飾区の住まいで気をつけること</Link>もあわせてご覧ください。

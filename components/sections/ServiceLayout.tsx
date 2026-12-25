@@ -30,6 +30,7 @@ import { routeUpdatedAt } from "@/lib/routes";
 import { reveal } from "@/lib/reveal";
 import type { Crumb } from "@/lib/schema";
 import { SUBSIDY_INFO_DATE } from "@/data/subsidies";
+import { Phrase } from "@/components/ui/Phrase";
 
 export interface ServiceSection {
   id: string;
@@ -135,7 +136,7 @@ export async function ServiceLayout({
         {cost && (
           <section id="cost" aria-labelledby="cost-h" className="cv-block mx-auto mt-16 max-w-4xl scroll-mt-24">
             <h2 id="cost-h" className="text-[24px] leading-[1.45] font-black text-navy-900 sm:text-[30px]">
-              {cost.heading}
+              <Phrase>{cost.heading}</Phrase>
             </h2>
             <div className="prose-ss mt-5">{cost.body}</div>
             {/* 費用を読んだ人の次の一歩（見積もりの依頼）。「最安値」とは書かない（components/sections/CostQuoteCta.tsx） */}
@@ -146,7 +147,7 @@ export async function ServiceLayout({
         {works && works.items.length > 0 && (
           <section id="works" aria-labelledby="works-h" className="cv-block mt-16 scroll-mt-24">
             <h2 id="works-h" className="text-center text-[24px] font-black text-navy-900 sm:text-[30px]" {...reveal()}>
-              {works.label}の<span className="marker">施工事例</span>
+              <Phrase>{works.label}の<span className="marker">施工事例</span></Phrase>
             </h2>
             <p className="mx-auto mt-4 max-w-3xl text-center text-base leading-[1.9] text-ink-2">掲載の許可をいただいたお客様の事例です。お名前はイニシャル、地域は市区までの掲載です。</p>
             <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -210,7 +211,7 @@ export async function ServiceLayout({
                       <span className="text-[30px] leading-none">{String(i + 1).padStart(2, "0")}</span>
                     </p>
                     <h2 id={`${s.id}-h`} className="mt-2 text-[24px] leading-[1.45] font-black text-navy-900 sm:text-[30px]">
-                      {s.heading}
+                      <Phrase>{s.heading}</Phrase>
                     </h2>
                     <div className="prose-ss mt-5">{s.body}</div>
                   </div>
@@ -226,8 +227,8 @@ export async function ServiceLayout({
         <section id="subsidy" className="cv-auto scroll-mt-24 bg-cream py-14 sm:py-20" aria-labelledby="subsidy-h">
           <Container>
             <h2 id="subsidy-h" className="text-center text-[24px] font-black text-navy-900 sm:text-[30px]" {...reveal()}>
-              関連する<span className="marker">補助金</span>
-              <span className="mt-1 block text-[14px] font-bold text-ink-2">{SUBSIDY_INFO_DATE.replace(/-/g, "/")} 時点の公式情報</span>
+              <Phrase>関連する<span className="marker">補助金</span>
+              <span className="mt-1 block text-[14px] font-bold text-ink-2">{SUBSIDY_INFO_DATE.replace(/-/g, "/")} 時点の公式情報</span></Phrase>
             </h2>
             {subsidyNote && <div className="mx-auto mt-4 max-w-3xl text-center text-base leading-[1.9] text-ink-2">{subsidyNote}</div>}
             {headlineSubsidies.length > 0 && (
@@ -257,7 +258,7 @@ export async function ServiceLayout({
         {faq.length > 0 && (
           <section id="faq" aria-labelledby="faq-h" className="cv-block mx-auto max-w-4xl scroll-mt-24">
             <h2 id="faq-h" className="text-center text-[24px] font-black text-navy-900 sm:text-[30px]" {...reveal()}>
-              よくある<span className="marker">質問</span>
+              <Phrase>よくある<span className="marker">質問</span></Phrase>
             </h2>
             <FaqSection items={faq} withSchema className="mt-8" />
           </section>
@@ -266,13 +267,13 @@ export async function ServiceLayout({
         {sources.length > 0 && <SourceList sources={sources} className="mx-auto mt-12 max-w-4xl" />}
 
         <section className="cv-block mt-14" aria-label="関連ページ">
-          <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900">あわせて読みたい</h2>
+          <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900"><Phrase>あわせて読みたい</Phrase></h2>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((r, i) => (
               <li key={r.href} {...reveal((i % 3) * 70)}>
                 <Link href={r.href} className="group flex h-full items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-card hover:border-orange-400">
                   <span className="flex-1">
-                    <span className="block text-[15px] font-bold text-navy-900">{r.label}</span>
+                    <span className="block text-[15px] font-bold text-navy-900"><Phrase>{r.label}</Phrase></span>
                     <span className="mt-0.5 block text-[13px] leading-[1.6] text-ink-2">{r.description}</span>
                   </span>
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-navy-900">

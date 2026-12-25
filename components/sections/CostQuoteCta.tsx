@@ -2,6 +2,7 @@ import Link from "next/link";
 import { siteConfig } from "@/lib/site";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { PhoneIcon } from "@/components/ui/PhoneIcon";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 費用を調べている人を、お見積もりの依頼につなげる入口（2026-12-14 施主「料金…お問合せに繋がるようにして」）。
@@ -39,7 +40,7 @@ export function CostQuoteCta({
   const { hours, businessDays } = siteConfig.contact;
   return (
     <div data-ga-location={location} className={`rounded-3xl border-2 border-orange-200 bg-cream p-5 sm:p-6 ${className}`}>
-      <p className="phrase font-heading text-[19px] leading-[1.5] font-black text-navy-900">{title}</p>
+      <p className="phrase font-heading text-[19px] leading-[1.5] font-black text-navy-900"><Phrase>{title}</Phrase></p>
       {/* 「SOLAR SHIFT」が行の終わりで「SOLAR／SHIFT」に分かれないように、間を改行しない空白にする */}
       <p className="phrase mt-2 text-base leading-[1.85] text-ink-2">{note.replaceAll("SOLAR SHIFT", "SOLAR\u00A0SHIFT")}</p>
       <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
@@ -60,14 +61,16 @@ export function CostQuoteCta({
       </div>
       {tel && hours && (
         <p className="mt-2.5 text-[13px] leading-[1.6] text-ink-2">
-          お電話の受付：{hours}
-          {businessDays ? `（${businessDays}）` : ""}
+          <Phrase>
+            お電話の受付：{hours}
+            {businessDays ? `（${businessDays}）` : ""}
+          </Phrase>
         </p>
       )}
       <p className="mt-3 border-t border-orange-200 pt-3 text-[15px] leading-[1.7] text-ink-2">
-        ほかの会社の見積もりをお持ちの方は
+        <Phrase>ほかの会社の見積もりをお持ちの方は</Phrase>
         <Link href="/quote-check" className="ml-1 inline-flex min-h-11 items-center font-bold text-navy-600 underline underline-offset-4 hover:text-accent-text">
-          見積書を送って、無料で診断する →
+          <Phrase>見積書を送って、無料で診断する →</Phrase>
         </Link>
       </p>
     </div>

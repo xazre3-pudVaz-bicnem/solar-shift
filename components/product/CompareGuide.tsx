@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 商品を比べるときに見る項目の一覧（項目名 → 何を表すか → 何を確かめるか）。
@@ -23,12 +24,12 @@ export function CompareGuide({ items, className = "" }: { items: CompareItem[]; 
             <span className="mt-[1px] flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-500 font-en text-[14px] font-extrabold text-navy-900" aria-hidden="true">
               {i + 1}
             </span>
-            {it.term}
+            <Phrase>{it.term}</Phrase>
           </h3>
           <div>
             <p className="text-base leading-[1.85] text-ink">{it.what}</p>
             <p className="mt-3 rounded-2xl bg-green-50 px-4 py-3 text-base leading-[1.85] text-ink">
-              <span className="mr-2 inline-block rounded-full bg-green-600 px-3 py-[1px] text-[12px] font-bold text-white">確かめること</span>
+              <span className="mr-2 inline-block rounded-full bg-green-600 px-3 py-[1px] text-[12px] font-bold text-white"><Phrase>確かめること</Phrase></span>
               {it.check}
             </p>
           </div>

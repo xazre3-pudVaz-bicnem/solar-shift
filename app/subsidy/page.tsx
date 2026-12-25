@@ -35,6 +35,7 @@ import { getPostsForPillar } from "@/lib/blog";
 import { ApplyOrderFigure } from "@/components/area/ApplyOrderFigure";
 import { WardCompareTable } from "@/components/area/NeighborAreaPage";
 import { routeUpdatedAt } from "@/lib/routes";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 補助金の総合ページ。役割は「葛飾区・東京都・国のどれが使えるか」の振り分けと、申請の順番。
@@ -192,7 +193,7 @@ export default async function SubsidyIndexPage() {
           {/* ───────── どれが使える？ */}
           <section id="which" aria-labelledby="which-h" className="scroll-mt-24">
             <h2 id="which-h" className={H2}>
-              どれが使える？ 住まいと工事の条件から選ぶ
+              <Phrase>どれが使える？ 住まいと工事の条件から選ぶ</Phrase>
             </h2>
             <p className={LEAD}>当てはまるものを選び、その制度のページで金額と条件を確かめてください。区と都の金額は合算しません。</p>
             <ul className="mt-6 space-y-3">
@@ -208,7 +209,7 @@ export default async function SubsidyIndexPage() {
                   <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 sm:pl-10">
                     {w.links.map((l) => (
                       <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-[15px] font-bold text-navy-600 underline underline-offset-4 hover:text-accent-text">
-                        {l.label} →
+                        <Phrase>{l.label} →</Phrase>
                       </Link>
                     ))}
                   </p>
@@ -220,7 +221,7 @@ export default async function SubsidyIndexPage() {
           {/* ───────── 3つの制度 */}
           <section id="layers" aria-labelledby="layers-h" className="scroll-mt-24">
             <h2 id="layers-h" className={H2}>
-              補助金は、3つの制度に分かれています
+              <Phrase>補助金は、3つの制度に分かれています</Phrase>
             </h2>
             <p className={LEAD}>窓口も手続きも別々です。まずは、ご自宅で使える可能性がある制度を確かめます。</p>
             <ul className="mt-8 grid gap-4 lg:grid-cols-3">
@@ -231,10 +232,10 @@ export default async function SubsidyIndexPage() {
                   <li key={c.href} {...reveal(i * 90)}>
                     <Link href={c.href} className={`group flex h-full flex-col rounded-3xl border-2 bg-white p-5 shadow-card transition-transform duration-200 hover:-translate-y-1 sm:p-6 ${tone}`}>
                       <span className="flex flex-wrap items-center gap-3">
-                        <span className={`inline-flex h-11 min-w-11 items-center justify-center rounded-full px-4 font-heading text-[18px] leading-none font-black ${badge}`}>{c.label}</span>
-                        <span className={`rounded-full px-3 py-[2px] text-[12px] font-bold ${c.open ? "bg-green-600 text-white" : "border border-line-2 bg-paper-3 text-ink-2"}`}>{c.status}</span>
+                        <span className={`inline-flex h-11 min-w-11 items-center justify-center rounded-full px-4 font-heading text-[18px] leading-none font-black ${badge}`}><Phrase>{c.label}</Phrase></span>
+                        <span className={`rounded-full px-3 py-[2px] text-[12px] font-bold ${c.open ? "bg-green-600 text-white" : "border border-line-2 bg-paper-3 text-ink-2"}`}><Phrase>{c.status}</Phrase></span>
                       </span>
-                      <span className="mt-4 block text-[18px] leading-[1.5] font-black text-navy-900">{c.title}</span>
+                      <span className="mt-4 block text-[18px] leading-[1.5] font-black text-navy-900"><Phrase>{c.title}</Phrase></span>
                       <span className="mt-2 block flex-1 text-base leading-[1.8] text-ink-2">{c.body}</span>
                       <span className="mt-4 flex items-center justify-end gap-2 text-[14px] font-bold text-navy-900">
                         詳しく見る
@@ -252,7 +253,7 @@ export default async function SubsidyIndexPage() {
           {/* ───────── 容量別 */}
           <section id="capacity" aria-labelledby="capacity-h" className="cv-block scroll-mt-24">
             <h2 id="capacity-h" className={H2} {...reveal()}>
-              容量別の助成額の早見表
+              <Phrase>容量別の助成額の早見表</Phrase>
             </h2>
             <p className={LEAD}>既存住宅に設置する場合の、容量ごとの計算です。葛飾区と東京都は別の制度なので、列を分けています。</p>
             <SubsidyMatrix className="mt-6" />
@@ -268,12 +269,12 @@ export default async function SubsidyIndexPage() {
           {/* ───────── 申請の順番 */}
           <section id="order" aria-labelledby="order-h" className="cv-block cv-tall scroll-mt-24">
             <h2 id="order-h" className={H2} {...reveal()}>
-              申請は、契約日ではなく「着工日」から逆算する
+              <Phrase>申請は、契約日ではなく「着工日」から逆算する</Phrase>
             </h2>
             <p className={LEAD}>
               葛飾区の助成は、着工の{KATSUSHIKA_PRE_CONSULTATION_WEEKS}週間前までに事前協議を申し込み、区の回答書が届いてから工事を始めることが条件です。回答書が届く前に着工すると、対象外になります。東京都の助成も、事前申込が必要です。
             </p>
-            <p className="mt-8 font-heading text-base font-bold text-navy-900">葛飾区「かつしかエコ助成金」の時系列</p>
+            <p className="mt-8 font-heading text-base font-bold text-navy-900"><Phrase>葛飾区「かつしかエコ助成金」の時系列</Phrase></p>
             <ApplicationTimeline className="mt-3" />
             <div className="mt-12 max-w-3xl">
               <Steps
@@ -287,7 +288,7 @@ export default async function SubsidyIndexPage() {
             </div>
             <p className="mt-8">
               <Link href="/subsidy/katsushika#flow" className="inline-flex min-h-11 items-center font-bold text-navy-600 underline underline-offset-4 hover:text-accent-text">
-                葛飾区の申請の時系列・必要書類を詳しく見る →
+                <Phrase>葛飾区の申請の時系列・必要書類を詳しく見る →</Phrase>
               </Link>
             </p>
           </section>
@@ -295,7 +296,7 @@ export default async function SubsidyIndexPage() {
           {/* ───────── 併用 */}
           <section id="combination" aria-labelledby="combination-h" className="cv-block scroll-mt-24">
             <h2 id="combination-h" className={H2} {...reveal()}>
-              区と都は併用できます（合計は助成対象経費まで）
+              <Phrase>区と都は併用できます（合計は助成対象経費まで）</Phrase>
             </h2>
             <div className="prose-ss mt-4 max-w-3xl">
               <p>{combination.short}</p>
@@ -320,7 +321,7 @@ export default async function SubsidyIndexPage() {
           {/* ───────── 一覧表 */}
           <section id="all" aria-labelledby="all-h" className="cv-block scroll-mt-24">
             <h2 id="all-h" className={H2} {...reveal()}>
-              2026年度の制度の一覧表（区・都・国）
+              <Phrase>2026年度の制度の一覧表（区・都・国）</Phrase>
             </h2>
             <p className={LEAD}>各メニューの助成額・上限・事前手続き・受付状況を、1つの表にまとめました。条件の詳細は、各制度のページをご覧ください。</p>
             <div className="mt-6">
@@ -331,7 +332,7 @@ export default async function SubsidyIndexPage() {
           {/* ───────── 周辺の区（区ごとに制度が違う） */}
           <section id="wards" aria-labelledby="wards-h" className="cv-block scroll-mt-24">
             <h2 id="wards-h" className={H2} {...reveal()}>
-              足立区・墨田区・江戸川区の補助金
+              <Phrase>足立区・墨田区・江戸川区の補助金</Phrase>
             </h2>
             <p className={LEAD}>
               区の補助金は、区ごとに金額も申請の時期も違います。葛飾区は工事の前に事前協議をしますが、足立区は設置したあとに申請します。SOLAR SHIFT が対応している区を並べました。
@@ -344,7 +345,7 @@ export default async function SubsidyIndexPage() {
           {/* ───────── FAQ */}
           <section id="faq" aria-labelledby="faq-h" className="cv-block scroll-mt-24">
             <h2 id="faq-h" className={H2} {...reveal()}>
-              補助金のよくある質問
+              <Phrase>補助金のよくある質問</Phrase>
             </h2>
             <FaqSection items={faqItems} withSchema className="mt-6" />
           </section>

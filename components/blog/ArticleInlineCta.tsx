@@ -1,4 +1,5 @@
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * ブログ記事の途中（3つ目の大見出しの前）に1か所だけ出す、相談と試算の入口。差し込むのは components/blog/ArticleBody.tsx。
@@ -72,7 +73,7 @@ export function ArticleInlineCta({ category, quoteTopic = false }: { category: s
   if (quoteTopic) {
     return (
       <aside data-ga-location="article" aria-label="他社見積もりの無料診断の案内" className="mt-10 rounded-3xl border-2 border-orange-200 bg-cream p-5 sm:p-6">
-        <p className="phrase mt-0 font-heading text-[19px] leading-[1.5] font-black text-navy-900">{v.title}</p>
+        <p className="phrase mt-0 font-heading text-[19px] leading-[1.5] font-black text-navy-900"><Phrase>{v.title}</Phrase></p>
         <p className="phrase mt-2 text-base leading-[1.85] text-ink-2">{v.body}</p>
         <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
           <LinkButton href="/quote-check" variant="accent" size="md" className="no-underline">
@@ -89,7 +90,7 @@ export function ArticleInlineCta({ category, quoteTopic = false }: { category: s
   }
   return (
     <aside data-ga-location="article" aria-label="ご相談と補助金の試算の案内" className="mt-10 rounded-3xl border-2 border-orange-200 bg-cream p-5 sm:p-6">
-      <p className="phrase mt-0 font-heading text-[19px] leading-[1.5] font-black text-navy-900">{v.title}</p>
+      <p className="phrase mt-0 font-heading text-[19px] leading-[1.5] font-black text-navy-900"><Phrase>{v.title}</Phrase></p>
       <p className="phrase mt-2 text-base leading-[1.85] text-ink-2">{v.body}</p>
       <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
         {v.simulationFirst ? (

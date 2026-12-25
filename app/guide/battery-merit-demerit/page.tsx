@@ -9,6 +9,7 @@ import { surcharge, surchargeYen } from "@/data/surcharge";
 import { solarAssumptions as A } from "@/data/solar-assumptions";
 import { reveal, growDelay } from "@/lib/reveal";
 import { GuideArticle } from "@/components/sections/GuideArticle";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 家庭用蓄電池のメリット・デメリットのガイド。
@@ -43,7 +44,7 @@ function BalanceFigure() {
   const demerits = ["設置の費用がかかる", "使うほど、ためられる量は少しずつ減る", "置き場所と、浸水への備えが要る", "停電時に使える範囲は、機種の型で違う"];
   return (
     <figure className="rounded-3xl bg-cream px-4 py-6 sm:px-7 sm:py-8">
-      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]">蓄電池のメリットとデメリット</figcaption>
+      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]"><Phrase>蓄電池のメリットとデメリット</Phrase></figcaption>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-white p-4 shadow-card" {...reveal(0, "left")}>
           <p className="inline-block rounded-full bg-green-600 px-3 py-1 text-[13px] font-black text-white">メリット</p>
@@ -57,7 +58,7 @@ function BalanceFigure() {
           </ul>
         </div>
         <div className="rounded-2xl bg-white p-4 shadow-card" {...reveal(120, "right")}>
-          <p className="inline-block rounded-full bg-orange-500 px-3 py-1 text-[13px] font-black text-navy-900">デメリット・注意点</p>
+          <p className="inline-block rounded-full bg-orange-500 px-3 py-1 text-[13px] font-black text-navy-900"><Phrase>デメリット・注意点</Phrase></p>
           <ul className="mt-3 space-y-2">
             {demerits.map((m) => (
               <li key={m} className="flex gap-2 text-[15px] leading-[1.7] text-ink">
@@ -138,18 +139,18 @@ export default function Page() {
           heading: "蓄電池のメリット",
           body: (
             <>
-              <h3>1. 昼に余った電気を、夜に使える</h3>
+              <h3><Phrase>1. 昼に余った電気を、夜に使える</Phrase></h3>
               <p>
                 太陽光発電協会の説明では、住宅の太陽光は、昼間に発電した電気をまず家で使い、余った電気を電力会社に売ります。夜や発電が少ないときは、足りない分を電力会社から買います。蓄電池があれば、昼に余った電気をためて、夜に回せます。
               </p>
-              <h3>2. 売る単価と、買う単価の差を活かせる</h3>
+              <h3><Phrase>2. 売る単価と、買う単価の差を活かせる</Phrase></h3>
               <p>
                 {fit.fiscalYear}のFITでは、住宅用の売電単価は{early.label}が{early.yenPerKwh}円/kWh、{late.label}が{late.yenPerKwh}円/kWhです。調達価格等算定委員会の資料にある、大手電力の家庭用電気料金単価の平均（{A.retailPeriod}・消費税を加味）は{A.retailYenPerKwh}円/kWhです。買う電気には、このほかに再エネ賦課金（{surcharge.fiscalYear}は1kWhあたり{unit}円）もかかります。
               </p>
               <p>ためた電気を夜に使うと、その分の電気を買わずに済みます。売電単価が下がったあとほど、この差は大きくなります。</p>
-              <h3>3. 買取期間が終わったあとも、電気を活かせる</h3>
+              <h3><Phrase>3. 買取期間が終わったあとも、電気を活かせる</Phrase></h3>
               <p>太陽光発電協会は、固定価格での買取期間が終わったあとは、売電より自宅で使うほうが経済メリットが出る場合があると説明し、組み合わせて使う機器として蓄電池や電気自動車を挙げています。</p>
-              <h3>4. 停電のときに、ためた電気を使える</h3>
+              <h3><Phrase>4. 停電のときに、ためた電気を使える</Phrase></h3>
               <p>
                 停電のときに、どの部屋のどの機器まで使えるかは、家じゅうに電気を送れる全負荷型か、決めた回路だけに送る特定負荷型かで違います。違いは<Link href="/guide/battery-how-to-choose">全負荷型と特定負荷型の違い</Link>、停電のときの使い方は<Link href="/guide/blackout">停電時の備え</Link>にまとめています。
               </p>
@@ -162,19 +163,19 @@ export default function Page() {
           heading: "蓄電池のデメリット・注意点",
           body: (
             <>
-              <h3>1. 設置の費用がかかる</h3>
+              <h3><Phrase>1. 設置の費用がかかる</Phrase></h3>
               <p>
                 費用は、容量・機種・工事の内容で変わります。参考として、国の「DR家庭用蓄電池事業（令和7年度補正）」は、蓄電システムの購入価格と工事費の合計が、目標価格の12.5万円/kWh（税抜）以下であることを要件の1つにしていました。この事業は、2026年5月29日に予算に達して公募を終えています。費用の考え方は<Link href="/guide/battery-cost">蓄電池の費用</Link>をご覧ください。
               </p>
-              <h3>2. 使うほど、ためられる量は少しずつ減る</h3>
+              <h3><Phrase>2. 使うほど、ためられる量は少しずつ減る</Phrase></h3>
               <p>
                 葛飾区と東京都の助成の対象になる、SIIの蓄電システム登録基準は、メーカーの保証年数と、サイクル試験による性能年数が、どちらも10年以上であることを求めています。性能年数10年の場合は3,650サイクルの試験のあとに、定格容量の6割以上が残ることが条件です。実際の保証の年数と条件は、メーカー・製品によって異なるため、カタログと保証書で確かめます。
               </p>
-              <h3>3. 置き場所と、浸水への備えが要る</h3>
+              <h3><Phrase>3. 置き場所と、浸水への備えが要る</Phrase></h3>
               <p>
                 屋外に置くか屋内に置くか、必要な広さや重さ、動作する温度の条件は、機種ごとに違います。浸水のおそれがある場所では、置く高さも考えます。葛飾区での考え方は、<Link href="/blog/katsushika-flood-hazard-battery-placement">浸水に備えた蓄電池の置き場所</Link>の記事にまとめています。
               </p>
-              <h3>4. 停電のときに、家じゅうが使えるとは限らない</h3>
+              <h3><Phrase>4. 停電のときに、家じゅうが使えるとは限らない</Phrase></h3>
               <p>特定負荷型では、停電のときに使えるのは、あらかじめ決めた回路だけです。停電のときに動かしたい機器から、型と容量を決めます。</p>
             </>
           ),

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { images, type SiteImage } from "@/data/images";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 回収年数の式の図。「実質の負担額 ÷ 1年あたりの効果額 ＝ 回収年数」を、3つの箱で見せる。
@@ -34,7 +35,7 @@ function Sign({ children, delay }: { children: string; delay: number }) {
 export function PaybackFormulaFigure({ className = "" }: { className?: string }) {
   return (
     <figure className={`rounded-3xl bg-cream px-4 py-6 sm:px-6 sm:py-8 ${className}`}>
-      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]">回収年数の式</figcaption>
+      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]"><Phrase>回収年数の式</Phrase></figcaption>
       <ol className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-stretch sm:gap-1" aria-label="実質の負担額を、1年あたりの効果額で割ると、回収年数になります">
         <Box image={images.iconGHouseYenLeaf} title="実質の負担額" sub="設置費用 − 補助金" tone="white" delay={0} />
         <Sign delay={220}>÷</Sign>

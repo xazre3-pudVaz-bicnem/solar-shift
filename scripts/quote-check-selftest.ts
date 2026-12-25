@@ -6,6 +6,7 @@
  * - ファイルは先頭のバイトで種類を決め、名前を付け直して添付する。保存はしない
  * - 種類の違うファイル・動く仕掛けのある PDF・件数や大きさの超過は受け付けない
  * - ハニーポット・続けての送信（10分に3件）・Resend の失敗
+ * - お客様への受付の確認（くわしい点検は contact-selftest.ts）
  */
 import { contactEmail } from "../lib/site";
 import { QUOTE_MAX_TOTAL_BYTES } from "../lib/quote-check";
@@ -19,14 +20,19 @@ const ok = (cond: boolean, label: string, detail = "") => {
 interface Sent {
   body: { from: string; to: string[]; reply_to?: string; subject: string; text: string; attachments?: { filename: string; content: string }[] };
 }
+/** 担当者へのお知らせ（点検のほとんどは、こちらだけを見る） */
 const sent: Sent[] = [];
+/** お客様への受付の確認 */
+const receipts: Sent[] = [];
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 let resendStatus = 200;
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
   if (!url.startsWith("https://api.resend.com/")) return realFetch(input, init);
   if (resendStatus === -1) throw new TypeError("fetch failed");
-  sent.push({ body: JSON.parse(String(init?.body ?? "{}")) });
+  const mail: Sent = { body: JSON.parse(String(init?.body ?? "{}")) };
+  (mail.body.to[0] === contactEmail() ? sent : receipts).push(mail);
   return resendStatus === 200
     ? new Response(JSON.stringify({ id: "test-id" }), { status: 200 })
     : new Response(JSON.stringify({ name: "validation_error", message: "taro@example.com is invalid" }), { status: resendStatus });
@@ -55,7 +61,7 @@ const post = async (form: FormData | string, opts: { ip?: string; headers?: Reco
   const req = new Request("http://localhost/api/quote-check", init);
   const withHeaders = opts.headers ? new Request(req, { headers: { ...Object.fromEntries(req.headers), ...opts.headers } }) : req;
   const res = await POST(withHeaders);
-  return { status: res.status, json: (await res.json()) as { ok?: boolean; error?: string }, headers: res.headers };
+  return { status: res.status, json: (await res.json()) as { ok?: boolean; error?: string; receipt?: boolean }, headers: res.headers };
 };
 
 (async () => {
@@ -153,6 +159,19 @@ const post = async (form: FormData | string, opts: { ip?: string; headers?: Reco
   ok(r.status === 200 && sent.length === 0, "ハニーポットに値があれば、成功を装って送らない", `status=${r.status}`);
   r = await post(formOf({ ...valid, entryPage: "/blog/x", entryLocation: "article_cta" }, [{ bytes: JPEG, name: "a.jpg" }]));
   ok(Boolean(sent[0]?.body.text.includes("入口のページ: /blog/x（article_cta）")), "入口のページを本文の最後に書く", sent[0]?.body.text.split("\n").at(-2));
+  sent.length = 0;
+
+  // ── 4b. ご連絡の方法と、お客様への受付の確認（2026-12-25 から）
+  receipts.length = 0;
+  r = await post(formOf({ ...valid, email: "hanako@example.com", pref: "メールでの返信を希望", message: "秘密の相談" }, [{ bytes: JPEG, name: "a.jpg" }, { bytes: PNG, name: "b.png" }]));
+  await settle();
+  ok(Boolean(sent[0]?.body.text.includes("ご連絡の方法: メールでの返信を希望") && sent[0].body.text.includes("メールで伺うこと")), "選んだ連絡の方法と、伺うことの控えを書く");
+  const receipt = receipts[0]?.body;
+  ok(r.json.receipt === true && receipts.length === 1 && receipt?.to[0] === "hanako@example.com", "お客様に、受付の確認を1通送る", `receipt=${receipts.length}`);
+  ok(receipt?.attachments === undefined, "確認のメールに、見積書を添付しない");
+  ok(Boolean(receipt && !receipt.text.includes(valid.name) && !receipt.text.includes("秘密") && receipt.text.includes("ファイル 2件")), "確認のメールに書くのは、件数と決まった案内だけ", receipt?.text);
+  r = await post(formOf({ ...valid, email: "", tel: "03-0000-0000", pref: "メールでの返信を希望" }, [{ bytes: JPEG, name: "a.jpg" }]));
+  ok(r.status === 400, "「メールでの返信を希望」なのに、メールアドレスが無ければ 400", `status=${r.status}`);
   sent.length = 0;
 
   // ── 5. 続けての送信（10分に3件）

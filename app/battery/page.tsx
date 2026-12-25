@@ -13,6 +13,7 @@ import { sources as verified } from "@/data/sources";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { ProseTable } from "@/components/ui/ProseTable";
 import { SubsidyExampleTable } from "@/components/subsidy/SubsidyExampleTable";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/battery";
 const DESC =
@@ -93,7 +94,7 @@ export default function BatteryPage() {
               </tbody>
             </ProseTable>
             <SourceNote sources={subsidySources([kBattery, kAddon, tBattery])} className="mt-2" />
-            <h3>既存住宅に7kWhの蓄電池を設置した場合の想定助成額</h3>
+            <h3><Phrase>既存住宅に7kWhの蓄電池を設置した場合の想定助成額</Phrase></h3>
             <SubsidyExampleTable result={ex} label="既存住宅に蓄電池7kWhを設置した場合の想定助成額" />
             <p>補助金シミュレーターと同じ計算による概算です。葛飾区の蓄電池は対象経費の1/4のため、経費が決まる前の段階では上限額で示しています。区と都は併用できますが、補助金の合計は助成対象経費が上限のため、合算した金額は出していません。ご自宅の条件での試算は<Link href="/simulation">補助金シミュレーター</Link>へ。</p>
           </>

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { images } from "@/data/images";
 import { KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
+import { Phrase } from "@/components/ui/Phrase";
 
 export const metadata: Metadata = {
   title: "ページが見つかりません | SOLAR SHIFT",
@@ -26,7 +27,7 @@ export default function NotFound() {
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_20rem]">
         <div>
           <p className="font-en text-[13px] font-bold tracking-[0.2em] text-accent-text">404 NOT FOUND</p>
-          <h1 className="mt-3 text-[28px] font-bold text-navy-900 sm:text-[36px]">お探しのページが見つかりません</h1>
+          <h1 className="mt-3 text-[28px] font-bold text-navy-900 sm:text-[36px]"><Phrase>お探しのページが見つかりません</Phrase></h1>
           <p className="mt-4 max-w-2xl text-base leading-[1.9] text-ink-2">
             URLが変更されたか、ページが削除された可能性があります。以下のリンクから目的のページをお探しください。
           </p>
@@ -34,7 +35,7 @@ export default function NotFound() {
             {LINKS.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="block rounded-2xl border border-line bg-white px-4 py-3 text-[15px] font-bold text-navy-900 shadow-card transition-transform duration-200 hover:-translate-y-0.5 hover:border-orange-400">
-                  {l.label} →
+                  <Phrase>{l.label} →</Phrase>
                 </Link>
               </li>
             ))}

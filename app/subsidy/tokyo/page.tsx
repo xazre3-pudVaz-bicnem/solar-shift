@@ -33,6 +33,7 @@ import { StaffTip } from "@/components/ui/StaffTip";
 import { reveal } from "@/lib/reveal";
 import { routeUpdatedAt } from "@/lib/routes";
 import { siteConfig } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/subsidy/tokyo";
 const S = tokyoSolarProgram;
@@ -97,8 +98,8 @@ export default async function TokyoSubsidyPage() {
 
         <section className="cv-block mt-12" aria-labelledby="numbers">
           <h2 id="numbers" className="text-center text-[24px] font-black text-navy-900 sm:text-[30px]" {...reveal()}>
-            東京都の助成は<span className="marker">この3つ</span>が柱
-            <span className="mt-1 block text-[14px] font-bold text-ink-2">{S.fiscalYear}・{formatDateJa(S.lastVerified)}時点</span>
+            <Phrase>東京都の助成は<span className="marker">この3つ</span>が柱
+            <span className="mt-1 block text-[14px] font-bold text-ink-2">{S.fiscalYear}・{formatDateJa(S.lastVerified)}時点</span></Phrase>
           </h2>
           <BigNumbers
             className="mt-8"
@@ -116,7 +117,7 @@ export default async function TokyoSubsidyPage() {
         </section>
 
         <section className="cv-block mt-14" aria-labelledby="solar-ex">
-          <h2 id="solar-ex" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900">太陽光：容量別の想定助成額（既存・新築）</h2>
+          <h2 id="solar-ex" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900"><Phrase>太陽光：容量別の想定助成額（既存・新築）</Phrase></h2>
           <p className="mt-2 max-w-3xl text-base leading-[1.9] text-ink-2">
             容量区分の単価は容量全体に適用されます。たとえば既存住宅の4kWは「4kW × 12万円」で、3.75kWまでを15万円で計算するわけではありません。この表は制度のルールをそのまま計算した概算です。
           </p>
@@ -124,15 +125,15 @@ export default async function TokyoSubsidyPage() {
             <table className="w-full min-w-[36rem] border-collapse text-[14px]">
               <thead>
                 <tr className="bg-green-600 text-left text-white">
-                  <th className="border border-green-700 px-3 py-2.5">容量</th>
-                  <th className="border border-green-700 px-3 py-2.5">既存住宅の想定額</th>
-                  <th className="border border-green-700 px-3 py-2.5">新築住宅の想定額</th>
+                  <th className="border border-green-700 px-3 py-2.5 whitespace-nowrap">容量</th>
+                  <th className="border border-green-700 px-3 py-2.5"><Phrase>既存住宅の想定額</Phrase></th>
+                  <th className="border border-green-700 px-3 py-2.5"><Phrase>新築住宅の想定額</Phrase></th>
                 </tr>
               </thead>
               <tbody>
                 {solarExamples.map((e, i) => (
                   <tr key={e.kw} className={i % 2 ? "bg-paper-2" : "bg-white"}>
-                    <th scope="row" className="border border-line bg-cream/70 px-3 py-2.5 text-left font-bold text-navy-900">{e.kw}kW</th>
+                    <th scope="row" className="border border-line bg-cream/70 px-3 py-2.5 text-left font-bold whitespace-nowrap text-navy-900">{e.kw}kW</th>
                     <td className="border border-line px-3 py-2.5">
                       <span className="font-bold text-navy-900">{e.existing.amount?.toLocaleString("ja-JP")}円</span>
                       <span className="ml-2 block text-[12px] text-ink-3 sm:inline">{e.existing.formula}</span>
@@ -151,7 +152,7 @@ export default async function TokyoSubsidyPage() {
         </section>
 
         <section className="cv-block mt-16" aria-labelledby="battery-ex">
-          <h2 id="battery-ex" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900">蓄電池：容量別の想定助成額</h2>
+          <h2 id="battery-ex" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900"><Phrase>蓄電池：容量別の想定助成額</Phrase></h2>
           <p className="mt-2 max-w-3xl text-base leading-[1.9] text-ink-2">
             蓄電容量 × 10万円で計算します。DR実証に参加しない場合は原則上限120万円/戸で、助成対象経費（税抜）が上限です。実際の費用がこれを下回る場合は費用が上限になります。
           </p>
@@ -159,15 +160,15 @@ export default async function TokyoSubsidyPage() {
             <table className="w-full min-w-[30rem] border-collapse text-[14px]">
               <thead>
                 <tr className="bg-green-600 text-left text-white">
-                  <th className="border border-green-700 px-3 py-2.5">蓄電容量</th>
-                  <th className="border border-green-700 px-3 py-2.5">計算式</th>
-                  <th className="border border-green-700 px-3 py-2.5">想定額（DR不参加）</th>
+                  <th className="border border-green-700 px-3 py-2.5 whitespace-nowrap">蓄電容量</th>
+                  <th className="border border-green-700 px-3 py-2.5 whitespace-nowrap">計算式</th>
+                  <th className="border border-green-700 px-3 py-2.5"><Phrase>想定額（DR不参加）</Phrase></th>
                 </tr>
               </thead>
               <tbody>
                 {batteryExamples.map((e, i) => (
                   <tr key={e.kwh} className={i % 2 ? "bg-paper-2" : "bg-white"}>
-                    <th scope="row" className="border border-line bg-cream/70 px-3 py-2.5 text-left font-bold text-navy-900">{e.kwh}kWh</th>
+                    <th scope="row" className="border border-line bg-cream/70 px-3 py-2.5 text-left font-bold whitespace-nowrap text-navy-900">{e.kwh}kWh</th>
                     <td className="border border-line px-3 py-2.5 text-[13px] text-ink-2">{e.line.formula}</td>
                     <td className="border border-line px-3 py-2.5 font-bold text-navy-900">
                       {e.line.amount?.toLocaleString("ja-JP")}円{e.line.capped && <span className="ml-1 text-[11px] font-normal text-ink-3">（上限適用）</span>}
@@ -191,21 +192,21 @@ export default async function TokyoSubsidyPage() {
         </section>
 
         <section className="cv-block cv-tall mt-16" aria-labelledby="solar-detail">
-          <h2 id="solar-detail" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900">太陽光：制度の詳細</h2>
+          <h2 id="solar-detail" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900"><Phrase>太陽光：制度の詳細</Phrase></h2>
           <div className="mt-6">
             <SubsidyProgramSection program={S} headingLevel="h3" />
           </div>
         </section>
 
         <section className="cv-block cv-tall mt-16" aria-labelledby="battery-detail">
-          <h2 id="battery-detail" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900">蓄電池：制度の詳細</h2>
+          <h2 id="battery-detail" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900"><Phrase>蓄電池：制度の詳細</Phrase></h2>
           <div className="mt-6">
             <SubsidyProgramSection program={B} headingLevel="h3" />
           </div>
         </section>
 
         <section className="cv-block mt-16" aria-labelledby="with-katsushika">
-          <h2 id="with-katsushika" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900">葛飾区の助成との関係</h2>
+          <h2 id="with-katsushika" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900"><Phrase>葛飾区の助成との関係</Phrase></h2>
           <p className="mt-2 max-w-3xl text-base leading-[1.9] text-ink-2">
             {combination.tokyo}{combination.short}{combination.order}
           </p>
@@ -216,7 +217,7 @@ export default async function TokyoSubsidyPage() {
         </section>
 
         <section className="cv-block mt-16" aria-labelledby="faq">
-          <h2 id="faq" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900">東京都の補助金についてよくある質問</h2>
+          <h2 id="faq" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900"><Phrase>東京都の補助金についてよくある質問</Phrase></h2>
           <FaqSection items={faqItems} withSchema className="mt-6" />
         </section>
 
@@ -243,7 +244,7 @@ export default async function TokyoSubsidyPage() {
             { href: "/guide/solar-tax", label: "補助金・売電収入と税金" },
           ].map((l) => (
             <Link key={l.href} href={l.href} className="rounded-2xl border border-line bg-white px-4 py-3 text-[14px] font-bold text-navy-900 shadow-card transition-transform duration-200 hover:-translate-y-0.5 hover:border-orange-400">
-              {l.label} →
+              <Phrase>{l.label} →</Phrase>
             </Link>
           ))}
         </nav>

@@ -2,6 +2,7 @@ import type { Subsidy } from "@/data/subsidies";
 import { statusLabel } from "@/data/subsidies";
 import { Badge } from "@/components/ui/Badge";
 import { formatDateJa } from "@/lib/seo";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 1メニューの詳細。対象者・金額・申請時期・条件・注意点・出典・確認日を、項目名つきの dl で出す
@@ -15,7 +16,7 @@ export function SubsidyCard({ subsidy, id, collapsible = false }: { subsidy: Sub
   const body = (
     <dl className="divide-y divide-line px-5">
       <Row term="助成額">
-        <span className="text-[17px] font-bold text-navy-900">{s.amount}</span>
+        <span className="text-[17px] font-bold text-navy-900"><Phrase>{s.amount}</Phrase></span>
         <span className="ml-3 text-[14px] text-ink-2">{s.maxAmount}</span>
       </Row>
       <Row term="対象者・対象住宅">{s.target}</Row>
@@ -70,7 +71,7 @@ export function SubsidyCard({ subsidy, id, collapsible = false }: { subsidy: Sub
       <details id={id} className="group scroll-mt-24 overflow-hidden rounded-3xl bg-white shadow-card">
         <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 bg-cream px-5 py-3 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 flex-1">
-            <h3 className="text-[17px] leading-[1.5] font-bold text-navy-900">{s.name}</h3>
+            <h3 className="text-[17px] leading-[1.5] font-bold text-navy-900"><Phrase>{s.name}</Phrase></h3>
             <span className="mt-0.5 block text-[14px] leading-[1.5] text-ink-2">
               {s.amount}
               {s.maxAmount && s.maxAmount !== s.amount.replace("一律", "") && <span className="ml-2">{s.maxAmount}</span>}
@@ -92,8 +93,8 @@ export function SubsidyCard({ subsidy, id, collapsible = false }: { subsidy: Sub
     <article id={id} className="overflow-hidden rounded-3xl bg-white shadow-card">
       <header className="flex flex-wrap items-center justify-between gap-3 bg-cream px-5 py-4">
         <div>
-          <p className="text-[12px] font-bold text-ink-3">{s.areaLabel}／{s.programName}／{s.fiscalYear}</p>
-          <h3 className="mt-1 text-[18px] font-bold text-navy-900">{s.name}</h3>
+          <p className="text-[12px] font-bold text-ink-3"><Phrase>{s.areaLabel}／{s.programName}／{s.fiscalYear}</Phrase></p>
+          <h3 className="mt-1 text-[18px] font-bold text-navy-900"><Phrase>{s.name}</Phrase></h3>
         </div>
         <Badge tone={s.status === "open" ? "open" : "closed"}>{statusLabel[s.status]}</Badge>
       </header>
@@ -105,7 +106,7 @@ export function SubsidyCard({ subsidy, id, collapsible = false }: { subsidy: Sub
 function Row({ term, children }: { term: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1 py-3.5 sm:grid-cols-[9.5rem_1fr] sm:gap-4">
-      <dt className="text-[13px] font-bold text-ink-3">{term}</dt>
+      <dt className="text-[13px] font-bold text-ink-3"><Phrase>{term}</Phrase></dt>
       <dd className="text-[14px] leading-[1.8] text-ink">{children}</dd>
     </div>
   );

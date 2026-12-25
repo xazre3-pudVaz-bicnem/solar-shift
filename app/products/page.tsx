@@ -15,6 +15,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema, externalItemListSchema } from "@/lib/schema";
 import { images } from "@/data/images";
 import { routeUpdatedAt } from "@/lib/routes";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 商品の入口。役割は「太陽光パネル・蓄電池を、どんな項目で比べればよいか」の案内。
@@ -72,14 +73,14 @@ export default function ProductsPage() {
 
           <section className="mt-12" aria-labelledby="guides-h">
             <h2 id="guides-h" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900">
-              比べ方のガイド
+              <Phrase>比べ方のガイド</Phrase>
             </h2>
             <ul className="mt-6 grid gap-4 sm:grid-cols-2">
               {GUIDES.map((c) => (
                 <li key={c.href}>
                   <Link href={c.href} className="group flex h-full items-center gap-4 rounded-3xl bg-white px-5 py-5 shadow-card transition-transform duration-200 hover:-translate-y-1">
                     <span className="flex-1">
-                      <span className="block text-[18px] leading-[1.5] font-black text-navy-900">{c.title}</span>
+                      <span className="block text-[18px] leading-[1.5] font-black text-navy-900"><Phrase>{c.title}</Phrase></span>
                       <span className="mt-1 block text-base leading-[1.8] text-ink-2">{c.body}</span>
                     </span>
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 text-navy-900">

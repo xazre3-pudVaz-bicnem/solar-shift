@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { images } from "@/data/images";
 import { siteConfig } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 export interface HeroFact {
   /** 例：太陽光発電 */
@@ -68,9 +69,11 @@ export function HomeHero({ facts, infoDate }: { facts: HeroFact[]; infoDate: str
             </span>
           </h1>
           <p className="enter-rise mt-6 block font-heading text-[6.6vw] leading-[1.4] font-black tracking-[0.01em] text-balance text-navy-900 [word-break:auto-phrase] [--enter-delay:90ms] sm:text-[42px] lg:text-[34px] xl:text-[44px]">
-            電気を買う暮らしから、
-            <br />
-            <span className="marker marker-draw">つくって、ためる</span>暮らしへ。
+            <Phrase>
+              電気を買う暮らしから、
+              <br />
+              <span className="marker marker-draw">つくって、ためる</span>暮らしへ。
+            </Phrase>
           </p>
           <p className="enter-rise mt-6 max-w-xl text-base leading-[2] text-ink-2 [--enter-delay:180ms] sm:text-[17px]">
             {siteConfig.primaryArea.name}の太陽光発電・蓄電池なら <strong className="font-en font-extrabold tracking-wide text-navy-900">SOLAR SHIFT</strong>。補助金の整理から現地調査、設置、導入後の相談まで、住まいに合わせてひとつずつ。
@@ -78,12 +81,12 @@ export function HomeHero({ facts, infoDate }: { facts: HeroFact[]; infoDate: str
 
           <p className="enter-rise mt-7 flex items-center gap-2 font-heading text-[14px] font-bold text-navy-900 [--enter-delay:260ms] sm:text-[15px]">
             <span className="h-2 w-2 shrink-0 rounded-full bg-orange-500" aria-hidden="true" />
-            2026年度 葛飾区の補助金（かつしかエコ助成金）
+            <Phrase>2026年度 葛飾区の補助金（かつしかエコ助成金）</Phrase>
           </p>
           <ul className="mt-2.5 grid max-w-md grid-cols-2 gap-2 sm:gap-3">
             {facts.map((f, i) => (
               <li key={f.label} className="enter-rise rounded-2xl border-2 border-orange-200 bg-white px-2 py-3 text-center shadow-card" style={{ ["--enter-delay" as string]: `${330 + i * 90}ms` }}>
-                <span className="block font-heading text-[13px] leading-[1.4] font-bold text-navy-900 sm:text-[15px]">{f.label}</span>
+                <span className="block font-heading text-[13px] leading-[1.4] font-bold text-navy-900 sm:text-[15px]"><Phrase>{f.label}</Phrase></span>
                 <span className="mt-1 flex items-baseline justify-center gap-0.5 text-navy-900">
                   {f.prefix && <span className="self-center rounded-md bg-navy-900 px-1.5 py-[1px] text-[11px] font-bold text-white sm:text-[12px]">{f.prefix}</span>}
                   <span className="num-xl text-[38px] text-orange-600 sm:text-[48px]">{f.value}</span>
@@ -95,10 +98,10 @@ export function HomeHero({ facts, infoDate }: { facts: HeroFact[]; infoDate: str
           <p className="mt-3 max-w-xl text-[12px] leading-[1.7] text-ink-3">※ {infoDate}時点の葛飾区公式情報。対象可否・助成額は住宅条件・機器・申請時期で異なります。</p>
 
           <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
-            <span className="rounded-full bg-navy-900 px-3 py-1 font-bold text-white">{siteConfig.company.name} 運営</span>
+            <span className="rounded-full bg-navy-900 px-3 py-1 font-bold text-white"><Phrase>{siteConfig.company.name} 運営</Phrase></span>
             <span className="font-bold">
-              {siteConfig.primaryArea.prefecture}
-              {siteConfig.primaryArea.name}対応
+              <Phrase>{siteConfig.primaryArea.prefecture}
+              {siteConfig.primaryArea.name}対応</Phrase>
             </span>
           </p>
         </div>

@@ -1,5 +1,6 @@
 import { formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 最終更新日・公開日・一次情報の確認日・編集と運営の表記。
@@ -37,7 +38,7 @@ export function LastUpdated({
           公式情報の確認日：<time dateTime={verifiedAt}>{formatDateJa(verifiedAt)}</time>
         </span>
       )}
-      {showSupervisor && <span>編集・運営：{siteConfig.editorial.supervisor}</span>}
+      {showSupervisor && <Phrase>編集・運営：{siteConfig.editorial.supervisor}</Phrase>}
     </div>
   );
 }

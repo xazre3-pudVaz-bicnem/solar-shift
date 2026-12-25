@@ -4,6 +4,7 @@ import { SubsidyCard } from "@/components/subsidy/SubsidyCard";
 import { Callout } from "@/components/ui/Callout";
 import { formatDateJa } from "@/lib/seo";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 制度1つ分のまとまり：概要 → 一覧表 → 注意点 → メニュー詳細カード。
@@ -31,7 +32,7 @@ export function SubsidyProgramSection({
           {program.issuer}／{program.fiscalYear}
         </p>
         <H id={`program-${program.id}`} className="mt-2 text-[22px] leading-[1.4] font-black text-navy-900 sm:text-[26px]">
-          {program.programName}
+          <Phrase>{program.programName}</Phrase>
         </H>
         <p className="mt-3 text-base leading-[1.9] text-ink-2">{program.summary}</p>
         <p className="mt-2 text-[13px] text-ink-3">

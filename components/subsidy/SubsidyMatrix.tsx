@@ -5,6 +5,7 @@ import { TableScroll } from "@/components/ui/TableScroll";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, subsidySources, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 「容量別の想定助成額」早見表（既存住宅）。
@@ -43,7 +44,7 @@ function Group({ title, rows }: { title: string; rows: Row[] }) {
     <>
       <tr>
         <th scope="colgroup" colSpan={3} className="bg-navy-900 px-3 py-1.5 text-left text-[13px] font-bold text-white">
-          {title}
+          <Phrase>{title}</Phrase>
         </th>
       </tr>
       {rows.map((r, i) => (
@@ -122,7 +123,7 @@ export function SubsidyMatrix({ className = "", withExample = false }: { classNa
       <div className="min-w-0 text-center lg:text-left" {...reveal(0, "left")}>
         <p>
           <span className="relative inline-block rounded-full bg-orange-500 px-5 py-1.5 font-heading text-[15px] font-bold text-navy-900 shadow-sm">
-            太陽光{EXAMPLE.solarKw}kW＋蓄電池{EXAMPLE.batteryKwh}kWhなら…
+            <Phrase>太陽光{EXAMPLE.solarKw}kW＋蓄電池{EXAMPLE.batteryKwh}kWhなら…</Phrase>
           </span>
         </p>
         <p className="mt-5 flex flex-wrap items-baseline justify-center gap-x-2 font-heading font-black text-navy-900 lg:justify-start">

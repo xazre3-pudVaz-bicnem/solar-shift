@@ -5,6 +5,7 @@ import { subsidiesByEquipment, getSubsidy, nationalPrograms, KATSUSHIKA_SUBSIDY_
 import { faqsByIds } from "@/data/faq";
 import { ServiceLayout } from "@/components/sections/ServiceLayout";
 import { images } from "@/data/images";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/v2h";
 const DESC =
@@ -61,13 +62,13 @@ export default function V2hPage() {
           image: images.iconHouseEv,
           body: (
             <>
-              <h3>利点</h3>
+              <h3><Phrase>利点</Phrase></h3>
               <ul>
                 <li>EVのバッテリーを、停電時の電源として使える（電池の容量は車種によって異なる）</li>
                 <li>太陽光の余剰電力をEVの走行に使えば、ガソリン代と電気代の両方を抑える方向に働く</li>
                 <li>家庭用蓄電池を別に置くより、設置スペースを抑えられる場合がある</li>
               </ul>
-              <h3>注意点</h3>
+              <h3><Phrase>注意点</Phrase></h3>
               <ul>
                 <li>車が外出している時間は家に給電できない。日中に車を使う家庭では、平準化の効果は限定的</li>
                 <li>対応車種とV2H機器の組み合わせに制限がある。購入予定の車種で使えるかを先に確認する</li>

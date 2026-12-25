@@ -14,6 +14,7 @@ import { CtaSection } from "@/components/sections/CtaSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema } from "@/lib/schema";
 import { images } from "@/data/images";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 家庭用蓄電池の比べ方。仕様の数値の目安は書かない（製品によって異なるため）。
@@ -59,7 +60,7 @@ export default function ProductsBatteryPage() {
 
           <section className="mt-12" aria-labelledby="compare-h">
             <h2 id="compare-h" className={H2}>
-              比べるときに見る7つの項目
+              <Phrase>比べるときに見る7つの項目</Phrase>
             </h2>
             <CompareGuide
               className="mt-6"

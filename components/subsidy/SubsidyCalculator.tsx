@@ -7,11 +7,13 @@ import { simulate, type SimulationInput } from "@/lib/subsidy-calc";
 import { track } from "@/lib/analytics";
 import { useResultSeen } from "@/lib/use-result-seen";
 import { simulationContactHref as contactHref } from "@/lib/simulation-handoff";
-import { buttonClass, ArrowIcon } from "@/components/ui/Button";
+import { buttonClass, ArrowIcon } from "@/components/ui/button-class";
 import { statusLabel } from "@/data/subsidies";
 import { images } from "@/data/images";
 import { formatDateJa } from "@/lib/seo";
 import { SubsidyBars } from "@/components/subsidy/SubsidyBars";
+import { TimingCheck } from "@/components/subsidy/TimingCheck";
+import { timingParam, type TimingRules } from "@/lib/timing";
 import { TableScroll } from "@/components/ui/TableScroll";
 
 /**
@@ -40,10 +42,12 @@ function equipmentOf(i: SimulationInput): string {
   return parts.length > 0 ? parts.join("+") : "none";
 }
 
-export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
+export function SubsidyCalculator({ infoDate, timing }: { infoDate: string; timing: TimingRules }) {
   const [input, setInput] = useState<SimulationInput>(DEFAULT);
   const [batteryCost, setBatteryCost] = useState<string>("");
   const [v2hCost, setV2hCost] = useState<string>("");
+  /** 工事を始めたい時期（YYYY-MM。空は未定）。金額の計算には使わない */
+  const [when, setWhen] = useState("");
 
   // GA4：条件を初めて変えたら simulation_start（「条件をリセット」だけでは送らない）、そのあと結果（棒グラフ）が画面に出た状態で落ち着いたら simulation_complete
   // （lib/use-result-seen.ts：グラフの30%以上が見えていて、タブが表示されたまま、最後に条件を変えてから1.2秒）。
@@ -172,6 +176,7 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
             setInput(DEFAULT);
             setBatteryCost("");
             setV2hCost("");
+            setWhen("");
             // リセットを押しただけでは、使い始めたことにしない（simulation_start を送らない。回収年数の試算と同じ）。
             // 使い始めたあとのリセットは、条件を変えたのと同じく「結果を見た」の判定を数え直す
             if (started.current) setChanges((n) => n + 1);
@@ -189,7 +194,12 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
           <Image src={images.poseCalc.src} alt="" width={images.poseCalc.width} height={images.poseCalc.height} sizes="96px" className="h-auto w-20 shrink-0 sm:w-24" />
           <p className="relative mb-3 flex-1 rounded-2xl border-2 border-green-500 bg-white px-4 py-3 font-heading text-[15px] leading-[1.6] font-bold text-navy-900 shadow-card sm:text-[17px]">
             <span className="absolute bottom-5 -left-[9px] h-4 w-4 rotate-45 border-2 border-t-0 border-r-0 border-green-500 bg-white" aria-hidden="true" />
-            この条件での<span className="marker">想定助成額</span>はこちらです
+            <span className="ph">
+              この条件での
+              <wbr />
+              <span className="marker">想定助成額</span>は<wbr />
+              こちらです
+            </span>
           </p>
         </div>
 
@@ -213,6 +223,8 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
           )}
         </p>
 
+        <TimingCheck area={input.area} when={when} onChange={setWhen} rules={timing} />
+
         {/* 見積もりの依頼へ。条件を URL に入れて、お問い合わせフォームに書き込んだ状態で開く（金額・経費は入れない） */}
         <div data-ga-location="simulation_result" className="flex flex-col gap-3 rounded-3xl border-2 border-green-500 bg-white p-5 shadow-card sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <p className="text-[14px] leading-[1.8] text-ink-2">
@@ -220,9 +232,9 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
             選んだ条件をお問い合わせフォームに入れて開きます。現地調査・お見積もりは無料です。
           </p>
           <Link
-            href={contactHref(input)}
+            href={contactHref({ ...input, when })}
             rel="nofollow"
-            onClick={() => track("simulation_to_contact", { equipment: equipmentOf(input), area: input.area, housing: input.housing })}
+            onClick={() => track("simulation_to_contact", { equipment: equipmentOf(input), area: input.area, housing: input.housing, timing: timingParam(when, timing.applyEnd) })}
             className={buttonClass("accent", "md", "shrink-0")}
           >
             この金額で見積もりを依頼する
@@ -243,11 +255,11 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
                 <table className="w-full min-w-[40rem] border-collapse text-[14px]">
                   <thead>
                     <tr className={`text-left ${ai === 0 ? "bg-orange-500 text-navy-900" : "bg-green-600 text-white"}`}>
-                      <th className="px-3 py-2.5 font-bold">制度名</th>
-                      <th className="px-3 py-2.5 font-bold">計算式</th>
-                      <th className="px-3 py-2.5 font-bold">想定額</th>
-                      <th className="px-3 py-2.5 font-bold">上限</th>
-                      <th className="px-3 py-2.5 font-bold">状況</th>
+                      <th className="px-3 py-2.5 font-bold whitespace-nowrap">制度名</th>
+                      <th className="px-3 py-2.5 font-bold whitespace-nowrap">計算式</th>
+                      <th className="px-3 py-2.5 font-bold whitespace-nowrap">想定額</th>
+                      <th className="px-3 py-2.5 font-bold whitespace-nowrap">上限</th>
+                      <th className="px-3 py-2.5 font-bold whitespace-nowrap">状況</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -263,8 +275,8 @@ export function SubsidyCalculator({ infoDate }: { infoDate: string }) {
                           {l.isCapOnly && <span className="ml-1 text-[11px] font-bold text-accent-text">（上限額）</span>}
                           {l.capped && !l.isCapOnly && <span className="ml-1 text-[11px] font-normal text-ink-3">（上限適用）</span>}
                         </td>
-                        <td className="px-3 py-2.5 text-[13px]">{l.subsidy.maxAmount}</td>
-                        <td className="px-3 py-2.5 text-[13px]">{statusLabel[l.subsidy.status]}</td>
+                        <td className={`px-3 py-2.5 text-[13px] ${l.subsidy.maxAmount.length <= 10 ? "whitespace-nowrap" : ""}`}>{l.subsidy.maxAmount}</td>
+                        <td className="px-3 py-2.5 text-[13px] whitespace-nowrap">{statusLabel[l.subsidy.status]}</td>
                       </tr>
                     ))}
                   </tbody>

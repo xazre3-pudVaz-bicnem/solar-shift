@@ -3,8 +3,10 @@ import { Container } from "@/components/ui/Container";
 import { LinkButton, ArrowIcon } from "@/components/ui/Button";
 import { siteConfig } from "@/lib/site";
 import { PhoneIcon } from "@/components/ui/PhoneIcon";
+import { PhoneButtonText } from "@/components/ui/PhoneButtonText";
 import { images } from "@/data/images";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * ページ下部の行動喚起。クリーム地に白い角丸パネル、朱色と緑のピルボタン、スタッフのイラスト。
@@ -35,10 +37,10 @@ export function CtaSection({
             <div>
               <p className="mb-4 flex">
                 <span className="relative inline-block rounded-full bg-orange-500 px-5 py-1.5 font-heading text-[14px] font-bold text-navy-900 after:absolute after:top-full after:left-7 after:border-x-[7px] after:border-t-[8px] after:border-x-transparent after:border-t-orange-500 after:content-['']">
-                  ご相談・お見積もりは無料です
+                  <Phrase>ご相談・お見積もりは無料です</Phrase>
                 </span>
               </p>
-              <h2 className="text-[24px] leading-[1.45] font-black text-navy-900 sm:text-[30px]">{title}</h2>
+              <h2 className="text-[24px] leading-[1.45] font-black text-navy-900 sm:text-[30px]"><Phrase>{title}</Phrase></h2>
               <p className="mt-4 text-base leading-[1.9] text-ink-2">{body}</p>
             </div>
             <div className="flex min-w-0 flex-col gap-3">
@@ -58,18 +60,12 @@ export function CtaSection({
                   className="flex min-h-14 items-center justify-center gap-3 rounded-full border-2 border-navy-900 bg-white px-5 py-1.5 text-navy-900 transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-cream"
                 >
                   <PhoneIcon className="h-5 w-5 shrink-0 text-orange-600" />
-                  <span className="text-left leading-none">
-                    <span className="block text-[12px] font-bold text-ink-2">
-                      お電話でのご相談
-                      {siteConfig.contact.hours && <span className="ml-1 font-normal">（営業時間 {siteConfig.contact.hours}{siteConfig.contact.businessDays ? `・${siteConfig.contact.businessDays}` : ""}）</span>}
-                    </span>
-                    <span className="mt-1 block font-en text-[20px] font-extrabold tracking-[0.02em]">{siteConfig.contact.telDisplay}</span>
-                  </span>
+                  <PhoneButtonText />
                 </a>
               )}
               {siteConfig.contact.lineUrl && (
                 <a href={siteConfig.contact.lineUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center text-[14px] font-bold text-green-700 underline underline-offset-4">
-                  LINEで相談する
+                  <Phrase>LINEで相談する</Phrase>
                 </a>
               )}
             </div>

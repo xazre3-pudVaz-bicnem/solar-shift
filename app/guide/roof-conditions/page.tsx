@@ -6,6 +6,7 @@ import { buildMetadata } from "@/lib/seo";
 import { getGuide } from "@/data/guides";
 import { getSubsidy } from "@/data/subsidies";
 import { GuideArticle } from "@/components/sections/GuideArticle";
+import { Phrase } from "@/components/ui/Phrase";
 
 const entry = getGuide("roof-conditions")!;
 
@@ -44,7 +45,7 @@ export default function Page() {
                 <thead>
                   <tr>
                     <th>条件</th>
-                    <th>見るポイント</th>
+                    <th><Phrase>見るポイント</Phrase></th>
                     <th>影響</th>
                   </tr>
                 </thead>
@@ -119,11 +120,11 @@ export default function Page() {
           body: (
             <>
               <p>葛飾区には、立石・四つ木・堀切地域のように、木造の建物が密集する地域として東京都の計画で「整備地域」に指定されている地域があります（葛飾区公式サイト）。隣の建物との距離が近い敷地では、次の3点を重点的に確認します。</p>
-              <h3>隣家の影</h3>
+              <h3><Phrase>隣家の影</Phrase></h3>
               <p>隣に2階建てや3階建ての住宅、マンションがあると、朝夕や冬に影がかかることがあります。太陽の高度は冬に低くなるため、夏に影がなくても冬は影がかかる、ということが起こります。太陽光発電協会は、太陽電池モジュールには、なるべく影が掛からないようにすることが重要だと説明しています。影の掛かり方に合わせて、配置を工夫します。</p>
-              <h3>足場と搬入経路</h3>
+              <h3><Phrase>足場と搬入経路</Phrase></h3>
               <p>敷地が狭いと、足場を組むスペースや資材の搬入経路に制約が出ます。隣地を借りる必要がある場合は事前の了解が要り、足場の組み方によって費用も変わります。</p>
-              <h3>屋根の形</h3>
+              <h3><Phrase>屋根の形</Phrase></h3>
               <p>寄棟屋根では、面が4方向に分かれます。1面あたりの面積が小さくなるため、載せられる枚数が限られたり、複数面に分けて架台の種類が増えたりします。</p>
               <p>地域の住宅事情と対応範囲は<Link href="/area/katsushika">葛飾区の対応エリアページ</Link>で整理しています。</p>
             </>

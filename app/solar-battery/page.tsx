@@ -13,6 +13,7 @@ import { images } from "@/data/images";
 import { SubsidyBars } from "@/components/subsidy/SubsidyBars";
 import { SubsidyExampleTable } from "@/components/subsidy/SubsidyExampleTable";
 import { SourceNote } from "@/components/ui/SourceNote";
+import { Phrase } from "@/components/ui/Phrase";
 
 const PATH = "/solar-battery";
 /** 東京都の太陽光の助成の「既存システムの一部として増設されたものではないこと」を、公式ページで確かめた日（docs/VERIFIED_FACTS.md の「東京都の太陽光の事業のページで確認したこと」） */
@@ -97,14 +98,14 @@ export default function SolarBatteryPage() {
           image: images.houseBatteryOutdoor,
           body: (
             <>
-              <h3>利点</h3>
+              <h3><Phrase>利点</Phrase></h3>
               <ul>
                 <li><strong>工事が1回で済む</strong>：足場・電気工事・申請をまとめられる</li>
                 <li><strong>ハイブリッド型を選べる</strong>：太陽光と蓄電池のパワーコンディショナを1台に集約し、変換ロスと機器数を減らせる</li>
                 <li><strong>葛飾区の併設加算</strong>：太陽光と蓄電池を併設すると{addon.amount}が加算される。同時に設置する場合も、既設の機器に足す場合も対象（{addon.lastVerified.replace(/-/g, "/")} 時点の公式情報）</li>
                 <li><strong>設計を一体で考えられる</strong>：太陽光の容量と蓄電池の容量のバランスを最初から合わせられる</li>
               </ul>
-              <h3>注意点</h3>
+              <h3><Phrase>注意点</Phrase></h3>
               <ul>
                 <li>初期費用が大きくなる。補助金を差し引いた実質負担で判断する</li>
                 <li>太陽光の容量に対して蓄電池が大きすぎると、ためる電気が足りず使い切れない</li>

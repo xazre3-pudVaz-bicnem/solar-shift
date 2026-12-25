@@ -1,6 +1,7 @@
 import { fit, fitYearlyPrices } from "@/data/fit";
 import { formatDateJa } from "@/lib/seo";
 import { reveal, growDelay } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * FIT（売電価格）の階段図。数値は data/fit.ts から。
@@ -18,7 +19,7 @@ export function FitStepChart({ className = "", compact = false }: { className?: 
       <div className={`grid items-end gap-6 ${compact ? "" : "lg:grid-cols-[1fr_15rem]"}`}>
         <div>
           <p className="font-heading text-[15px] font-bold text-navy-900 sm:text-[17px]">
-            {fit.fiscalYear}の売電価格（住宅用10kW未満・{fit.residential.termYears}年間）
+            <Phrase>{fit.fiscalYear}の売電価格（住宅用10kW未満・{fit.residential.termYears}年間）</Phrase>
           </p>
           <div className="relative mt-5 flex h-52 items-end gap-1.5 sm:h-60 sm:gap-2.5">
             {years.map((y, i) => {

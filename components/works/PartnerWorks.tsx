@@ -5,6 +5,7 @@ import { images } from "@/data/images";
 import { electricHeaterToEcocute, PARTNER_WORKS_DETAIL_URL, partnerEcocuteWorks } from "@/data/partner-works";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 提携の施工店が施工した、エコキュートの交換の写真（data/partner-works.ts）。
@@ -30,7 +31,7 @@ export function PartnerWorksSection({ className = "" }: { className?: string }) 
               <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-card">
                 <Image src={img.src} alt={img.alt} width={img.width} height={img.height} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" className="aspect-[4/3] w-full object-cover" />
                 <div className="flex flex-1 flex-col p-5">
-                  <h3 className="text-[17px] leading-[1.55] font-black text-navy-900">{w.title}</h3>
+                  <h3 className="text-[17px] leading-[1.55] font-black text-navy-900"><Phrase>{w.title}</Phrase></h3>
                   <p className="mt-2 text-[14px] leading-[1.8] text-ink-2">{w.text}</p>
                 </div>
               </article>
@@ -74,7 +75,7 @@ export function PartnerBeforeAfter() {
             <div key={s.image} className="min-w-0" style={{ flex: `${(img.width / img.height).toFixed(3)} 1 0%` } as CSSProperties}>
               <Image src={img.src} alt={img.alt} width={img.width} height={img.height} sizes="(max-width: 639px) 45vw, 230px" className="h-auto w-full rounded-2xl" />
               <p className="mt-2 text-[13px] leading-[1.6] font-bold text-navy-900">
-                <span className="mr-1.5 inline-block rounded-full bg-beige px-2 py-[1px] text-[12px] text-ink-2">{s.phase}</span>
+                <span className="mr-1.5 inline-block rounded-full bg-beige px-2 py-[1px] text-[12px] text-ink-2"><Phrase>{s.phase}</Phrase></span>
                 {s.label}
               </p>
             </div>
@@ -84,7 +85,7 @@ export function PartnerBeforeAfter() {
       <figcaption className="mt-3 text-[14px] leading-[1.8] text-ink-2">
         {electricHeaterToEcocute.caption}
         <Link href="/works#partner" className="ml-1 inline-block py-1 font-bold text-navy-600 underline underline-offset-4">
-          ほかの交換の写真
+          <Phrase>ほかの交換の写真</Phrase>
         </Link>
       </figcaption>
     </figure>

@@ -21,6 +21,7 @@ import { RelatedArticles } from "@/components/blog/RelatedArticles";
 import { findPageLabel } from "@/lib/page-labels";
 import { getPostsForPillar } from "@/lib/blog";
 import { reveal } from "@/lib/reveal";
+import { Phrase } from "@/components/ui/Phrase";
 
 export interface GuideSection {
   id: string;
@@ -101,7 +102,7 @@ export async function GuideArticle({
           {sections.map((s) => (
             <section key={s.id} id={s.id} className="cv-block scroll-mt-24">
               <div className="prose-ss">
-                <h2>{s.heading}</h2>
+                <h2><Phrase>{s.heading}</Phrase></h2>
                 {s.body}
               </div>
               {s.figure && <div className="mt-6">{s.figure}</div>}
@@ -111,7 +112,7 @@ export async function GuideArticle({
 
         {faq.length > 0 && (
           <section id="faq" className="cv-block mt-14 scroll-mt-24">
-            <h2 className="border-l-[8px] border-orange-500 pl-3 text-[22px] leading-[1.35] font-black text-navy-900">よくある質問</h2>
+            <h2 className="border-l-[8px] border-orange-500 pl-3 text-[22px] leading-[1.35] font-black text-navy-900"><Phrase>よくある質問</Phrase></h2>
             <FaqSection items={faq} withSchema className="mt-5" />
           </section>
         )}
@@ -126,13 +127,13 @@ export async function GuideArticle({
 
         {related.length > 0 && (
           <section className="cv-block mt-12" aria-label="関連ガイド">
-            <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900">関連ガイド</h2>
+            <h2 className="border-l-[6px] border-green-500 pl-3 text-[20px] leading-[1.35] font-black text-navy-900"><Phrase>関連ガイド</Phrase></h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {related.map((g, i) => (
                 <li key={g.slug} {...reveal((i % 2) * 80)}>
                   <Link href={g.path} className="group flex h-full items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-card hover:border-orange-400">
                     <span className="flex-1">
-                      <span className="block text-[14px] font-bold text-navy-900">{g.title}</span>
+                      <span className="block text-[14px] font-bold text-navy-900"><Phrase>{g.title}</Phrase></span>
                       <span className="mt-1 block text-[12px] leading-[1.6] text-ink-3">{g.description}</span>
                     </span>
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-navy-900">
@@ -153,7 +154,7 @@ export async function GuideArticle({
                 <span key={p.href}>
                   {i > 0 && "／"}
                   <Link href={p.href} className="mx-1 inline-block py-2 font-bold text-navy-600 underline underline-offset-4 hover:text-accent-text">
-                    {p.label}
+                    <Phrase>{p.label}</Phrase>
                   </Link>
                 </span>
               ))}
@@ -162,7 +163,7 @@ export async function GuideArticle({
           <p className="text-[14px] leading-[1.9] text-ink-2">
             ほかのテーマは
             <Link href="/guide" className="mx-1 inline-block py-2 font-bold text-navy-600 underline underline-offset-4 hover:text-accent-text">
-              太陽光・蓄電池の導入ガイドの一覧
+              <Phrase>太陽光・蓄電池の導入ガイドの一覧</Phrase>
             </Link>
             から、見積書や区の案内に出てくることばは
             <Link href="/glossary" className="mx-1 inline-block py-2 font-bold text-navy-600 underline underline-offset-4 hover:text-accent-text">

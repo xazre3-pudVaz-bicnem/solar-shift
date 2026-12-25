@@ -1,3 +1,5 @@
+import { Phrase } from "@/components/ui/Phrase";
+
 /**
  * ページ内の目次。長いページ（サービス・補助金・ガイド・記事）の冒頭に置く。
  * 見た目は、オレンジの点線で囲んだ白い角丸の枠。
@@ -29,7 +31,7 @@ export function Toc({ items, title = "このページの内容", className = "" 
               <span className="w-6 shrink-0 font-en text-[13px] text-accent-text" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <span className="underline decoration-line-2 underline-offset-4 group-hover:decoration-orange-400">{it.label}</span>
+              <span className="underline decoration-line-2 underline-offset-4 group-hover:decoration-orange-400"><Phrase>{it.label}</Phrase></span>
             </a>
           </li>
         ))}

@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { track, contactEntry } from "@/lib/analytics";
+import { CONTACT_PREFS, PREF_MAIL, prefProblem } from "@/lib/contact-options";
+import { FormDone } from "@/components/sections/FormDone";
+import { QUOTE_NOTE_EVENT } from "@/lib/unit-price";
 import { QUOTE_MAX_FILES, QUOTE_MAX_TOTAL_BYTES, QUOTE_MAX_SOURCE_IMAGE_BYTES, QUOTE_CONCERNS, QUOTE_CONTRACT_STATES, formatBytes } from "@/lib/quote-check";
 
 /**
@@ -18,7 +21,7 @@ import { QUOTE_MAX_FILES, QUOTE_MAX_TOTAL_BYTES, QUOTE_MAX_SOURCE_IMAGE_BYTES, Q
 type Status = "idle" | "sending" | "done" | "error" | "unconfigured" | "failed";
 const HOME = "/quote-check";
 const AREAS = ["葛飾区", "足立区", "江戸川区", "墨田区", "その他の東京都内", "千葉県", "埼玉県", "その他"];
-const initial = { name: "", email: "", tel: "", area: AREAS[0], contract: "", message: "", website: "" };
+const initial = { name: "", email: "", tel: "", area: AREAS[0], contract: "", message: "", pref: "", website: "" };
 
 interface Picked {
   id: number;
@@ -112,7 +115,7 @@ async function prepare(file: File): Promise<{ kind: "image" | "pdf"; blob: Blob 
   }
 }
 
-export function QuoteCheckForm({ fallbackEmail, tel = "", telDisplay = "" }: { fallbackEmail: string; tel?: string; telDisplay?: string }) {
+export function QuoteCheckForm({ fallbackEmail, tel = "", telDisplay = "", hours = "" }: { fallbackEmail: string; tel?: string; telDisplay?: string; hours?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [values, setValues] = useState(initial);
@@ -121,6 +124,8 @@ export function QuoteCheckForm({ fallbackEmail, tel = "", telDisplay = "" }: { f
   const [fileNotes, setFileNotes] = useState<string[]>([]);
   const [preparing, setPreparing] = useState(false);
   const [dragging, setDragging] = useState(false);
+  /** 受付の確認のメールを送るか（送信したあとの、サーバーの返事） */
+  const [receipt, setReceipt] = useState(false);
   const nextId = useRef(1);
   const filesRef = useRef<Picked[]>([]);
 
@@ -129,6 +134,23 @@ export function QuoteCheckForm({ fallbackEmail, tel = "", telDisplay = "" }: { f
     filesRef.current = files;
   }, [files]);
   useEffect(() => () => filesRef.current.forEach((f) => f.preview && URL.revokeObjectURL(f.preview)), []);
+
+  // 下の「単価の計算」から渡された金額と容量を、「見積もりについて」に書き込む（前に渡した分は入れ替え、お客様が書いた文は残す）
+  const formRef = useRef<HTMLFormElement>(null);
+  const noteRef = useRef("");
+  useEffect(() => {
+    const onNote = (e: Event) => {
+      const note = String((e as CustomEvent<unknown>).detail ?? "");
+      const before = noteRef.current;
+      noteRef.current = note;
+      setValues((v) => ({ ...v, message: before && v.message.includes(before) ? v.message.replace(before, () => note) : [v.message.trim(), note].filter(Boolean).join("\n\n") }));
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      formRef.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      formRef.current?.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
+    };
+    window.addEventListener(QUOTE_NOTE_EVENT, onNote);
+    return () => window.removeEventListener(QUOTE_NOTE_EVENT, onNote);
+  }, []);
 
   // GA4：フォームに初めて触れたときに1回だけ form_start を送る（入力された内容は送らない）
   const started = useRef(false);
@@ -201,11 +223,13 @@ export function QuoteCheckForm({ fallbackEmail, tel = "", telDisplay = "" }: { f
     if (!values.name.trim()) return setError("お名前をご記入ください。");
     if (!values.email.trim() && !values.tel.trim()) return setError("ご連絡先として、メールアドレスか電話番号のどちらかをご記入ください。");
     if (!files.length && !values.message.trim()) return setError("見積書のファイルを選ぶか、見積もりの内容（総額・容量・機器など）をご記入ください。");
+    const prefError = prefProblem(values.pref, values.email.trim(), values.tel.trim());
+    if (prefError) return setError(prefError);
     if (preparing) return setError("ファイルを準備しています。少し待ってから送ってください。");
     setStatus("sending");
     try {
       const fd = new FormData();
-      for (const k of ["name", "tel", "email", "area", "contract", "message", "website"] as const) fd.append(k, values[k]);
+      for (const k of ["name", "tel", "email", "area", "contract", "message", "pref", "website"] as const) fd.append(k, values[k]);
       for (const c of concerns) fd.append("concerns", c);
       files.forEach((f, i) => fd.append("files", f.blob, `quote-${i + 1}.${f.kind === "pdf" ? "pdf" : "jpg"}`));
       // 入口（どのページのどこから来たか）。メールの本文にだけ書く（app/api/contact と同じ）
@@ -224,6 +248,8 @@ export function QuoteCheckForm({ fallbackEmail, tel = "", telDisplay = "" }: { f
         setStatus("error");
         return;
       }
+      const reply = (await res.json().catch(() => ({}))) as { receipt?: boolean };
+      setReceipt(reply.receipt === true);
       setStatus("done");
       // GA4：送信が成功したときだけ、1回送る。ハニーポットに値があるのは自動送信なので数えない
       if (!values.website) track("generate_lead", { form_type: "quote_check", topic: "他社見積もりの無料診断", ...contactEntry(HOME) });
@@ -237,6 +263,7 @@ export function QuoteCheckForm({ fallbackEmail, tel = "", telDisplay = "" }: { f
     `お名前：${values.name}`,
     `メールアドレス：${values.email || "（未入力）"}`,
     `電話番号：${values.tel || "（未入力）"}`,
+    `ご連絡の方法：${values.pref || "（選択なし）"}`,
     `ご住所のエリア：${values.area}`,
     `契約の状況：${values.contract || "（未選択）"}`,
     `特に見てほしい点：${concerns.length ? concerns.join("、") : "（選択なし）"}`,
@@ -248,23 +275,7 @@ export function QuoteCheckForm({ fallbackEmail, tel = "", telDisplay = "" }: { f
   ].join("\r\n");
 
   if (status === "done") {
-    return (
-      <div className="rounded-3xl border-2 border-green-500 bg-white p-6 shadow-card" role="status">
-        <p className="text-[18px] font-bold text-navy-900">見積もりの診断のご依頼を受け付けました</p>
-        <p className="mt-2 text-base leading-[1.8] text-ink-2">
-          内容を確認のうえ、担当者よりご連絡します。
-          {telDisplay && (
-            <>
-              お急ぎの場合は、お電話（
-              <a href={`tel:${tel}`} className="font-bold text-navy-600 underline underline-offset-4">
-                {telDisplay}
-              </a>
-              ）でも受け付けています。
-            </>
-          )}
-        </p>
-      </div>
-    );
+    return <FormDone kind="quote_check" byMail={values.pref === PREF_MAIL} receipt={receipt} email={fallbackEmail} tel={tel} telDisplay={telDisplay} hours={hours} />;
   }
 
   if (status === "unconfigured" || status === "failed") {
@@ -311,7 +322,7 @@ export function QuoteCheckForm({ fallbackEmail, tel = "", telDisplay = "" }: { f
   const full = files.length >= QUOTE_MAX_FILES;
 
   return (
-    <form onSubmit={onSubmit} onFocus={onFormFocus} className="space-y-6" noValidate>
+    <form ref={formRef} onSubmit={onSubmit} onFocus={onFormFocus} className="scroll-mt-24 space-y-6" noValidate>
       <p className="phrase flex items-start gap-2.5 rounded-xl bg-green-50 px-4 py-3 text-[15px] leading-[1.7] text-ink">
         <CheckIcon className="mt-[3px] h-[18px] w-[18px] shrink-0 text-green-700" />
         <span>
@@ -432,16 +443,28 @@ export function QuoteCheckForm({ fallbackEmail, tel = "", telDisplay = "" }: { f
         </Field>
       </div>
 
-      <Field label="契約の状況" hint="契約や申し込みをした後でも、ご相談いただけます。">
-        <select name="contract" value={values.contract} onChange={onChange("contract")} className={inputCls}>
-          <option value="">選択しない</option>
-          {QUOTE_CONTRACT_STATES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="契約の状況" hint="契約や申し込みをした後でも、ご相談いただけます。">
+          <select name="contract" value={values.contract} onChange={onChange("contract")} className={inputCls}>
+            <option value="">選択しない</option>
+            {QUOTE_CONTRACT_STATES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="ご連絡の方法・時間帯" hint="ご希望の時間に添えないこともあります。">
+          <select name="pref" value={values.pref} onChange={onChange("pref")} className={inputCls}>
+            <option value="">選択しない</option>
+            {CONTACT_PREFS.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
 
       <fieldset>
         <legend className="mb-1.5 text-[15px] font-bold text-navy-900">

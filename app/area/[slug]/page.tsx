@@ -38,6 +38,7 @@ import { getPostsForPillar } from "@/lib/blog";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, webPageSchema, serviceSchema } from "@/lib/schema";
 import { routeUpdatedAt, wardPageUpdatedAt } from "@/lib/routes";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * エリアページ。
@@ -220,7 +221,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
           {/* ───────── 会社・事業の情報 */}
           <section id="about" aria-labelledby="about-h" className="scroll-mt-24">
             <h2 id="about-h" className={H2}>
-              {area.name}の業者として、SOLAR SHIFT について
+              <Phrase>{area.name}の業者として、SOLAR SHIFT について</Phrase>
             </h2>
             <p className={LEAD}>どこの会社が、どこまで対応するのか。はじめにお伝えします。</p>
             <DefinitionList
@@ -278,7 +279,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
           {/* ───────── 業者選び */}
           <section id="checkpoints" aria-labelledby="checkpoints-h" className="cv-block scroll-mt-24">
             <h2 id="checkpoints-h" className={H2} {...reveal()}>
-              設置業者を選ぶときに、確かめてほしい{checkpoints.length}つのこと
+              <Phrase>設置業者を選ぶときに、確かめてほしい{checkpoints.length}つのこと</Phrase>
             </h2>
             <p className={LEAD}>
               SOLAR SHIFT に限らず、どの業者に頼むときにも役に立つ確認点です。{area.name}の案内と手引きにある内容をもとにしています。
@@ -290,7 +291,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span>
-                    <span className="block text-[17px] leading-[1.6] font-bold text-navy-900">{cp.title}</span>
+                    <span className="block text-[17px] leading-[1.6] font-bold text-navy-900"><Phrase>{cp.title}</Phrase></span>
                     <span className="mt-1 block text-base leading-[1.85] text-ink-2">{cp.body}</span>
                   </span>
                 </li>
@@ -321,7 +322,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
           {cityWorks.length > 0 && (
             <section id="works" aria-labelledby="works-h" className="cv-block scroll-mt-24">
               <h2 id="works-h" className={H2} {...reveal()}>
-                {area.name}の施工事例
+                <Phrase>{area.name}の施工事例</Phrase>
               </h2>
               <p className="mt-4 max-w-3xl text-base leading-[1.9] text-ink">
                 {area.name}で太陽光発電・蓄電池を導入されたお客様の事例です。掲載の許可をいただいた範囲で、ご家族の構成、導入した設備、導入前後の電気代を紹介しています。
@@ -346,7 +347,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
           {page.towns && page.towns.length > 0 && (
             <section id="towns" aria-labelledby="towns-h" className="cv-block scroll-mt-24">
               <h2 id="towns-h" className={H2} {...reveal()}>
-                {area.name}内の対応エリア
+                <Phrase>{area.name}内の対応エリア</Phrase>
               </h2>
               <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
                 <div>
@@ -380,7 +381,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
           {/* ───────── 進め方 */}
           <section id="flow" aria-labelledby="flow-h" className="cv-block scroll-mt-24">
             <h2 id="flow-h" className={H2} {...reveal()}>
-              ご相談から設置までの進め方
+              <Phrase>ご相談から設置までの進め方</Phrase>
             </h2>
             <p className={LEAD}>区の助成を使う場合は、着工日から逆算して進めます。</p>
             <div className="mt-8 max-w-3xl">
@@ -403,7 +404,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
           {/* ───────── 補助金（要点だけ。詳細は /subsidy/katsushika） */}
           <section id="subsidy" aria-labelledby="subsidy-h" className="cv-block scroll-mt-24">
             <h2 id="subsidy-h" className={H2} {...reveal()}>
-              {area.name}で使える補助金（要点）
+              <Phrase>{area.name}で使える補助金（要点）</Phrase>
             </h2>
             <p className={LEAD}>
               {area.name}の「かつしかエコ助成金」の、主な金額です（{formatDateJa(solar.lastVerified)}時点）。東京都の助成と併用できますが、合計は助成対象経費が上限です。
@@ -423,12 +424,12 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
           {/* ───────── 住まいと災害 */}
           <section id="housing" aria-labelledby="housing-h" className="cv-block scroll-mt-24">
             <h2 id="housing-h" className={H2} {...reveal()}>
-              {area.name}の住まいで、設置のときに気をつけること
+              <Phrase>{area.name}の住まいで、設置のときに気をつけること</Phrase>
             </h2>
             <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-2">
               {[...page.housing.map((x) => ({ ...x, sourceName: undefined as string | undefined, sourceUrl: undefined as string | undefined })), ...page.disaster].map((h) => (
                 <div key={h.title}>
-                  <h3 className="text-[19px] leading-[1.5] font-black text-navy-900">{h.title}</h3>
+                  <h3 className="text-[19px] leading-[1.5] font-black text-navy-900"><Phrase>{h.title}</Phrase></h3>
                   <p className="mt-2 text-base leading-[1.9] text-ink">{h.body}</p>
                   {h.sourceUrl && (
                     <p className="mt-2 text-[13px] leading-[1.7] text-ink-3">
@@ -442,7 +443,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
               ))}
             </div>
             <h3 className="mt-12 text-[19px] leading-[1.5] font-black text-navy-900" {...reveal()}>
-              {area.name}では、どのくらい発電する？ 区の公共施設の例
+              <Phrase>{area.name}では、どのくらい発電する？ 区の公共施設の例</Phrase>
             </h3>
             <p className="mt-2 max-w-3xl text-base leading-[1.9] text-ink">
               {area.name}は、太陽光発電システムを設置した区の公共施設について、出力と年間の想定発電量を公表しています。住宅に近い規模の施設もあります。屋根の向きや影によって変わるため、わが家の発電量は、現地調査のうえで見積もります。
@@ -464,7 +465,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
           {/* ───────── FAQ */}
           <section id="faq" aria-labelledby="faq-h" className="cv-block scroll-mt-24">
             <h2 id="faq-h" className={H2} {...reveal()}>
-              {area.name}でのご相談について、よくある質問
+              <Phrase>{area.name}でのご相談について、よくある質問</Phrase>
             </h2>
             <FaqSection items={page.faq} withSchema className="mt-6" />
           </section>

@@ -8,6 +8,7 @@ import { images } from "@/data/images";
 import { reveal } from "@/lib/reveal";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { ProseTable } from "@/components/ui/ProseTable";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 東京都の太陽光パネル設置義務化のガイド。
@@ -60,17 +61,17 @@ function WhoFigure() {
   ];
   return (
     <figure className="rounded-3xl bg-cream px-4 py-6 sm:px-6 sm:py-8">
-      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]">だれに、何が求められるのか</figcaption>
+      <figcaption className="text-[17px] leading-[1.5] font-black text-navy-900 sm:text-[19px]"><Phrase>だれに、何が求められるのか</Phrase></figcaption>
       <ul className="mt-5 grid gap-3 sm:grid-cols-3">
         {cards.map((c, i) => (
           <li key={c.who} className="flex flex-col rounded-2xl bg-white p-4 shadow-card" {...reveal(i * 110, "pop")}>
-            <span className={`self-start rounded-full px-3 py-[2px] text-[12px] font-bold ${c.tone}`}>{c.badge}</span>
+            <span className={`self-start rounded-full px-3 py-[2px] text-[12px] font-bold ${c.tone}`}><Phrase>{c.badge}</Phrase></span>
             <span className="mt-3 flex items-center gap-2.5">
               <Image src={c.image.src} alt="" width={c.image.width} height={c.image.height} sizes="48px" className="h-11 w-11 shrink-0 object-contain" />
-              <span className="text-[16px] leading-[1.45] font-black text-navy-900">{c.who}</span>
+              <span className="text-[16px] leading-[1.45] font-black text-navy-900"><Phrase>{c.who}</Phrase></span>
             </span>
             <span className="mt-1.5 text-[12px] leading-[1.6] text-ink-2">{c.sub}</span>
-            <span className="mt-3 border-t border-dashed border-line pt-3 text-[14px] leading-[1.7] font-bold text-ink">{c.what}</span>
+            <span className="mt-3 border-t border-dashed border-line pt-3 text-[14px] leading-[1.7] font-bold text-ink"><Phrase>{c.what}</Phrase></span>
           </li>
         ))}
       </ul>
@@ -128,7 +129,7 @@ export default function Page() {
                 義務を負うのは、住宅を建てる人や買う人ではなく、ハウスメーカー等の事業者です。東京都のQ&Aによると、対象は年間の都内供給延床面積が合計20,000㎡以上の事業者で、都内の大手住宅メーカー約50社が対象になる見込みです。都内の年間新築棟数の半数程度の規模を想定しています。
               </p>
               <p>年間供給5,000㎡以上の事業者は、希望すれば、都の承認を受けて任意で参加できます。</p>
-              <h3>すべての新築に載るわけではない</h3>
+              <h3><Phrase>すべての新築に載るわけではない</Phrase></h3>
               <p>
                 東京都のQ&Aによると、どの建物に太陽光パネルを設置するかは、義務の対象の事業者が、日照などの立地条件や住宅の形状等を踏まえて判断します。事業者が供給する建物全体で、設置の基準を達成する仕組みです。
               </p>
@@ -171,7 +172,7 @@ export default function Page() {
                 <thead>
                   <tr>
                     <th>項目</th>
-                    <th>東京都の試算（4kWの場合）</th>
+                    <th><Phrase>東京都の試算（4kWの場合）</Phrase></th>
                   </tr>
                 </thead>
                 <tbody>

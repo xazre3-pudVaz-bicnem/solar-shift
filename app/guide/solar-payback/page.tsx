@@ -12,6 +12,7 @@ import { SourceNote } from "@/components/ui/SourceNote";
 import { PaybackCalculator } from "@/components/guide/PaybackCalculator";
 import { PaybackFormulaFigure } from "@/components/guide/PaybackFormulaFigure";
 import { PublicSolarFigure } from "@/components/area/PublicSolarFigure";
+import { Phrase } from "@/components/ui/Phrase";
 
 /**
  * 回収年数のガイド。
@@ -75,7 +76,7 @@ export default function Page() {
           heading: "1年あたりの効果額の出し方",
           body: (
             <>
-              <h3>1. 年間の発電量を見積もる</h3>
+              <h3><Phrase>1. 年間の発電量を見積もる</Phrase></h3>
               <p>
                 太陽光発電協会（JPEA）の計算例では、設置容量1kWあたりの年間発電量を、約{JPEA_YEARLY_KWH_PER_KW.toLocaleString("ja-JP")}kWhとしています。4kWのシステムなら、年間4,000kWh程度です。これは、水平に対して30度傾け、真南に向けて設置した場合の計算例です。発電量は、地域・方位・角度によって変わります。
               </p>
@@ -98,7 +99,7 @@ export default function Page() {
                   <tr>
                     <th>分け方</th>
                     <th>掛ける単価</th>
-                    <th>{fit.fiscalYear}の値</th>
+                    <th><Phrase>{fit.fiscalYear}の値</Phrase></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -143,7 +144,7 @@ export default function Page() {
                 <thead>
                   <tr>
                     <th>項目</th>
-                    <th>東京都の試算（4kW）</th>
+                    <th><Phrase>東京都の試算（4kW）</Phrase></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -202,21 +203,21 @@ export default function Page() {
           heading: "回収年数が変わる5つの要因",
           body: (
             <>
-              <h3>1. 屋根の向き・角度・影</h3>
+              <h3><Phrase>1. 屋根の向き・角度・影</Phrase></h3>
               <p>
                 発電量は、屋根の向きと角度、周りの建物の影で変わります。図面だけでは分からないので、現地で確かめます。屋根の条件は、<Link href="/guide/roof-conditions">太陽光に向く屋根の条件</Link>にまとめています。
               </p>
-              <h3>2. 昼に電気を使う量</h3>
+              <h3><Phrase>2. 昼に電気を使う量</Phrase></h3>
               <p>昼に家で電気を使うほど、自宅で使う割合が上がります。買う電気の単価は、売る単価より高いので、効果額も上がります。</p>
-              <h3>3. 補助金</h3>
+              <h3><Phrase>3. 補助金</Phrase></h3>
               <p>
                 補助金は、設置費用から差し引いて考えます。葛飾区と東京都の助成は併用できますが、補助金の合計は助成対象経費が上限です。制度の全体像は、<Link href="/subsidy">補助金の総合ページ</Link>で確かめられます。
               </p>
-              <h3>4. 蓄電池を入れるか</h3>
+              <h3><Phrase>4. 蓄電池を入れるか</Phrase></h3>
               <p>
                 蓄電池を入れると、初期費用が増えます。一方で、昼に余った電気を夜に使えるので、自宅で使う割合が上がります。停電への備えという、金額に表れない役割もあります。考え方は、<Link href="/solar-battery">太陽光＋蓄電池のページ</Link>で解説しています。
               </p>
-              <h3>5. 点検と、機器の交換</h3>
+              <h3><Phrase>5. 点検と、機器の交換</Phrase></h3>
               <p>
                 国の委員会の資料には、太陽光発電協会へのヒアリングの結果が載っています。{A.hearing.capacityKw}kWの設備を想定した場合、{A.hearing.inspectionEvery}の定期点検が推奨されていて、1回あたりの点検費用の相場は約{A.hearing.inspectionCostManYen}万円程度です。パワーコンディショナは{A.hearing.powerConditionerWithinYears}年間で一度は交換され、{A.hearing.powerConditionerCostManYen}万円程度が一般的な相場とされています。これは国の資料にある数値で、SOLAR SHIFT の見積もり額ではありません。
               </p>

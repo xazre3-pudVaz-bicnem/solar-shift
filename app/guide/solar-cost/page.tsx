@@ -9,6 +9,7 @@ import { SourceNote } from "@/components/ui/SourceNote";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
 import { INTENT_CTA } from "@/lib/cta";
+import { Phrase } from "@/components/ui/Phrase";
 
 const entry = getGuide("solar-cost")!;
 
@@ -63,15 +64,15 @@ export default function Page() {
           heading: "費用が上下する5つの要因",
           body: (
             <>
-              <h3>1. 容量（kW）</h3>
+              <h3><Phrase>1. 容量（kW）</Phrase></h3>
               <p>載せる枚数が増えれば、機器費は増えます。工事費や足場の費用が容量によってどう変わるかは、見積もりの内訳で確認します。</p>
-              <h3>2. 屋根の形状・面数</h3>
+              <h3><Phrase>2. 屋根の形状・面数</Phrase></h3>
               <p>片流れや切妻で南向きに広い面があれば効率よく載せられます。寄棟屋根で面が分かれる場合は、枚数が制限されたり架台の種類が増えたりします。</p>
-              <h3>3. 屋根材と築年数</h3>
+              <h3><Phrase>3. 屋根材と築年数</Phrase></h3>
               <p>屋根材によって工法が変わります。築年数が経っている場合は、屋根材や下地の補修が先に必要になることがあり、その費用は太陽光の費用とは別に考えます。</p>
-              <h3>4. 機器構成（蓄電池を同時に入れるか）</h3>
+              <h3><Phrase>4. 機器構成（蓄電池を同時に入れるか）</Phrase></h3>
               <p>蓄電池を同時に導入する場合、ハイブリッド型パワーコンディショナを選べるため機器を1台にまとめられます。後から蓄電池を追加するより工事を1回で済ませられる利点があります。詳しくは<Link href="/solar-battery">太陽光＋蓄電池のページ</Link>をご覧ください。</p>
-              <h3>5. 足場と敷地条件</h3>
+              <h3><Phrase>5. 足場と敷地条件</Phrase></h3>
               <p>隣の建物との距離が近い敷地では、足場の組み方や搬入経路によって費用が変わることがあります。現地調査で確認する項目です。</p>
             </>
           ),
