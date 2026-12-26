@@ -1,9 +1,18 @@
 import type { Subsidy } from "@/data/subsidies";
-import { statusLabel, subsidySources } from "@/data/subsidies";
+import { statusLabel, statusOn, subsidySources } from "@/data/subsidies";
 import { Badge } from "@/components/ui/Badge";
 import { TableScroll } from "@/components/ui/TableScroll";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { Phrase } from "@/components/ui/Phrase";
+
+function StatusBadge({ subsidy }: { subsidy: Subsidy }) {
+  const status = statusOn(subsidy);
+  return (
+    <Badge tone={status === "open" ? "open" : status === "upcoming" ? "accent" : "closed"} className="whitespace-nowrap">
+      {statusLabel[status]}
+    </Badge>
+  );
+}
 
 /**
  * 制度内のメニューを表にする。角丸の白パネル、見出し行は緑、対象機器の列はクリーム。
@@ -48,7 +57,7 @@ export function SubsidyTable({
                 <td className="px-3 py-3">{m.maxAmount}</td>
                 <td className="px-3 py-3">{m.preApplicationRequired ? "必要" : "不要"}</td>
                 <td className="px-3 py-3">
-                  <Badge tone={m.status === "open" ? "open" : "closed"} className="whitespace-nowrap">{statusLabel[m.status]}</Badge>
+                  <StatusBadge subsidy={m} />
                 </td>
               </tr>
             ))}

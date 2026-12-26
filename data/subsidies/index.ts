@@ -1,7 +1,7 @@
 import { katsushikaProgram } from "./katsushika";
 import { tokyoSolarProgram, tokyoBatteryProgram } from "./tokyo";
-import { nationalPrograms } from "./national";
-import type { Subsidy, SubsidyArea, SubsidyProgram, Equipment } from "./types";
+import { nationalPrograms, NATIONAL_NEXT_ID, NATIONAL_NEXT_RATE } from "./national";
+import type { Subsidy, SubsidyArea, SubsidyProgram, SubsidyStatus, Equipment } from "./types";
 
 export type {
   Subsidy,
@@ -86,6 +86,26 @@ export const statusLabel: Record<Subsidy["status"], string> = {
   unknown: "要確認",
 };
 
+/** 日本時間の今日（YYYY-MM-DD） */
+export function todayJst(now = new Date()): string {
+  return new Date(now.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
+}
+
+/**
+ * その日に、画面に出す受付状況。国の制度は、申込の最終の期限（applicationEnd）の翌日から「受付終了」にする
+ * （年度末・年末で終わる制度が、データを直すまで「受付中」のまま残らないように。2026-12-26）。
+ * 葛飾区・東京都の制度は、期限のあとも次の年度の案内と一緒に確かめて直すので、データの status のまま出す（lib/freshness.ts が合図を出す）。
+ */
+export function statusOn(s: Pick<Subsidy, "area" | "status" | "applicationEnd">, today = todayJst()): SubsidyStatus {
+  if (s.area === "national" && s.status === "open" && s.applicationEnd !== null && today > s.applicationEnd) return "closed";
+  return s.status;
+}
+
+/** 国の次の年度の制度（予算案の段階。公募前） */
+export const nationalNextProgram: SubsidyProgram = nationalPrograms.find((p) => p.id === NATIONAL_NEXT_ID)!;
+/** 国の、いまの年度の制度（2026年度） */
+export const nationalCurrentPrograms: SubsidyProgram[] = nationalPrograms.filter((p) => p.id !== NATIONAL_NEXT_ID);
+
 export const equipmentLabel: Record<Equipment, string> = {
   solar: "太陽光発電",
   battery: "蓄電池",
@@ -96,4 +116,4 @@ export const equipmentLabel: Record<Equipment, string> = {
   other: "その他",
 };
 
-export { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, nationalPrograms };
+export { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, nationalPrograms, NATIONAL_NEXT_RATE };

@@ -142,6 +142,11 @@ scripts/             generate-blog-post.ts / blog-audit.ts / blog-selftest.ts / 
 7. 上限額・単価が変わったら `lib/chat/guard.ts` の `ALLOWED_CAPS` / `ALLOWED_UNIT` も更新
 8. `npm run facts:audit` / `npm run blog:audit` / `npm run chat:selftest` を回して、既存のページ・記事・チャットに影響が無いかを確かめる
 
+国の制度（`data/subsidies/national.ts`）の決まり（2026-12-26 から）
+
+- 国の制度は、`status` が `open` でも、`applicationEnd` の翌日から画面に「受付終了」と出る（`data/subsidies/index.ts` の `statusOn`）。受付状況を出すときは `statusLabel[s.status]` ではなく `statusLabel[statusOn(s)]` を使う
+- 2027年度の家庭用蓄電池の補助（予算案・公募前）は `NATIONAL_NEXT_ID` の1件。`/subsidy/national` の「2027年度」の区画（`#next-2027`）・よくある質問（`subsidy-national-2027`）・用語集・蓄電池のページが、このデータを使う。国会で予算が成立したとき・公募の案内が出たときに、名前・補助率・上限額・期間・`status` を直し、文の中の「予算案」「予定」も直す
+
 ### 周辺の区（足立区・墨田区・江戸川区）の制度の更新
 
 1. 各区の公式ページ（とパンフレット）を開いて、金額・受付期間・条件を確かめる

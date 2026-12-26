@@ -3,7 +3,7 @@ import Link from "next/link";
 import { secondaryAreas, areaPageLabel } from "@/data/areas";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
-import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, nationalPrograms, allSubsidies, getSubsidy, statusLabel, KATSUSHIKA_SUBSIDY_LINK_LABEL, SUBSIDY_INFO_DATE } from "@/data/subsidies";
+import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, nationalCurrentPrograms, nationalNextProgram, allSubsidies, getSubsidy, statusLabel, statusOn, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL, NATIONAL_NEXT_RATE, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { combination } from "@/data/subsidies/combination";
 import { KATSUSHIKA_PRE_CONSULTATION_WEEKS } from "@/data/subsidies/katsushika-details";
 import { faqsByIds } from "@/data/faq";
@@ -21,6 +21,7 @@ import { LastUpdated } from "@/components/ui/LastUpdated";
 import { ChangeLog } from "@/components/subsidy/ChangeLog";
 import { changeLogFor } from "@/data/subsidies/changelog";
 import { SourceList } from "@/components/ui/SourceList";
+import { SourceNote } from "@/components/ui/SourceNote";
 import { Steps } from "@/components/ui/Steps";
 import { Callout } from "@/components/ui/Callout";
 import { ArrowIcon } from "@/components/ui/Button";
@@ -77,8 +78,10 @@ export default async function SubsidyIndexPage() {
     { name: "ホーム", href: "/" },
     { name: "補助金", href: PATH },
   ];
-  const nationalMenus = nationalPrograms.flatMap((p) => p.menus);
-  const nationalOpen = nationalMenus.filter((m) => m.status === "open").length;
+  const nationalMenus = nationalCurrentPrograms.flatMap((p) => p.menus);
+  const nationalOpen = nationalMenus.filter((m) => statusOn(m) === "open").length;
+  /** 国の2027年度の家庭用蓄電池の補助（予算案の段階） */
+  const next = nationalNextProgram.menus[0];
 
   const layers = [
     {
@@ -101,7 +104,7 @@ export default async function SubsidyIndexPage() {
       href: "/subsidy/national",
       label: "国",
       title: "DR補助金・CEV補助金・みらいエコ住宅",
-      body: "家庭用蓄電池とV2Hの補助金は、受付を終了しています。次回の公募と、住宅省エネ事業の扱いを整理しました。",
+      body: `家庭用蓄電池とV2Hの2026年度の補助金は、受付を終了しています。2027年度は、家庭用蓄電池の補助（補助率${NATIONAL_NEXT_RATE}の予定）が、国の予算案に入っています。`,
       status: nationalOpen > 0 ? "一部受付中" : "受付終了・要確認",
       open: false,
     },
@@ -137,6 +140,11 @@ export default async function SubsidyIndexPage() {
       q: "太陽光・蓄電池が付いた建売住宅を買う",
       a: "葛飾区の助成は、建物の引き渡しの4週間前までに事前協議の申し込みが必要です。",
       links: [{ href: "/blog/katsushika-subsidy-new-build-with-solar", label: "太陽光付きの建売住宅と、区の助成" }],
+    },
+    {
+      q: "国の2027年度の補助を待つか、迷っている",
+      a: "国の2027年度の予算案に、家庭用蓄電池の補助が入りました。国会での予算の成立が前提で、受付の開始日は発表されていません。契約・発注・支払いは、交付決定の前にはできません。",
+      links: [{ href: "/subsidy/national#next-2027", label: "いま進めるか、発表を待つか" }],
     },
     {
       q: "電気自動車があり、V2Hを付ける",
@@ -327,6 +335,14 @@ export default async function SubsidyIndexPage() {
             <div className="mt-6">
               <SubsidyTable menus={[...katsushikaProgram.menus, ...tokyoSolarProgram.menus, ...tokyoBatteryProgram.menus, ...nationalMenus]} showArea />
             </div>
+            <p className="mt-6 max-w-3xl text-base leading-[1.9] text-ink-2">
+              2027年度は、国の予算案に、家庭用蓄電池の補助（補助率{NATIONAL_NEXT_RATE}の予定）が入っています。この表には入れていません。内容と注意点は
+              <Link href="/subsidy/national#next-2027" className="mx-1 inline-block py-1 font-bold text-navy-600 underline underline-offset-4">
+                国の補助制度のページ
+              </Link>
+              にまとめています。
+            </p>
+            <SourceNote sources={subsidySources([next])} className="mt-1" />
           </section>
 
           {/* ───────── 周辺の区（区ごとに制度が違う） */}

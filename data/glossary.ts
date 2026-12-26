@@ -37,6 +37,7 @@ const ks = getSubsidy("katsushika-solar")!;
 const kb = getSubsidy("katsushika-battery")!;
 const addon = getSubsidy("katsushika-solar-battery-addon")!;
 const dr = getSubsidy("national-dr-battery")!;
+const drNext = getSubsidy("national-dr-resource-battery-2027")!;
 const [fitEarly, fitLate] = fit.residential.steps;
 
 export const glossary: GlossaryTerm[] = [
@@ -127,7 +128,7 @@ export const glossary: GlossaryTerm[] = [
     term: "DR補助金",
     reading: "でぃーあーるほじょきん",
     group: "subsidy",
-    definition: `家庭用の蓄電システムを対象にした、国の補助金です。正式な名前は「${dr.programName}」です。令和7年度補正の事業は、${dr.amount}（${dr.maxAmount}）で、2026年5月29日に公募を終了しています。`,
+    definition: `家庭用の蓄電システムを対象にした、国の補助金です。正式な名前は「${dr.programName}」です。令和7年度補正の事業は、${dr.amount}（${dr.maxAmount}）で、2026年5月29日に公募を終了しています。2027年度は、別の事業「${drNext.programName}」が、${drNext.amount}で国の予算案に入っています。`,
     link: { href: "/subsidy/national", label: "国の補助制度" },
   },
   // ───────── 売電・電気代

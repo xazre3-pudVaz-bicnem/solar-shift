@@ -8,12 +8,14 @@
 
 import { siteConfig } from "../lib/site";
 import { formatDateJa } from "../lib/seo";
-import { KATSUSHIKA_SUBSIDY_LINK_LABEL, getSubsidy } from "./subsidies";
+import { KATSUSHIKA_SUBSIDY_LINK_LABEL, NATIONAL_NEXT_RATE, getSubsidy, nationalNextProgram, nationalPrograms } from "./subsidies";
 import { katsushikaNextFiscalYear } from "./subsidies/katsushika-details";
 import { SUBSIDY_INFO_DATE } from "./subsidies";
 
 /** 補助金・制度の情報の基準日（公式情報を確かめた日）。答えの中の「◯時点」に使う */
 const INFO_DATE = formatDateJa(SUBSIDY_INFO_DATE);
+/** 国の制度を確かめた日 */
+const NATIONAL_DATE = formatDateJa(nationalPrograms[0].lastVerified);
 /** 葛飾区の申込期間（データから。「2026年4月1日〜2027年3月31日（必着）」） */
 const KATSUSHIKA_PERIOD = getSubsidy("katsushika-solar")?.applicationPeriod ?? "";
 
@@ -136,8 +138,17 @@ export const faqs: FaqItem[] = [
     category: "subsidy",
     scope: "general",
     q: "国の補助金は使えますか？",
-    a: `家庭用蓄電池向けの国の「DR家庭用蓄電池事業（令和7年度補正）」は2026年5月29日に予算到達で公募終了、V2H向けのCEV補助金も2026年8月27日に受付終了しています（${INFO_DATE}時点）。次回公募は未確定です。国の制度は年度途中で状況が変わるため、最新の公募状況は公式サイトでご確認ください。`,
+    a: `家庭用蓄電池向けの国の「DR家庭用蓄電池事業（令和7年度補正）」は2026年5月29日に予算到達で公募終了、V2H向けのCEV補助金も2026年8月27日に受付終了しています（${NATIONAL_DATE}時点）。2027年度は、家庭用蓄電池の補助（補助率${NATIONAL_NEXT_RATE}の予定）が国の予算案に入っていて、国会での予算の成立が前提です。V2Hの次の公募は、案内が出ていません。国の制度は年度途中で状況が変わるため、最新の公募状況は公式サイトでご確認ください。`,
     link: { href: "/subsidy/national", label: "国の補助制度を見る" },
+  },
+  {
+    // 予算案の段階。予算が成立したとき・公募の案内が出たときに、data/subsidies/national.ts と一緒に直す
+    id: "subsidy-national-2027",
+    category: "subsidy",
+    scope: "general",
+    q: "2027年度は、家庭用蓄電池に国の補助金がありますか？",
+    a: `予定されています。2026年12月25日に閣議決定された2027年度（令和9年度）の国の予算案に、「${nationalNextProgram.programName}」が入りました。補助率は${NATIONAL_NEXT_RATE}の予定です。国会で予算が成立することが前提で、内容は変わることがあります。上限額・対象の機器・受付の開始日は、発表されていません（${NATIONAL_DATE}時点）。蓄電池の契約・発注・支払いは、交付決定の前にはできないとされています。この補助を使いたい場合は、先に契約をせずに、公募の案内を待つことになります。`,
+    link: { href: "/subsidy/national#next-2027", label: "2027年度の国の蓄電池の補助を見る" },
   },
   {
     id: "simulation-tokyo-other",

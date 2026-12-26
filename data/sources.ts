@@ -84,6 +84,10 @@ export const sources = {
   // ───────── 国
   miraiEcoNewHouse: src("mirai-eco-new-house", "national", "みらいエコ住宅2026事業【公式】対象要件の詳細【注文住宅の新築】", "https://mirai-eco2026.mlit.go.jp/new-house/", "2026-12-18"),
   miraiEcoNewHouseApplication: src("mirai-eco-new-house-application", "national", "みらいエコ住宅2026事業【公式】申請手続きの詳細【注文住宅の新築】", "https://mirai-eco2026.mlit.go.jp/new-house/application.html", "2026-12-18"),
+  // 2027年度（令和9年度）の予算案（2026-12-25 閣議決定）。予算が成立して公募の案内が出たら、公式ページに差し替える
+  mlitReformSupport2027: src("mlit-reform-support-2027", "national", "国土交通省・経済産業省・環境省「住宅省エネキャンペーンにおける3省連携（リフォーム）」（2026年12月25日・別添4）", "https://www.mlit.go.jp/report/press/content/002052431.pdf", "2026-12-26"),
+  mlitPress2027: src("mlit-press-2027", "national", "国土交通省 報道発表（2026年12月25日・2027年度の住宅の省エネ化の支援）", "https://www.mlit.go.jp/report/press/house04_hh_001386.html", "2026-12-26"),
+  enechoWaterHeater2027: src("enecho-water-heater-2027", "national", "資源エネルギー庁「高効率給湯器導入促進による家庭部門の省エネルギー推進事業費補助金」（2026年12月25日・別添6）", "https://www.mlit.go.jp/report/press/content/002052611.pdf", "2026-12-26"),
   metiSurcharge2026: src("meti-surcharge-2026", "national", "経済産業省「再生可能エネルギーのFIT制度・FIP制度における2026年度以降の買取価格等と2026年度の賦課金単価を設定します」（2026年3月19日）", "https://www.meti.go.jp/press/2025/03/20260319004/20260319004.html", "2026-11-04"),
   enechoSurcharge: src("enecho-surcharge", "national", "資源エネルギー庁「なっとく！再生可能エネルギー 制度の概要（再生可能エネルギー発電促進賦課金とは）」", "https://www.enecho.meti.go.jp/category/saving_and_new/saiene/kaitori/surcharge.html", "2026-10-05"),
   enechoBillBreakdown: src("enecho-bill-breakdown", "national", "資源エネルギー庁「月々の電気料金の内訳」", "https://www.enecho.meti.go.jp/category/electricity_and_gas/electric/fee/stracture/spec.html", "2026-10-05"),

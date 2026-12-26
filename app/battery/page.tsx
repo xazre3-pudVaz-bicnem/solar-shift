@@ -2,7 +2,7 @@ import { combination } from "@/data/subsidies/combination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
-import { subsidiesByEquipment, getSubsidy, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL, SUBSIDY_INFO_DATE } from "@/data/subsidies";
+import { subsidiesByEquipment, getSubsidy, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL, NATIONAL_NEXT_RATE, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { siteConfig } from "@/lib/site";
 import { faqsByIds } from "@/data/faq";
 import { simulate } from "@/lib/subsidy-calc";
@@ -188,7 +188,15 @@ export default function BatteryPage() {
         },
       ]}
       subsidies={subsidies}
-      subsidyNote={<p>国のDR家庭用蓄電池事業は2026年5月29日に受付終了しています（受付状況は変わるため公式サイトで要確認）。</p>}
+      subsidyNote={
+        <p>
+          国のDR家庭用蓄電池事業は2026年5月29日に受付終了しています（受付状況は変わるため公式サイトで要確認）。2027年度は、補助率{NATIONAL_NEXT_RATE}の事業が国の予算案に入っています。契約・発注は交付決定の後になるため、
+          <Link href="/subsidy/national#next-2027" className="font-bold text-navy-600 underline underline-offset-4">
+            いま進めるか、発表を待つか
+          </Link>
+          を、契約の前に確かめてください。
+        </p>
+      }
       faq={faqsByIds(["battery-capacity", "battery-set", "cost-battery", "subsidy-tokyo-battery-sii"])}
       related={[
         { href: "/solar-battery", label: "太陽光＋蓄電池", description: "同時導入の利点と併設加算" },

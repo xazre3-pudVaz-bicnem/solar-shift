@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { getGuide } from "@/data/guides";
-import { getSubsidy, subsidySources } from "@/data/subsidies";
+import { getSubsidy, nationalNextProgram, NATIONAL_NEXT_RATE, subsidySources } from "@/data/subsidies";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { CostQuoteCta } from "@/components/sections/CostQuoteCta";
@@ -104,7 +104,7 @@ export default function Page() {
               </ProseTable>
               <SourceNote sources={subsidySources([kBattery, kAddon, tBattery])} className="mt-2" />
               <p>東京都の助成は容量に応じた金額で、DR（デマンドレスポンス）実証に参加すると加算や上限の扱いが変わります。また、2026年10月1日以降に事前申込をする場合、助成対象はSIIが登録している機器に限られます。検討中の機種が登録済みかどうかは、見積もりの段階で確認が必要です。</p>
-              <p>国の制度は状況が変わりやすく、{nDr.programName}（令和7年度補正）は2026年5月29日に予算到達で公募終了しています。葛飾区の助成は国や都の制度と併用できますが、補助金の合計は助成対象経費が上限です。想定額は<Link href="/simulation">補助金シミュレーター</Link>で、都の制度の詳細は<Link href="/subsidy/tokyo">東京都の補助金ページ</Link>でご確認ください。</p>
+              <p>国の制度は状況が変わりやすく、{nDr.programName}（令和7年度補正）は2026年5月29日に予算到達で公募終了しています。2027年度は、補助率{NATIONAL_NEXT_RATE}の別の事業が国の予算案に入っていて、契約・発注・支払いは交付決定の後とされています（<Link href="/subsidy/national#next-2027">国の2027年度の蓄電池の補助</Link>）。葛飾区の助成は国や都の制度と併用できますが、補助金の合計は助成対象経費が上限です。想定額は<Link href="/simulation">補助金シミュレーター</Link>で、都の制度の詳細は<Link href="/subsidy/tokyo">東京都の補助金ページ</Link>でご確認ください。</p>
             </>
           ),
         },
@@ -154,6 +154,7 @@ export default function Page() {
         { name: kBattery.sourceName, url: kBattery.sourceUrl, verifiedAt: kBattery.lastVerified },
         { name: tBattery.sourceName, url: tBattery.sourceUrl, verifiedAt: tBattery.lastVerified },
         { name: nDr.sourceName, url: nDr.sourceUrl, verifiedAt: nDr.lastVerified },
+        { name: nationalNextProgram.sourceName, url: nationalNextProgram.sourceUrl, verifiedAt: nationalNextProgram.lastVerified },
       ]}
       relatedCategories={["battery", "tokyo-subsidy"]}
       withSubsidyDisclaimer

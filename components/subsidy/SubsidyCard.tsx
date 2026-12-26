@@ -1,5 +1,5 @@
 import type { Subsidy } from "@/data/subsidies";
-import { statusLabel } from "@/data/subsidies";
+import { statusLabel, statusOn } from "@/data/subsidies";
 import { Badge } from "@/components/ui/Badge";
 import { formatDateJa } from "@/lib/seo";
 import { Phrase } from "@/components/ui/Phrase";
@@ -13,6 +13,8 @@ import { Phrase } from "@/components/ui/Phrase";
  */
 export function SubsidyCard({ subsidy, id, collapsible = false }: { subsidy: Subsidy; id?: string; collapsible?: boolean }) {
   const s = subsidy;
+  const status = statusOn(s);
+  const tone = status === "open" ? "open" : status === "upcoming" ? "accent" : "closed";
   const body = (
     <dl className="divide-y divide-line px-5">
       <Row term="助成額">
@@ -77,7 +79,7 @@ export function SubsidyCard({ subsidy, id, collapsible = false }: { subsidy: Sub
               {s.maxAmount && s.maxAmount !== s.amount.replace("一律", "") && <span className="ml-2">{s.maxAmount}</span>}
             </span>
           </span>
-          <Badge tone={s.status === "open" ? "open" : "closed"}>{statusLabel[s.status]}</Badge>
+          <Badge tone={tone}>{statusLabel[status]}</Badge>
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-navy-900 transition-transform duration-200 group-open:rotate-180" aria-hidden="true">
             <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none">
               <path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -96,7 +98,7 @@ export function SubsidyCard({ subsidy, id, collapsible = false }: { subsidy: Sub
           <p className="text-[12px] font-bold text-ink-3"><Phrase>{s.areaLabel}／{s.programName}／{s.fiscalYear}</Phrase></p>
           <h3 className="mt-1 text-[18px] font-bold text-navy-900"><Phrase>{s.name}</Phrase></h3>
         </div>
-        <Badge tone={s.status === "open" ? "open" : "closed"}>{statusLabel[s.status]}</Badge>
+        <Badge tone={tone}>{statusLabel[status]}</Badge>
       </header>
       {body}
     </article>

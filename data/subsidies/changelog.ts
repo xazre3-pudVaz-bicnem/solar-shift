@@ -24,6 +24,20 @@ export interface ChangeLogEntry {
 
 export const subsidyChangeLog: ChangeLogEntry[] = [
   {
+    date: "2026-12-26",
+    area: "national",
+    kind: "掲載の更新",
+    text: "国：2027年度（令和9年度）の家庭用蓄電池の補助（予算案・補助率1/4）を追加。DR家庭用蓄電池事業とCEV補助金（V2H）の公募が終わったままであること、みらいエコ住宅2026事業のリフォームの蓄電池の補助額と申請の期限を、公式ページで確かめ直した",
+    source: { name: sources.mlitReformSupport2027.name, url: sources.mlitReformSupport2027.url },
+  },
+  {
+    date: "2026-12-25",
+    area: "national",
+    kind: "制度の変更",
+    text: "国：2027年度（令和9年度）の予算案が閣議決定され、家庭用蓄電池の導入を支援する「DRに対応したリソース導入拡大支援事業（仮）」が、補助率1/4で示された。国会での予算の成立が前提",
+    source: { name: sources.mlitPress2027.name, url: sources.mlitPress2027.url },
+  },
+  {
     date: "2026-12-18",
     area: "katsushika",
     kind: "掲載の更新",

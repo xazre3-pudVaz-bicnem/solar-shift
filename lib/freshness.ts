@@ -8,7 +8,7 @@
  * 「確かめた日」と「内容を直した日」は別もの。確かめただけなら、ページの更新日（lib/routes.ts の updatedAt）は進めない。
  * Node のスクリプト（tsx）からも読むので、"@/…" の別名や fs は使わない。
  */
-import { allSubsidies } from "../data/subsidies";
+import { allSubsidies, todayJst } from "../data/subsidies";
 import { zehPrograms } from "../data/subsidies/zeh";
 import { fit } from "../data/fit";
 import { surcharge } from "../data/surcharge";
@@ -44,10 +44,7 @@ export interface FreshnessIssue {
   limit: number;
 }
 
-/** 日本時間の今日（YYYY-MM-DD） */
-export function todayJst(now = new Date()): string {
-  return new Date(now.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
-}
+export { todayJst };
 
 function daysBetween(from: string, to: string): number {
   return Math.floor((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);

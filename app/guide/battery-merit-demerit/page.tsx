@@ -3,7 +3,7 @@ import Link from "next/link";
 import { buildMetadata } from "@/lib/seo";
 import { getGuide } from "@/data/guides";
 import { sources as verified } from "@/data/sources";
-import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL } from "@/data/subsidies";
+import { getSubsidy, KATSUSHIKA_SUBSIDY_LINK_LABEL, NATIONAL_NEXT_RATE } from "@/data/subsidies";
 import { fit } from "@/data/fit";
 import { surcharge, surchargeYen } from "@/data/surcharge";
 import { solarAssumptions as A } from "@/data/solar-assumptions";
@@ -235,7 +235,7 @@ export default function Page() {
         },
         {
           q: "蓄電池の補助金は、どこから出ますか？",
-          a: `葛飾区（${kb.amount}・${kb.maxAmount}）と東京都（${tb.amount.split("（")[0]}）の制度があり、併用できます。どちらもSIIに登録された機器が対象です。国のDR家庭用蓄電池事業（令和7年度補正）は、2026年5月29日に予算に達して公募を終えています。`,
+          a: `葛飾区（${kb.amount}・${kb.maxAmount}）と東京都（${tb.amount.split("（")[0]}）の制度があり、併用できます。どちらもSIIに登録された機器が対象です。国のDR家庭用蓄電池事業（令和7年度補正）は、2026年5月29日に予算に達して公募を終えています。2027年度は、補助率${NATIONAL_NEXT_RATE}の別の事業が国の予算案に入っていますが、国会での予算の成立が前提です。`,
         },
         {
           q: "停電のとき、家じゅうの電気が使えますか？",
@@ -250,7 +250,8 @@ export default function Page() {
         verified.siiBatteryRegistration,
         verified.katsushikaBatteryHandbook,
         { name: tb.sourceName, url: tb.sourceUrl, verifiedAt: tb.lastVerified },
-        { name: "SII「令和7年度補正 DR家庭用蓄電池事業」", url: "https://dr-battery.sii.or.jp/r7h/about/", verifiedAt: "2026-10-01" },
+        { name: "SII「令和7年度補正 DR家庭用蓄電池事業」", url: "https://dr-battery.sii.or.jp/r7h/about/", verifiedAt: "2026-12-26" },
+        verified.mlitReformSupport2027,
       ]}
       relatedCategories={["battery", "blackout"]}
       withSubsidyDisclaimer

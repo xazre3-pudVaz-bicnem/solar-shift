@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
-import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, KATSUSHIKA_SUBSIDY_LINK_LABEL, SUBSIDY_INFO_DATE } from "@/data/subsidies";
+import { katsushikaProgram, tokyoSolarProgram, tokyoBatteryProgram, KATSUSHIKA_SUBSIDY_LINK_LABEL, SUBSIDY_INFO_DATE, todayJst } from "@/data/subsidies";
 import { KATSUSHIKA_PRE_CONSULTATION_WEEKS, KATSUSHIKA_REPLY_WEEKS, KATSUSHIKA_REPORT_DEADLINE } from "@/data/subsidies/katsushika-details";
 import { faqsByIds } from "@/data/faq";
 import { Container } from "@/components/ui/Container";
@@ -63,6 +63,7 @@ export default async function SimulationPage() {
       <Container className="py-10 sm:py-14">
         <SubsidyCalculator
           infoDate={SUBSIDY_INFO_DATE}
+          today={todayJst()}
           timing={{
             fiscalYear: katsushikaProgram.fiscalYear.split("（")[0],
             preConsultationWeeks: KATSUSHIKA_PRE_CONSULTATION_WEEKS,

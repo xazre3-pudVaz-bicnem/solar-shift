@@ -7,6 +7,7 @@ import { sources as verified } from "@/data/sources";
 import { GuideArticle } from "@/components/sections/GuideArticle";
 import { PartnerBeforeAfter } from "@/components/works/PartnerWorks";
 import { Phrase } from "@/components/ui/Phrase";
+import { SourceNote } from "@/components/ui/SourceNote";
 
 const entry = getGuide("all-electric")!;
 
@@ -71,6 +72,10 @@ export default function Page() {
                 </a>
                 で案内しています。
               </p>
+              <p>
+                2027年度の国の予算案（2026年12月25日に閣議決定）では、エコキュートの補助の要件に、インターネットに接続でき、昼間の余った再生可能エネルギーの電気を活用できる機種であること、または「おひさまエコキュート」であることが入っています。国会での予算の成立が前提で、内容は変わることがあります。エコキュートを取り替えるなら、太陽光の電気で沸かせる機種かどうかを、先に確かめておきます。
+              </p>
+              <SourceNote sources={[verified.enechoWaterHeater2027]} className="mt-2" />
               <p>注意点は、昼間に沸かした湯を夜まで保つ間に放熱で温度が下がること、天気が悪い日は余剰が足りずに買った電気で沸かすことです。天気連動で自動的に切り替える機能のある機種なら、この点を補えます。</p>
             </>
           ),
@@ -177,6 +182,7 @@ export default function Page() {
         { name: tBattery.sourceName, url: tBattery.sourceUrl, verifiedAt: tBattery.lastVerified },
         verified.metiProcurementOpinion,
         verified.enechoSurcharge,
+        verified.enechoWaterHeater2027,
       ]}
       relatedCategories={["energy-saving", "electricity-bill"]}
       withSubsidyDisclaimer

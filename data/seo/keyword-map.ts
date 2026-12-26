@@ -104,9 +104,9 @@ export const SEO_MAP: SeoEntry[] = [
   {
     path: "/subsidy/national",
     primary: "国 蓄電池 補助金",
-    secondary: ["DR補助金 家庭用蓄電池", "CEV補助金 V2H", "みらいエコ住宅 蓄電池"],
-    intent: "国の補助金がいま使えるのかを知りたい",
-    role: "国の制度の受付状況の正本",
+    secondary: ["DR補助金 家庭用蓄電池", "CEV補助金 V2H", "みらいエコ住宅 蓄電池", "蓄電池 補助金 2027 国", "DR補助金 2027"],
+    intent: "国の補助金がいま使えるのか、次の年度にあるのかを知りたい",
+    role: "国の制度の受付状況の正本。2027年度の家庭用蓄電池の補助（予算案）も、このページの #next-2027 で受ける",
     must: ["国", "補助"],
     priority: "P1",
     pillar: "/subsidy/katsushika",

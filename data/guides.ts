@@ -68,7 +68,7 @@ export const guides: GuideEntry[] = [
     intent: "蓄電池 費用",
     related: ["/subsidy/tokyo", "/battery", "/simulation", "/subsidy/katsushika"],
     publishedAt: "2026-10-01",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-26",
   },
   {
     slug: "battery-how-to-choose",
@@ -123,7 +123,7 @@ export const guides: GuideEntry[] = [
     intent: "オール電化 蓄電池 必要",
     related: ["/solar-battery", "/hems"],
     publishedAt: "2026-10-01",
-    updatedAt: "2026-12-14",
+    updatedAt: "2026-12-26",
   },
   {
     slug: "roof-conditions",
@@ -223,7 +223,7 @@ export const guides: GuideEntry[] = [
     intent: "蓄電池 メリット デメリット いらない 後悔",
     related: ["/guide/battery-how-to-choose", "/guide/battery-cost", "/guide/blackout", "/guide/renewable-energy-surcharge", "/battery", "/subsidy/katsushika"],
     publishedAt: "2026-10-06",
-    updatedAt: "2026-10-06",
+    updatedAt: "2026-12-26",
   },
 ];
 

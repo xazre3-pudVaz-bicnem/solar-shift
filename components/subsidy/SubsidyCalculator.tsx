@@ -8,7 +8,7 @@ import { track } from "@/lib/analytics";
 import { useResultSeen } from "@/lib/use-result-seen";
 import { simulationContactHref as contactHref } from "@/lib/simulation-handoff";
 import { buttonClass, ArrowIcon } from "@/components/ui/button-class";
-import { statusLabel } from "@/data/subsidies";
+import { statusLabel, statusOn } from "@/data/subsidies";
 import { images } from "@/data/images";
 import { formatDateJa } from "@/lib/seo";
 import { SubsidyBars } from "@/components/subsidy/SubsidyBars";
@@ -42,7 +42,8 @@ function equipmentOf(i: SimulationInput): string {
   return parts.length > 0 ? parts.join("+") : "none";
 }
 
-export function SubsidyCalculator({ infoDate, timing }: { infoDate: string; timing: TimingRules }) {
+/** today … 国の制度の受付状況を決める日。サーバーで描いた日を渡す（端末の時計で決めると、サーバーの HTML と食い違う） */
+export function SubsidyCalculator({ infoDate, today, timing }: { infoDate: string; today: string; timing: TimingRules }) {
   const [input, setInput] = useState<SimulationInput>(DEFAULT);
   const [batteryCost, setBatteryCost] = useState<string>("");
   const [v2hCost, setV2hCost] = useState<string>("");
@@ -313,7 +314,7 @@ export function SubsidyCalculator({ infoDate, timing }: { infoDate: string; timi
             の制度（参考・自動計算の対象外）
           </h2>
           <ul className="divide-y divide-line rounded-2xl bg-white px-4 text-[14px] shadow-card">
-            {result.reference.map((s) => (
+            {result.reference.map((s) => ({ s, status: statusOn(s, today) })).map(({ s, status }) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <span>
                   <span className="block text-[12px] text-ink-3">{s.programName}</span>
@@ -322,12 +323,12 @@ export function SubsidyCalculator({ infoDate, timing }: { infoDate: string; timi
                     {s.amount}／{s.maxAmount}
                   </span>
                 </span>
-                <span className={`rounded-full px-3 py-[2px] text-[12px] font-bold ${s.status === "open" ? "bg-green-600 text-white" : "bg-paper-3 text-ink-3"}`}>{statusLabel[s.status]}</span>
+                <span className={`rounded-full px-3 py-[2px] text-[12px] font-bold ${status === "open" ? "bg-green-600 text-white" : "bg-paper-3 text-ink-3"}`}>{statusLabel[status]}</span>
               </li>
             ))}
           </ul>
           <p className="text-[13px] text-ink-3">
-            国の制度は公募状況が変わりやすく、受付終了中のものもあります。詳細は
+            国の制度は公募状況が変わりやすく、受付が終わったものや、予算案の段階で公募前のものもあります。詳細は
             <Link href="/subsidy/national" className="mx-1 text-navy-600 underline underline-offset-4">
               国の補助制度ページ
             </Link>

@@ -2,7 +2,7 @@ import { handlingManufacturers } from "@/data/manufacturers";
 import { publishedWorks, workArea } from "@/data/works";
 import { SITE_URL, IS_PUBLIC, formatDateJa } from "@/lib/seo";
 import { siteConfig, addressWithPostal, contactEmail } from "@/lib/site";
-import { subsidyPrograms, statusLabel, SUBSIDY_INFO_DATE } from "@/data/subsidies";
+import { subsidyPrograms, statusLabel, statusOn, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { guides } from "@/data/guides";
 import { faqs } from "@/data/faq";
 import { fit } from "@/data/fit";
@@ -35,7 +35,7 @@ export async function GET() {
       const conditions = m.conditions.length > 0 ? `主な条件: ${m.conditions.join("／")}。` : "";
       const amount = m.amount.replace(/\n/g, "／");
       const cap = m.maxAmount && !amount.includes(m.maxAmount) ? `（${m.maxAmount}）` : "";
-      return `- ${m.name}: ${amount}${cap}。受付状況: ${statusLabel[m.status]}。${pre}${conditions}`;
+      return `- ${m.name}: ${amount}${cap}。受付状況: ${statusLabel[statusOn(m)]}。${pre}${conditions}`;
     }),
   ]);
 
@@ -76,7 +76,7 @@ export async function GET() {
     `## 主なページ`,
     `- [葛飾区の太陽光・蓄電池補助金](${url("/subsidy/katsushika")}): かつしかエコ助成金の金額・条件・事前協議・申請の流れ`,
     `- [東京都の太陽光・蓄電池補助金](${url("/subsidy/tokyo")}): クール・ネット東京の家庭向け助成の単価・上限・SII登録要件`,
-    `- [国の補助制度](${url("/subsidy/national")}): DR補助金・CEV補助金・みらいエコ住宅の受付状況`,
+    `- [国の補助制度](${url("/subsidy/national")}): DR補助金・CEV補助金・みらいエコ住宅の受付状況と、2027年度の予算案の家庭用蓄電池の補助（公募前）`,
     `- [補助金はどれが使える？](${url("/subsidy")}): 住まいと工事の条件から、葛飾区・東京都・国のどの制度が使えるかを振り分け`,
     `- [東京都の蓄電池・太陽光 補助金シミュレーション](${url("/simulation")}): 条件を選んで、東京都と葛飾区それぞれの想定助成額を試算（合算しない）`,
     `- [葛飾区の太陽光・蓄電池業者](${url("/area/katsushika")}): 区内の対応エリア、設置業者を選ぶときの確認点、相談の進め方、住宅事情と水害リスク`,

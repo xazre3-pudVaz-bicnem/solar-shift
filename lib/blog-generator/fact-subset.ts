@@ -107,11 +107,17 @@ export const FACT_GROUPS: readonly FactGroup[] = [
   },
   {
     id: "national-battery",
-    label: "国の DR 家庭用蓄電池事業・SII の蓄電システム登録基準",
-    headings: [/DR家庭用蓄電池事業/, /^SII の蓄電システム登録基準/],
+    label: "国の DR 家庭用蓄電池事業・2027年度の家庭用蓄電池の補助（予算案）・SII の蓄電システム登録基準",
+    headings: [/DR家庭用蓄電池事業/, /^国：2027年度の家庭用蓄電池の補助/, /^SII の蓄電システム登録基準/],
     categories: ["battery", "product-comparison"],
     links: ["/products", "/products/battery"],
     words: /SII|DR|登録基準|登録機器|ディマンドリスポンス|国の(補助|制度|助成)|併用/,
+  },
+  {
+    id: "national-ecocute-2027",
+    label: "国の2027年度の給湯器の補助（予算案）のうち、太陽光の電気に関係する要件",
+    headings: [/^国：2027年度の給湯器の補助/],
+    words: /エコキュート|給湯|お湯|昼間沸き上げ/,
   },
   {
     id: "mirai-eco-reform",
