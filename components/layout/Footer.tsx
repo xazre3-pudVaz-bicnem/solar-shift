@@ -16,7 +16,8 @@ export function Footer() {
   const email = contactEmail();
   const a = siteConfig.company.address;
   return (
-    <footer data-ga-location="footer" className="bg-navy-950 text-navy-100">
+    // 画面の外にあるあいだは組み立てを後回しにする（.cv-auto）。仮の高さは、幅ごとの実際の高さに合わせてある
+    <footer data-ga-location="footer" className="cv-auto bg-navy-950 text-navy-100 [contain-intrinsic-size:auto_2170px] md:[contain-intrinsic-size:auto_1370px] lg:[contain-intrinsic-size:auto_930px]">
       <div className="mx-auto max-w-[84rem] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_3fr]">
           <div>
