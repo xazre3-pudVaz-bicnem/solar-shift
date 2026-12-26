@@ -34,6 +34,8 @@ import { reveal } from "@/lib/reveal";
 import { routeUpdatedAt } from "@/lib/routes";
 import { siteConfig } from "@/lib/site";
 import { Phrase } from "@/components/ui/Phrase";
+import { STATUS_CHECKS, STATUS_CHECK_VERIFIED_AT, TRANSFER_PERIOD } from "@/data/tokyo-status-check";
+import { sources as verified } from "@/data/sources";
 
 const PATH = "/subsidy/tokyo";
 const S = tokyoSolarProgram;
@@ -203,6 +205,38 @@ export default async function TokyoSubsidyPage() {
           <div className="mt-6">
             <SubsidyProgramSection program={B} headingLevel="h3" />
           </div>
+        </section>
+
+        <section className="cv-block mt-16" aria-labelledby="status">
+          <h2 id="status" className="border-l-[8px] border-orange-500 pl-3 text-[24px] leading-[1.35] font-black text-navy-900"><Phrase>申請の状況を、自分で調べる</Phrase></h2>
+          <p className="mt-2 max-w-3xl text-base leading-[1.9] text-ink-2">
+            審査の状況は、クール・ネット東京の「誰でも確認画面」に、事前申込受付番号を入れると分かります。番号の問い合わせには答えていないので、申請を業者に任せた方は、業者に番号を聞いておきます。
+          </p>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+            {STATUS_CHECKS.map((c) => (
+              <li key={c.id} className="rounded-2xl border border-line bg-white px-5 py-4 shadow-card">
+                <a href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-base font-bold text-navy-600 underline underline-offset-4 hover:text-accent-text">
+                  <Phrase>{c.label}の誰でも確認画面（令和8年度）</Phrase>
+                </a>
+                <p className="text-[14px] leading-[1.8] text-ink-2">
+                  番号の例：{c.numberExample}
+                  <br />
+                  交付申請兼実績報告の受付から交付決定まで、{c.reviewPeriod}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 max-w-3xl text-[14px] leading-[1.8] text-ink-2">
+            期間は、書類に不備が無いときの目安です。太陽光の場合、交付決定の後、振込の完了までが{TRANSFER_PERIOD}です。業者に任せるときに確かめることは、
+            <Link href="/guide/contract-trouble" className="mx-1 font-bold text-navy-600 underline underline-offset-4">
+              補助金と契約のトラブルを防ぐ確認
+            </Link>
+            にまとめています。
+          </p>
+          <SourceNote
+            className="mt-2.5"
+            sources={[verified.tokyoSolarPage, verified.tokyoBatteryPage, verified.tokyoSolarHandbook].map((s) => ({ ...s, verifiedAt: STATUS_CHECK_VERIFIED_AT }))}
+          />
         </section>
 
         <section className="cv-block mt-16" aria-labelledby="with-katsushika">

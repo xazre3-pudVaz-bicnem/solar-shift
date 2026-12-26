@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import matter from "gray-matter";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { generateArticle, pickTopic, todayJst, selectableTopics, seasonDeferredTopics, DEFAULT_DRAFT_MODEL, DEFAULT_MODEL, DEFAULT_REVIEW_MODEL, type GenerateResult } from "@/lib/blog-generator/generate";
 import { auditAll, loadAuditPosts } from "@/lib/blog-generator/audit";
 import { BlobStore } from "@/lib/blog-generator/store";
@@ -12,6 +13,8 @@ import type { Topic } from "@/lib/blog-generator/topics";
 import { BLOB_TAG, isBlobConfigured, runPath, vercelBlobOps, type RunStatus } from "@/lib/blog-blob";
 import { MIN_POSTS_TO_INDEX_CATEGORY } from "@/lib/blog";
 import { SITE_URL, IS_PUBLIC } from "@/lib/seo";
+import { buildSitemap } from "@/lib/sitemap";
+import { warmPages } from "@/lib/warm-pages";
 
 /**
  * 毎日のブログの自動投稿（Vercel Cron：vercel.json の crons）。**2026-12-07 から本番**
@@ -39,7 +42,7 @@ import { SITE_URL, IS_PUBLIC } from "@/lib/seo";
  * Cron は転送を追わない・失敗しても再試行しない → 予備の回。
  * 関数の上限：チームは Pro（Fluid compute）＝ 800 秒。書く・読み直すのは 540 秒で切り上げる（generateArticle の deadlineAt）。
  * 毎回の結果は Vercel Blob の blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json に残す（公開しなかった日は原稿と理由も）。
- * ログは Vercel の Logs で "blog.daily" を検索。
+ * ログは Vercel の Logs で "blog.daily" を検索（描き直したページを先に開いた結果は "site.warm"）。
  * モデル（2026-12-09 から。定時の仕事に Opus を使わない）：最初の原稿 claude-haiku-5-5・落ちたあとの書き直し claude-sonnet-5-5・
  * 読み直し claude-sonnet-5-5・題材 claude-haiku-5-5（effort medium）。blog.daily.result／blog.topics.result の行に、
  * 役割（draft・rewrite・review・topics）ごとのモデル・使った量（input・output・cacheRead・cacheWrite）・費用（USD）を roles として出す。
@@ -95,6 +98,24 @@ function refreshSite() {
     revalidatePath(p, "layout");
     revalidatePath(p);
   }
+}
+
+/**
+ * 描き直したページを、応答を返したあとに1度ずつ開いておく（2026-12-26 から。その日に最初に開いた方を、描き直しで待たせない。lib/warm-pages.ts）。
+ * sitemap に載せているページを、優先度の高い順に。本番の実行だけ。結果はログの "site.warm"
+ */
+function warmSite(origin: string) {
+  if (process.env.VERCEL_ENV !== "production") return;
+  after(async () => {
+    try {
+      const entries = await buildSitemap();
+      const paths = [...entries].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0)).map((e) => new URL(e.url).pathname);
+      const r = await warmPages(origin, paths);
+      console.log(JSON.stringify({ evt: "site.warm", ...r }));
+    } catch (e) {
+      console.warn("[blog.daily] 描き直したページを先に開いておけませんでした", e);
+    }
+  });
 }
 
 /** 落ちた試行（記事は公開しない。原稿と理由を実行の記録にだけ残す） */
@@ -249,6 +270,7 @@ async function run(url: URL, slot: string, startedAt: number, logs: string[], in
         check = await verifyPublishedPage(publicOrigin(url), done.slug, done.title);
         if (!check.ok) {
           refreshSite();
+          warmSite(publicOrigin(url));
           console.error(JSON.stringify({ evt: "blog.verify", ...check }));
         }
       }
@@ -387,6 +409,7 @@ async function run(url: URL, slot: string, startedAt: number, logs: string[], in
       saved = true;
       log(`保存しました：${pathname}（題材${n}・試行 ${generated.attempts} 回）`);
       refreshSite();
+      warmSite(publicOrigin(url));
       warnIfFewTopics(left - 1);
 
       // IndexNow（本番の公開ドメインがあるときだけ）。GitHub Actions 版（デプロイのたびの indexnow.yml → scripts/indexnow.mjs）と同じ URL を送る：

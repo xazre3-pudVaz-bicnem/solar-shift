@@ -197,6 +197,13 @@ export default async function QuoteCheckPage() {
             </Link>
             をご覧ください。
           </p>
+          <p className="mt-3 text-base leading-[1.9] text-ink-2">
+            補助金の申請を業者に任せた方は、受付番号があれば、東京都の審査の状況を自分で調べられます。手順は
+            <Link href="/guide/contract-trouble" className="mx-1 font-bold text-navy-600 underline underline-offset-4">
+              補助金と契約のトラブルを防ぐ確認
+            </Link>
+            にまとめています。
+          </p>
         </section>
 
         <section className="cv-block mt-16 max-w-4xl" aria-labelledby="more-h">

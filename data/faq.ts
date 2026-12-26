@@ -134,6 +134,14 @@ export const faqs: FaqItem[] = [
     link: { href: "/subsidy/tokyo", label: "東京都の補助金を詳しく見る" },
   },
   {
+    id: "subsidy-tokyo-status",
+    category: "subsidy",
+    scope: "general",
+    q: "東京都の補助金が振り込まれません。申請の状況は、自分で調べられますか？",
+    a: "調べられます。クール・ネット東京の「誰でも確認画面」に事前申込受付番号を入れると、申請の状況が表示されます。クール・ネット東京は番号の問い合わせには答えていないので、申請を業者に任せた場合は、業者に番号を聞いてください。",
+    link: { href: "/guide/contract-trouble#status", label: "振り込まれないときに、確かめる順番" },
+  },
+  {
     id: "subsidy-national",
     category: "subsidy",
     scope: "general",

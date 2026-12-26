@@ -298,7 +298,7 @@ GitHub のアカウントの制限で Actions と Vercel への push の通知�
 - **サイトの表示**：一覧・記事・カテゴリ・sitemap.xml・RSS・llms.txt・トップ・固定ページの「関連する記事」は、content/blog と Blob の記事を合わせて出す（`lib/blog.ts` の `getAllPosts`）。同じ slug・同じ検索意図は content/blog を優先。Blob の記事の SNS 共有用の画像は `/blog` のもの（`/og/…` はビルドの時に作るため）。描き直す関数も content/blog を読むので、`next.config.ts` の `outputFileTracingIncludes` で全部の経路に同梱している
 - **関数の上限**：`maxDuration = 800`（Pro・Fluid compute）。書く・読み直すのは 540 秒で切り上げ、740 秒を過ぎたら記録を残して返す
 - **環境変数**（Vercel・Production。どれも設定済み）：`ANTHROPIC_API_KEY`・`CRON_SECRET`・`BLOB_READ_WRITE_TOKEN`。任意で `ANTHROPIC_DRAFT_MODEL` / `ANTHROPIC_MODEL` / `ANTHROPIC_REVIEW_MODEL` / `ANTHROPIC_TOPICS_MODEL`（2026-12-09 の時点で、どれも未設定＝既定のモデル。`vercel env ls production` で確かめた）
-- **結果**：毎回の結果は Vercel Blob の `blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json` に残る（結果は published / skipped / draft / failed。公開しなかった回は理由と、題材ごとの原稿（`failedAttempts`）、書ける題材の残りも）。Vercel のダッシュボード → Storage → このプロジェクトの Blob ストア → Browse で見られる（この PC からは、作業用の `blob-runs.mjs` でも読める）。ログは Vercel の Logs で `blog.daily` / `blog.topics` を検索。題材を足せずに題材が無いときと、キーの未設定は `failed`（応答も 500）。題材の残りが3本以下になると、記録とログ（`blog.topics.low`）に警告を残す（題材の回が働いていない合図）
+- **結果**：毎回の結果は Vercel Blob の `blog/runs/<日付>/<時刻>-<回>-<結果>[-<題材>].json` に残る（結果は published / skipped / draft / failed。公開しなかった回は理由と、題材ごとの原稿（`failedAttempts`）、書ける題材の残りも）。Vercel のダッシュボード → Storage → このプロジェクトの Blob ストア → Browse で見られる（この PC からは、作業用の `blob-runs.mjs` でも読める）。ログは Vercel の Logs で `blog.daily` / `blog.topics` を検索。公開したあと、描き直したページを一度ずつ開いた結果は `site.warm`（`lib/warm-pages.ts`。その日に最初に来た方を待たせないため）。題材を足せずに題材が無いときと、キーの未設定は `failed`（応答も 500）。題材の残りが3本以下になると、記録とログ（`blog.topics.low`）に警告を残す（題材の回が働いていない合図）
 
 #### 季節の守り（2026-12-07 第4回。`lib/blog-generator/season-guard.ts`）
 

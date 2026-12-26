@@ -125,6 +125,7 @@ const allFooterNav: NavGroup[] = [
       { href: "/guide/maintenance", label: "メンテナンス" },
       { href: "/guide/solar-safety", label: "火災・台風・水害のリスク" },
       { href: "/guide/zero-yen-solar", label: "0円ソーラーと購入の違い" },
+      { href: "/guide/contract-trouble", label: "補助金と契約のトラブル" },
       { href: "/guide/tokyo-solar-mandate", label: "東京都の設置義務化" },
       { href: "/guide/renewable-energy-surcharge", label: "再エネ賦課金" },
       { href: "/guide/solar-tax", label: "売電収入と税金" },

@@ -68,6 +68,7 @@ export const sources = {
 
   // 2026-12-02 に足した（ブログの題材の根拠。事実シートの同じ日の節）
   tokyoPaymentFaq: src("tokyo-payment-faq-2026", "tokyo", "クール・ネット東京「金融機関発行の証明書等に関するFAQ」", "https://tokyo-co2down.g.kuroco-img.app/files/user/files/subsidy/fam_solar/r8/faq_payment_v1_1-6.pdf", "2026-12-02"),
+  tokyoConsumerReport: src("tokyo-consumer-report-r7", "tokyo", "東京都「令和7年度消費生活相談概要」（2026年7月28日・資料編）", "https://www.metro.tokyo.lg.jp/documents/d/tosei/20260728_20_03", "2026-12-26"),
   tokyoV2hPage: src("tokyo-v2h-page", "tokyo", "クール・ネット東京「令和8年度 戸建住宅におけるV2H普及促進事業」", "https://www.tokyo-co2down.jp/subsidy/v2h-r8/", "2026-12-02"),
   tokyoV2hOutline: src("tokyo-v2h-outline", "tokyo", "東京都「戸建住宅におけるV2H普及促進事業実施要綱」", "https://tokyo-co2down.g.kuroco-img.app/files/user/files/subsidy/v2h-r7/01_v2h_jisshi_20250519.pdf", "2026-12-02"),
   tokyoV2hGrantRules: src("tokyo-v2h-grant-rules", "tokyo", "クール・ネット東京（東京都環境公社）「戸建住宅におけるV2H普及促進事業助成金交付要綱」（令和8年5月22日改正）", "https://tokyo-co2down.g.kuroco-img.app/files/user/files/subsidy/v2h-r8/r8v2h_kohu_20260520.pdf", "2026-12-02"),

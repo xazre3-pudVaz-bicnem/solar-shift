@@ -56,8 +56,14 @@ const GROUPS: { id: string; heading: string; lead: string; slugs: string[] }[] =
   {
     id: "solar",
     heading: "太陽光発電を検討する",
-    lead: "導入するかどうかを決めるための5本です。",
-    slugs: ["solar-merit-demerit", "solar-cost", "solar-payback", "roof-conditions", "zero-yen-solar"],
+    lead: "導入するかどうかを決めるための4本です。",
+    slugs: ["solar-merit-demerit", "solar-cost", "solar-payback", "roof-conditions"],
+  },
+  {
+    id: "contract",
+    heading: "契約の前に確かめる",
+    lead: "補助金の申請を業者に任せるときの確認と、初期費用0円の契約の中身です。",
+    slugs: ["contract-trouble", "zero-yen-solar"],
   },
   {
     id: "battery",

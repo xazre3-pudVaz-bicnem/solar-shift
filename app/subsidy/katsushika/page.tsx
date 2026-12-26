@@ -711,6 +711,7 @@ export default async function KatsushikaSubsidyPage() {
                 { href: "/subsidy/tokyo", label: "東京都の補助金", description: "区と併用できる都の助成の金額と条件" },
                 { href: "/guide/solar-payback", label: "何年で元が取れるか", description: "補助金を引いた実質の負担で試算" },
                 { href: "/guide/zero-yen-solar", label: "0円ソーラーと区の助成", description: "リース・レンタルは区の助成の対象外" },
+                { href: "/guide/contract-trouble", label: "申請を業者に任せるとき", description: "手元に置く書類と、振り込まれないときの確認" },
                 { href: "/guide/solar-tax", label: "補助金・売電収入と税金", description: "補助金を受けた年の申告の考え方" },
               ].map((l) => (
                 <li key={l.href}>

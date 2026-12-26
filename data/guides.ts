@@ -192,6 +192,17 @@ export const guides: GuideEntry[] = [
     updatedAt: "2026-10-05",
   },
   {
+    slug: "contract-trouble",
+    image: "peopleCoupleThink",
+    path: "/guide/contract-trouble",
+    title: "太陽光・蓄電池の補助金と契約のトラブル｜申請を業者に任せるときの確認",
+    description: "補助金が出ないのはどんなときか、申請を任せるときに手元に置くもの、振り込まれないときに自分で調べる順番を整理します。",
+    intent: "太陽光 補助金 トラブル",
+    related: ["/quote-check", "/subsidy/tokyo", "/subsidy/katsushika", "/guide/zero-yen-solar", "/guide/solar-cost"],
+    publishedAt: "2026-12-26",
+    updatedAt: "2026-12-26",
+  },
+  {
     slug: "renewable-energy-surcharge",
     image: "iconGHouseYenLeaf",
     path: "/guide/renewable-energy-surcharge",
