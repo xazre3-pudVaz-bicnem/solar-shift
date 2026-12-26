@@ -7,7 +7,7 @@ name: 外部リンクの点検（出典の公式ページ）
 
 on:
   schedule:
-    - cron: "40 0 * * 1" # 毎週月曜 9:40（日本時間）
+    - cron: "42 0 * * 1" # 毎週月曜 9:42（日本時間）
   workflow_dispatch:
 
 permissions:

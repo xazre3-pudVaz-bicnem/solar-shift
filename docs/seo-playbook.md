@@ -54,7 +54,7 @@
 
 URL は作り直さない。`/subsidy/katsushika`・`/subsidy/tokyo`・`/subsidy/national` を、新しい年度の柱として使い続ける。
 
-**気づき方**：`.github/workflows/subsidy-watch.yml`（`npm run subsidies:watch`）が週2回（月・木 9:50）、葛飾区と東京都の公式ページを読む。東京都の `/r9/` のページの公開、葛飾区の一覧への令和9年度の案内、金額の表記の変化、受付の終了、葛飾区のページの更新日の変化のどれかで失敗し、GitHub からメールが届く。届いたら下の手順で直す（直したら、`scripts/subsidy-watch.ts` の `EXPECTED_UPDATED` も新しい更新日にする）。
+**気づき方**：`.github/workflows/subsidy-watch.yml`（`npm run subsidies:watch`）が週2回（月・木 9:52）、葛飾区と東京都の公式ページを読む。東京都の `/r9/` のページの公開、葛飾区の一覧への令和9年度の案内、金額の表記の変化、受付の終了、葛飾区のページの更新日の変化のどれかで失敗し、GitHub からメールが届く。届いたら下の手順で直す（直したら、`scripts/subsidy-watch.ts` の `EXPECTED_UPDATED` も新しい更新日にする）。
 
 画面の「○月○日時点」は、すべて `data/subsidies` の `SUBSIDY_INFO_DATE`（葛飾区と東京都の制度の `lastVerified` のうち最も古い日）から出る。確認日を手で書いた値は置かない（2026-12-15 まで `lib/site.ts` の `subsidyInfoDate` があり、「11月4日時点」と「12月14日」が混ざっていた）。
 

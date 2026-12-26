@@ -41,8 +41,12 @@ jobs:
         env:
           VERCEL_ENV: production
 
+      # サイトマップの写し（scripts/sitemap-snapshot.ts）も、ビルドと同じ VERCEL_ENV で本番の URL を決める。
+      # ここに付け忘れると、サイトマップが空と判定されて、全ページが「載っていません」になる
       - name: SEO の監査
         run: npm run seo:audit
+        env:
+          VERCEL_ENV: production
 
       - name: 内部リンク
         run: npm run links:check

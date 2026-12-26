@@ -7,7 +7,7 @@ name: 補助金の公式ページの見張り（新年度・金額・受付終�
 
 on:
   schedule:
-    - cron: "50 0 * * 1,4" # 毎週月曜・木曜 9:50（日本時間）
+    - cron: "52 0 * * 1,4" # 毎週月曜・木曜 9:52（日本時間）
   workflow_dispatch:
 
 permissions:
