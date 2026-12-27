@@ -85,7 +85,11 @@ export default function PrivacyPage() {
               <a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">
                 Google のプライバシーポリシー
               </a>
-              に基づいて取り扱われます。収集を止めたい場合は、ブラウザの設定で Cookie を無効にするか、Google が提供する
+              に基づいて取り扱われます。Google が情報をどのように集めて使うかは、「
+              <a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer">
+                Google のサービスを使用するサイトやアプリから収集した情報の Google による使用
+              </a>
+              」をご覧ください。収集を止めたい場合は、ブラウザの設定で Cookie を無効にするか、Google が提供する
               <a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener noreferrer">
                 Google アナリティクス オプトアウト アドオン
               </a>
@@ -130,7 +134,7 @@ export default function PrivacyPage() {
         <h2><Phrase>11. 本ポリシーの変更</Phrase></h2>
         <p>本ポリシーの内容は、法令の改正やサービスの変更に応じて改定することがあります。改定後の内容は当サイトに掲載した時点から適用されます。</p>
 
-        <p>制定日：2026年10月1日<br />最終改定日：2026年12月25日（フォームで取得する任意の項目と、受付の確認のメールを追加）</p>
+        <p>制定日：2026年10月1日<br />最終改定日：2026年12月27日（アクセス解析で集めた情報の扱いについて、Google の説明のページへの案内を追加）</p>
       </Container>
     </>
   );

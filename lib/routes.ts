@@ -46,7 +46,7 @@ export const STATIC_ROUTES: StaticRoute[] = [
   { path: "/company", priority: 0.6, changeFrequency: "yearly", ogTitle: "運営会社｜株式会社サイプレス", updatedAt: "2026-10-06" },
   { path: "/quote-check", priority: 0.6, changeFrequency: "monthly", ogTitle: "他社見積もりの無料診断｜太陽光・蓄電池の見積書を送るだけ", updatedAt: "2026-12-26" },
   { path: "/contact", priority: 0.6, changeFrequency: "yearly", ogTitle: "お問い合わせ・無料相談｜現地調査・お見積もりは無料", updatedAt: "2026-12-25" },
-  { path: "/privacy", priority: 0.2, changeFrequency: "yearly", ogTitle: "プライバシーポリシー", updatedAt: "2026-12-25" },
+  { path: "/privacy", priority: 0.2, changeFrequency: "yearly", ogTitle: "プライバシーポリシー", updatedAt: "2026-12-27" },
   { path: "/editorial-policy", priority: 0.3, changeFrequency: "yearly", ogTitle: "記事・補助金情報の編集方針", updatedAt: "2026-11-04" },
   { path: "/sitemap", priority: 0.2, changeFrequency: "monthly", ogTitle: "サイトマップ" },
 ];
