@@ -40,7 +40,7 @@ export const STATIC_ROUTES: StaticRoute[] = [
   { path: "/area", priority: 0.7, changeFrequency: "monthly", ogTitle: "対応エリア｜葛飾区を中心に足立区・江戸川区・墨田区" },
   { path: "/faq", priority: 0.7, changeFrequency: "monthly", ogTitle: "よくある質問｜太陽光・蓄電池・補助金", updatedAt: "2026-12-26" },
   { path: "/voice", priority: 0.4, changeFrequency: "monthly", ogTitle: "お客様の声" },
-  { path: "/guide", priority: 0.7, changeFrequency: "monthly", ogTitle: "太陽光・蓄電池の導入ガイド｜費用・選び方・停電・売電", updatedAt: "2026-12-26" },
+  { path: "/guide", priority: 0.7, changeFrequency: "monthly", ogTitle: "太陽光・蓄電池の導入ガイド｜費用・選び方・停電・売電", updatedAt: "2026-12-27" },
   { path: "/glossary", priority: 0.6, changeFrequency: "monthly", ogTitle: "太陽光・蓄電池・補助金の用語集｜見積書と区の案内に出てくることば", updatedAt: "2026-12-26" },
   { path: "/blog", priority: 0.7, changeFrequency: "daily", ogTitle: "ブログ｜葛飾区の太陽光・蓄電池・補助金の最新情報" },
   { path: "/company", priority: 0.6, changeFrequency: "yearly", ogTitle: "運営会社｜株式会社サイプレス", updatedAt: "2026-10-06" },
@@ -56,8 +56,10 @@ export const STATIC_ROUTES: StaticRoute[] = [
  * 区の制度のページは、区の公式ページを確かめた日（data/ward-programs.ts）と、ここの日付の新しいほうを使う。
  */
 export const EXTRA_UPDATED_AT: Record<string, string> = {
-  "/area/katsushika": "2026-10-07",
-  "/area/adachi": "2026-10-05",
+  "/area/katsushika": "2026-12-27",
+  "/area/adachi": "2026-12-27",
+  "/area/sumida": "2026-12-27",
+  "/area/edogawa": "2026-12-27",
 };
 
 /** そのページの内容を最後に直した日。決めていなければ、サイト全体の基準日（siteConfig.contentUpdatedAt） */

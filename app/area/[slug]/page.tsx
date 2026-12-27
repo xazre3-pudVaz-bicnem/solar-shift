@@ -13,6 +13,7 @@ import { getWardProgram, contractorFor } from "@/data/ward-programs";
 import { NeighborAreaPage } from "@/components/area/NeighborAreaPage";
 import { ServiceLinksText } from "@/components/area/ServiceLinksText";
 import { PublicSolarFigure } from "@/components/area/PublicSolarFigure";
+import { WardSolarStat } from "@/components/area/WardSolarStat";
 import { getSubsidy, subsidySources, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { KATSUSHIKA_PRE_CONSULTATION_WEEKS } from "@/data/subsidies/katsushika-details";
 import { sources as verified } from "@/data/sources";
@@ -442,6 +443,10 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
                 </div>
               ))}
             </div>
+            <h3 className="mt-12 text-[19px] leading-[1.5] font-black text-navy-900" {...reveal()}>
+              <Phrase>{area.name}で、太陽光パネルがある建物はどのくらい？</Phrase>
+            </h3>
+            <WardSolarStat name={area.name} className="mt-4" />
             <h3 className="mt-12 text-[19px] leading-[1.5] font-black text-navy-900" {...reveal()}>
               <Phrase>{area.name}では、どのくらい発電する？ 区の公共施設の例</Phrase>
             </h3>

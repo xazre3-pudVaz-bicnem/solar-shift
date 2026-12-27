@@ -160,6 +160,10 @@ export default function AreaIndexPage() {
           <Link href="/subsidy" className="mx-1 inline-block py-1 text-navy-600 underline underline-offset-4">
             補助金の総合ページ
           </Link>
+          、太陽光パネルがある建物の割合は
+          <Link href="/guide/tokyo-solar-rate" className="mx-1 inline-block py-1 text-navy-600 underline underline-offset-4">
+            東京23区の太陽光の普及率
+          </Link>
           をご覧ください。
         </p>
       </Container>

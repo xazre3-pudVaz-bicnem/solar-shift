@@ -32,6 +32,7 @@ import { AuthorBox } from "@/components/blog/AuthorBox";
 import { WorksCard } from "@/components/works/WorksCard";
 import { ApplyOrderFigure } from "@/components/area/ApplyOrderFigure";
 import { ServiceLinksText } from "@/components/area/ServiceLinksText";
+import { WardSolarStat } from "@/components/area/WardSolarStat";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, serviceSchema, webPageSchema, wardIncentiveSchema } from "@/lib/schema";
 import { Phrase } from "@/components/ui/Phrase";
@@ -164,6 +165,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
         { id: "flow", label: "ご相談から設置まで" },
         { id: "program", label: `${area.name}の補助金の要点` },
         { id: "tokyo", label: "東京都の助成" },
+        { id: "rate", label: `${area.name}で、太陽光パネルがある建物の割合` },
         { id: "housing", label: `${area.name}の住まいで気をつけること` },
         { id: "checkpoints", label: "設置業者を選ぶとき・申請するときに確かめること" },
         { id: "compare", label: "葛飾区・周辺の区との違い" },
@@ -173,6 +175,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
     { id: "program", label: `${area.name}の補助金の要点` },
     { id: "compare", label: "葛飾区・周辺の区との違い" },
     { id: "tokyo", label: "東京都の助成" },
+    { id: "rate", label: `${area.name}で、太陽光パネルがある建物の割合` },
     { id: "caution", label: `${area.name}が知らせている注意` },
     { id: "solarshift", label: "SOLAR SHIFT に相談する場合" },
     ...(cityWorks.length > 0 ? [{ id: "works", label: `${area.name}の施工事例` }] : []),
@@ -433,6 +436,14 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
               </LinkButton>
             </div>
             <SubsidyDisclaimer className="mt-8" />
+          </section>
+
+          {/* ───────── 区の、太陽光の設置率（東京都の調査） */}
+          <section id="rate" aria-labelledby="rate-h" className="cv-block scroll-mt-24">
+            <h2 id="rate-h" className={H2} {...reveal()}>
+              <Phrase>{area.name}で、太陽光パネルがある建物の割合</Phrase>
+            </h2>
+            <WardSolarStat name={area.name} className="mt-6" />
           </section>
 
           {/* ───────── 区が知らせている注意 */}

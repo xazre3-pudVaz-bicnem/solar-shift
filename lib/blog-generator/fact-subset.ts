@@ -56,7 +56,7 @@ export const FACT_GROUPS: readonly FactGroup[] = [
   {
     id: "page-only",
     label: "固定ページの道具だけで使う数字（記事には書かないので、選ぶ条件を持たない＝渡さない）",
-    headings: [/^見積もりの単価と並べる、国の資料の数字/],
+    headings: [/^見積もりの単価と並べる、国の資料の数字/, /^23区の太陽光の設置率/],
   },
   {
     id: "katsushika-procedure",

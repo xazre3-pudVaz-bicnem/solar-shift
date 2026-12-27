@@ -55,6 +55,7 @@ export const sources = {
   tokyoZeroEmiPress: src("tokyo-zero-emi-press-2026", "tokyo", "東京都「令和8年度 東京ゼロエミ住宅の新築に対する助成事業 申請受付開始のお知らせ」（2026年3月30日）", "https://www.metro.tokyo.lg.jp/information/press/2026/03/2026033010", "2026-12-18"),
   tokyoZeroEmiR8: src("tokyo-zero-emi-r8", "tokyo", "クール・ネット東京「令和8年度 東京ゼロエミ住宅普及促進事業」", "https://www.tokyo-co2down.jp/subsidy/tokyo_zero_emission_house/tokyo_zero_emission_house_r08_fukyu/", "2026-12-18"),
   tokyoRenewablePlanGuideline: src("tokyo-renewable-plan-guideline-3", "tokyo", "東京都都市整備局「東京都建築物再生可能エネルギー利用促進計画策定指針 第3版」（令和8年4月）", "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/saieneshishin_2", "2026-12-02"),
+  tokyoRoofMap: src("tokyo-roof-map", "tokyo", "東京都環境公社「東京ソーラー屋根台帳（ポテンシャルマップ）」", "https://tokyosolar.netmap.jp/map/", "2026-12-27"),
 
   // ───────── 東京都（クール・ネット東京）
   tokyoSolarPage: src("tokyo-solar-page", "tokyo", "クール・ネット東京「令和8年度 家庭における太陽光発電導入促進事業」", "https://www.tokyo-co2down.jp/subsidy/fam_solar/r8/", "2026-12-14"),
@@ -104,6 +105,7 @@ export const sources = {
   ntaTemporaryIncome: src("nta-1490", "national", "国税庁 タックスアンサー No.1490「一時所得」", "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1490.htm", "2026-10-05"),
   enechoStandalone: src("enecho-standalone", "national", "資源エネルギー庁「停電時の住宅用太陽光発電パネルの自立運転機能について」", "https://www.enecho.meti.go.jp/category/saving_and_new/saiene/kaitori/dl/announce/20200706.pdf", "2026-10-02"),
 
+  housingSurvey2023: src("housing-land-survey-2023-29-2", "national", "総務省統計局「令和5年住宅・土地統計調査」第29-2表（e-Stat）", "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040209891", "2026-12-27"),
   metiProcurementOpinion: src("meti-procurement-opinion-2026", "national", "調達価格等算定委員会「令和8年度以降の調達価格等に関する意見」", "https://www.meti.go.jp/shingikai/santeii/pdf/20260205_1.pdf", "2026-10-02"),
   metiStorageCost: src("meti-storage-cost-2025", "national", "経済産業省「2024年度 定置用蓄電システム普及拡大検討会 第5回 資料3」（2025年1月30日）", "https://www.meti.go.jp/shingikai/energy_environment/storage_system/pdf/2024_005_03_00.pdf", "2026-12-25"),
   caaDoorToDoorSales: src("caa-door-to-door-sales", "national", "消費者庁「特定商取引法ガイド 訪問販売」", "https://www.no-trouble.caa.go.jp/what/doortodoorsales/", "2026-10-02"),

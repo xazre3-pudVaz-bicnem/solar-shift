@@ -170,6 +170,17 @@ export const guides: GuideEntry[] = [
     updatedAt: "2026-10-05",
   },
   {
+    slug: "tokyo-solar-rate",
+    image: "iconGSunPanelLeaf",
+    path: "/guide/tokyo-solar-rate",
+    title: "東京23区の太陽光の普及率｜区ごとの設置率と、葛飾区の順位",
+    description: "東京都と国の調査をもとに、太陽光パネルがある建物の割合を区ごとに並べました。わが家の屋根が向くかの確かめ方もまとめています。",
+    intent: "東京23区 太陽光 普及率",
+    related: ["/guide/roof-conditions", "/guide/tokyo-solar-mandate", "/subsidy/katsushika", "/area/katsushika"],
+    publishedAt: "2026-12-27",
+    updatedAt: "2026-12-27",
+  },
+  {
     slug: "solar-safety",
     image: "iconGHouseShield",
     path: "/guide/solar-safety",

@@ -85,9 +85,9 @@ const GROUPS: { id: string; heading: string; lead: string; slugs: string[] }[] =
   },
   {
     id: "tokyo",
-    heading: "東京都の義務化と、安全性",
-    lead: "東京都の資料にもとづいて、制度と、災害への備えを整理しています。",
-    slugs: ["tokyo-solar-mandate", "solar-safety"],
+    heading: "東京の普及率と義務化、安全性",
+    lead: "東京都の資料にもとづいて、区ごとの設置率、新築の制度、災害への備えを整理しています。",
+    slugs: ["tokyo-solar-rate", "tokyo-solar-mandate", "solar-safety"],
   },
 ];
 
