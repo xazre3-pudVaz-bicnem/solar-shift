@@ -14,6 +14,7 @@ import { formatDateJa } from "@/lib/seo";
 import { SubsidyBars } from "@/components/subsidy/SubsidyBars";
 import { TimingCheck } from "@/components/subsidy/TimingCheck";
 import { timingParam, type TimingRules } from "@/lib/timing";
+import { keepNumbers } from "@/components/ui/keepNumbers";
 import { TableScroll } from "@/components/ui/TableScroll";
 import { cardLabels } from "@/lib/table-cards";
 
@@ -271,7 +272,7 @@ export function SubsidyCalculator({ infoDate, today, timing }: { infoDate: strin
                           <span className="block text-[12px] text-ink-3">{l.subsidy.programName}</span>
                           <span className="font-bold text-navy-900">{l.subsidy.name}</span>
                         </td>
-                        <td className="px-3 py-2.5 text-[13px] text-ink-2">{l.skippedReason ? <span className="text-ink-3">{l.skippedReason}</span> : l.formula}</td>
+                        <td className="px-3 py-2.5 text-[13px] text-ink-2">{l.skippedReason ? <span className="text-ink-3">{l.skippedReason}</span> : keepNumbers(l.formula)}</td>
                         <td className="px-3 py-2.5 font-heading text-[16px] font-black whitespace-nowrap text-navy-900">
                           {l.amount === null ? "—" : yen(l.amount)}
                           {l.isCapOnly && <span className="ml-1 text-[11px] font-bold text-accent-text">（上限額）</span>}

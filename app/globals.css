@@ -322,7 +322,7 @@ main {
       grid-column: 1 / -1;
       width: auto !important;
       min-width: 0 !important;
-      padding: 0.55rem 1rem 0.55rem calc(1rem + 7.5em) !important;
+      padding: 0.55rem 1rem 0.55rem calc(1rem + 7.9em) !important;
       border: 0 !important;
       border-top: 1px dotted var(--color-line-2) !important;
       background: none !important;
@@ -330,8 +330,10 @@ main {
     }
     table.table-cards tbody tr > :not(:first-child)::before {
       float: left;
-      width: 7em;
-      margin-left: -7.5em;
+      width: 7.4em;
+      margin-left: -7.9em;
+      word-break: keep-all; /* 折り返すのは、列の名前に入れた見えない区切りの所だけ */
+      overflow-wrap: anywhere;
       color: var(--color-ink-3);
       font-weight: 400;
       white-space: normal;

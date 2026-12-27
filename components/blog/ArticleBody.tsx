@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Element, ElementContent, Root, RootContent } from "hast";
 import { Phrase } from "@/components/ui/Phrase";
+import { keepNumbers } from "@/components/ui/keepNumbers";
+import { softLabel } from "@/components/ui/softLabel";
 import { cardLabels, tableHead } from "@/lib/table-cards";
 
 /** 記事の途中の入口（inlineCta）を、何番目の大見出しの前に差し込むか。大見出しがこれより少ない記事には出さない */
@@ -87,12 +89,14 @@ export function ArticleBody({ markdown, inlineCta }: { markdown: string; inlineC
             const cards = head.length >= 4;
             return (
               <div className="table-scroll" role="group" aria-label="表" tabIndex={0}>
-                <table className={cards ? "table-cards" : undefined} style={cards ? cardLabels(head.slice(1)) : undefined}>
+                <table className={cards ? "table-cards" : undefined} style={cards ? cardLabels(head.slice(1).map(softLabel)) : undefined}>
                   {children}
                 </table>
               </div>
             );
           },
+          // 表の細い列で「40万／円」と折らない
+          td: ({ children, style }) => <td style={style}>{keepNumbers(children)}</td>,
           // チェックリスト（- [ ]）のチェックボックスは操作できない飾りなので、名前だけ付けておく
           input: ({ type, checked, disabled }) => <input type={type} checked={checked} disabled={disabled} readOnly aria-label={checked ? "チェック済み" : "未チェック"} />,
           // 本文内の h1 は見出し階層を壊すので h2 に落とす（id は rehypeSections が付けたものを引き継ぐ）

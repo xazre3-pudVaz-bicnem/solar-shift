@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { keepNumbers } from "@/components/ui/keepNumbers";
 import { cardLabels } from "@/lib/table-cards";
 
 /**
@@ -12,7 +13,7 @@ export function ProseTable({ children, label = "表", cards }: { children: React
   return (
     <div className="table-scroll" role="group" aria-label={label} tabIndex={0}>
       <table className={cards ? "table-cards" : undefined} style={cards ? cardLabels(cards) : undefined}>
-        {children}
+        {keepNumbers(children)}
       </table>
     </div>
   );
