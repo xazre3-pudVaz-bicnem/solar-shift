@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { respond } from "@/lib/chat/respond";
 import { buildChatSystemPrompt } from "@/lib/chat/prompt";
 import { loadFacts } from "@/lib/blog-generator/facts";
+import { todayFacts } from "@/lib/today-facts";
 import type { ChatRequest, ChatTurn } from "@/lib/chat/types";
 
 /**
@@ -92,14 +93,19 @@ function aiEnabled(): boolean {
 
 async function callModel(messages: ChatTurn[]): Promise<string | null> {
   client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, timeout: 20_000, maxRetries: 1 });
-  systemPrompt ??= buildChatSystemPrompt(loadFacts());
+  const facts = loadFacts();
+  systemPrompt ??= buildChatSystemPrompt(facts);
   const model = (process.env.ANTHROPIC_CHAT_MODEL ?? "").trim() || DEFAULT_CHAT_MODEL;
   try {
     const response = await client.messages.create({
       model,
       max_tokens: 700,
       // システムプロンプト（事実シート＋よくある質問）は毎回同じなのでキャッシュする
-      system: [{ type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } }],
+      // 今日の日付と、受付が終わった制度は、キャッシュの印の後ろに置く（日が替わっても、前の長い文章のキャッシュが効く）
+      system: [
+        { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
+        { type: "text", text: todayFacts(facts) },
+      ],
       messages: messages.map((m) => ({ role: m.role, content: m.content })),
     });
     if (response.stop_reason === "refusal") return null;

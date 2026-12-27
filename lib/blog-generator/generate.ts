@@ -7,6 +7,7 @@ import { selectFacts } from "./fact-subset";
 import { formatQuality } from "./score";
 import { findCannibalPage } from "../seo-map";
 import { formatDateJa } from "../seo";
+import { todayFacts } from "../today-facts";
 import { findPageLabel } from "../page-labels";
 import { blogCategories } from "../../data/blog-categories";
 import { guides } from "../../data/guides";
@@ -697,7 +698,8 @@ export async function generateArticle(opts: GenerateOptions): Promise<GenerateRe
     log(`題材「${topic.title}」は書きません（${errors.join(" / ")}）`);
     return { status: "skipped", code: "facts-missing", reason: "題材の根拠にした事実が、いまの事実シートに見つかりません（この題材は書きません）", topic, errors, attempts: 0, model };
   }
-  const facts = subset.text;
+  // 今日の日付と、期限が過ぎて受付が終わった制度も、事実シートの続きとして渡す（期限のあとに「申請できます」と書かせない。2026-12-27）
+  const facts = subset.text + todayFacts(subset.text);
   log(`事実シート：${subset.headings.length} 節・${subset.chars.toLocaleString("en-US")} 字を渡します（全体 ${subset.totalChars.toLocaleString("en-US")} 字の ${Math.round((subset.chars / subset.totalChars) * 100)}%。${subset.groups.join("・")}）`);
   const factIndex = buildFactIndex(facts);
   const sourceUrls = allowedSourceUrls(facts);

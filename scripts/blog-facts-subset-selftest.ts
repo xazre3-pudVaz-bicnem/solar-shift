@@ -10,6 +10,7 @@
  *    - 記事の出典（sources）と、主張（claims）の出典が、部分集合の中にある
  *    - 主張の文に一番近い節（4文字の並びで比べる）が、部分集合の中にある。無ければ、主張の数（金額・期間・日付）が
  *      すべて部分集合にあり、似た節も部分集合にある
+ * 2-2. 今日の日付と、受付が終わった制度（lib/today-facts.ts）が、期限の翌日から切り替わる
  * 3. 変えていないこと（2026-12-09 の 23d4b79 と同じ）：書く指示・読み直しの指示・書き直しの依頼の文・機械の検査のコード・
  *    合格の線・試行の回数・モデル
  */
@@ -35,7 +36,7 @@ import {
 import { FACT_GROUPS, factSections, groupsFor, normQuote, selectFacts, type FactTopic } from "../lib/blog-generator/fact-subset";
 import { normQuote as autoTopicsNormQuote } from "../lib/blog-generator/auto-topics";
 import { loadFacts, allowedSourceUrls } from "../lib/blog-generator/facts";
-import { buildFactIndex } from "../lib/blog-generator/claims";
+import { buildFactIndex, parseFacts } from "../lib/blog-generator/claims";
 import { MIN_BODY_CHARS } from "../lib/blog-generator/validate";
 import { auditPost, loadAuditPosts, type AuditEnv } from "../lib/blog-generator/audit";
 import { readExistingPosts } from "../lib/blog-generator/existing";
@@ -43,6 +44,7 @@ import { topics, type Topic } from "../lib/blog-generator/topics";
 import { blogCategories } from "../data/blog-categories";
 import { guides } from "../data/guides";
 import { formatDateJa } from "../lib/seo";
+import { endedPrograms, todayFacts } from "../lib/today-facts";
 import { SUBSIDY_INFO_DATE } from "../data/subsidies";
 
 // 本物の API・設定に触れない（作り物のクライアントだけを使う）
@@ -196,6 +198,18 @@ const base = FACT_GROUPS.find((g) => g.always)!;
   const free = rows.filter((r) => !readExistingPosts().some((p) => p.slug === r.t.slug));
   const big = Math.max(...rows.map((r) => r.s.chars / facts.length));
   check(`人が書いた題材の部分集合は、どれも全文より小さい（最大 ${Math.round(big * 100)}%・まだ記事の無い ${free.length} 本の平均 ${free.length ? pct(free.reduce((s, r) => s + r.s.chars, 0) / free.length, facts.length) : "-"}）`, big < 0.8);
+}
+
+// ─────────────────────────────────────────────────────────────── 2-2. 今日の日付と、受付が終わった制度（2026-12-27 から）
+{
+  const names = (d: string) => endedPrograms(d).map((p) => p.name).join(" / ");
+  check("期限の当日（2026-12-31）までは、終わった制度に入れない", !/みらいエコ/.test(names("2026-12-31")), names("2026-12-31"));
+  check("期限の翌日（2027-01-01）から、みらいエコ住宅2026事業（リフォーム・新築）が終わった制度に入る", /みらいエコ住宅2026事業（リフォーム/.test(names("2027-01-01")) && /みらいエコ住宅2026事業（注文住宅の新築）/.test(names("2027-01-01")), names("2027-01-01"));
+  check("戸建ZEH支援事業は、公募の最後の日（2027-01-08）の翌日から", !/ZEH支援/.test(names("2027-01-08")) && /戸建ZEH支援事業/.test(names("2027-01-09")), names("2027-01-09"));
+  const jan = todayFacts(facts, "2027-01-02");
+  check("今日の日付と、終わった制度の出典つきの節が入る", jan.includes("今日は2027年1月2日です") && jan.includes("### 受付が終わっている制度：みらいエコ住宅2026事業") && jan.includes("申請の受付は、2026年12月31日で終わっています"));
+  check("題材の事実シートに出典が無い制度は、挙げない", !todayFacts("（関係のない事実）", "2027-01-02").includes("受付が終わっている制度"));
+  check("今日の日付は、記事の数値の根拠にならない（出典の無い節に置く）", parseFacts(jan)[0]?.sources.length === 0 && parseFacts(jan).slice(1).every((s) => s.sources.length === 1), json(parseFacts(jan).map((s) => s.sources.length)));
 }
 
 // ─────────────────────────────────────────────────────────────── 3. 変えていないこと（2026-12-09 の 23d4b79 と同じ）

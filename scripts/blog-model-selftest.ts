@@ -36,6 +36,7 @@ import { DEFAULT_TOPICS_MODEL, TOPICS_PREVIOUS } from "../lib/blog-generator/aut
 import { readExistingPosts } from "../lib/blog-generator/existing";
 import { loadFacts, allowedSourceUrls } from "../lib/blog-generator/facts";
 import { selectFacts } from "../lib/blog-generator/fact-subset";
+import { todayFacts } from "../lib/today-facts";
 import { callCost, rejectedRequest, usageLimitError, UsageLimitError, UsageMeter, type ApiUsage } from "../lib/blog-generator/usage";
 import type { Topic } from "../lib/blog-generator/topics";
 
@@ -200,7 +201,8 @@ async function main() {
   // 事実シートは、題材に関係する節だけ（2026-12-10 から）。最初の原稿・書き直し・読み直しは、この同じ部分集合
   const fullFacts = loadFacts();
   const subset = selectFacts(fullFacts, TOPIC);
-  const facts = subset.text;
+  // 今日の日付と、受付が終わった制度（lib/today-facts.ts）が、事実シートの続きに付く（2026-12-27）
+  const facts = subset.text + todayFacts(subset.text);
   const system = buildSystemPrompt(facts);
   const fullSystem = buildSystemPrompt(fullFacts);
 
