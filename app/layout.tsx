@@ -38,6 +38,12 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * 全ページを、6時間ごとに描き直す（2026-12-27）。補助金の受付状況は、期限の翌日から「受付終了」に替わる作り（data/subsidies/index.ts の statusOn）だが、
+ * 描き直しがコラムの公開かデプロイのときだけだと、その日の公開が無いあいだ「受付中」が残る（国の制度は12月31日・1月8日に期限が来る）。
+ */
+export const revalidate = 21600;
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,

@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { todayJst } from "@/data/subsidies";
 import { zehPrograms } from "@/data/subsidies/zeh";
 import { formatDateJa } from "@/lib/seo";
 import { reveal } from "@/lib/reveal";
+import { Badge } from "@/components/ui/Badge";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { getPost } from "@/lib/blog";
 import { Phrase } from "@/components/ui/Phrase";
@@ -24,6 +26,7 @@ const LEVEL_STYLE: Record<string, string> = {
  */
 export async function ZehSection({ className = "" }: { className?: string }) {
   const highInsulation = await getPost(HIGH_INSULATION_POST);
+  const today = todayJst();
   const verifiedAt = zehPrograms.map((z) => z.lastVerified).sort()[0];
   const allSources = Array.from(new Map(zehPrograms.flatMap((z) => z.sources).map((s) => [s.url, s])).values());
   return (
@@ -41,6 +44,8 @@ export async function ZehSection({ className = "" }: { className?: string }) {
             <p className="flex flex-wrap items-center gap-2">
               <span className={`rounded-full px-3 py-[3px] text-[13px] font-bold ${LEVEL_STYLE[z.level]}`}><Phrase>{z.level}</Phrase></span>
               <span className="text-[17px] leading-[1.5] font-black text-navy-900"><Phrase>{z.name}</Phrase></span>
+              {/* 国の制度は、期限の翌日から出す（区・都は、次の年度の案内を確かめてデータを直す。statusOn と同じ考え方） */}
+              {z.level === "国" && z.validUntil < today && <Badge tone="closed">受付終了</Badge>}
             </p>
             <p className="mt-3 text-[14px] leading-[1.8] text-ink-2">
               <span className="font-bold text-navy-900">対象：</span>

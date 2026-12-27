@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata, formatDateJa } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
-import { nationalPrograms, nationalCurrentPrograms, nationalNextProgram, getSubsidy, statusLabel, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL, NATIONAL_NEXT_RATE, SUBSIDY_INFO_DATE } from "@/data/subsidies";
+import { nationalPrograms, nationalCurrentPrograms, nationalNextProgram, getSubsidy, statusLabel, statusOn, subsidySources, KATSUSHIKA_SUBSIDY_LINK_LABEL, NATIONAL_NEXT_RATE, SUBSIDY_INFO_DATE } from "@/data/subsidies";
 import { KATSUSHIKA_PRE_CONSULTATION_WEEKS, katsushikaNextFiscalYear } from "@/data/subsidies/katsushika-details";
 import { sources as verified } from "@/data/sources";
 import { TOKYO_DR_ADDON } from "@/data/subsidies/tokyo";
@@ -81,7 +81,10 @@ export default async function NationalSubsidyPage() {
             `2027年度の家庭用蓄電池の補助（予算案）：補助率${NATIONAL_NEXT_RATE}の予定。契約・発注・支払いは、交付決定の前にはできない`,
             "DR家庭用蓄電池事業：設備費＋工事費の3/10以内、上限60万円。2026年5月29日に受付終了",
             "CEV補助金（V2H充放電設備）：2026年8月27日に受付終了。次回の公募時期・内容は未確定",
-            "みらいエコ住宅2026：リフォームで蓄電池96,000円/戸。交付申請は遅くとも2026年12月31日まで（工事の完了後に提出。予約は2026年11月16日で期限切れ。予算の上限に達したら、その時点で終了）。太陽光は対象外。登録事業者経由、必須工事との組み合わせ条件あり",
+            // 期限（2026-12-31）の翌日から、終わった制度の文に替わる
+            statusOn(getSubsidy("national-mirai-eco-battery")!) === "open"
+              ? "みらいエコ住宅2026：リフォームで蓄電池96,000円/戸。交付申請は遅くとも2026年12月31日まで（工事の完了後に提出。予約は2026年11月16日で期限切れ。予算の上限に達したら、その時点で終了）。太陽光は対象外。登録事業者経由、必須工事との組み合わせ条件あり"
+              : "みらいエコ住宅2026：リフォームで蓄電池96,000円/戸の制度。2026年12月31日で交付申請の受付が終了。太陽光は対象外だった",
             "国の制度が使えない期間でも、葛飾区・東京都の助成は申請できる（受付状況は各公式サイトで要確認）",
           ]}
         />

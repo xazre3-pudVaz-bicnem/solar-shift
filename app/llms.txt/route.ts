@@ -12,6 +12,8 @@ import { wardPrograms } from "@/data/ward-programs";
 import { zehPrograms } from "@/data/subsidies/zeh";
 
 export const dynamic = "force-static";
+/** 受付状況（受付中・受付終了）が日付で替わるので、6時間ごとに作り直す */
+export const revalidate = 21600;
 
 /**
  * /llms.txt … AI 検索（ChatGPT・Claude・Perplexity・Gemini など）向けの、サイトの要約と主要ページの一覧。
