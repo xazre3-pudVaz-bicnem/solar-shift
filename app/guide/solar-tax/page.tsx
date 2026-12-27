@@ -168,7 +168,7 @@ export default function Page() {
               <p>葛飾区の案内によると、住民税の申告が必要なのは、1月1日現在、区内に住んでいて、前年中に所得があった方です。次のような方は、申告が必要ありません。</p>
               <ul>
                 <li>税務署に、所得税の確定申告をした方</li>
-                <li>前年中の収入が給与のみで、勤務先から給与支払報告書が区に提出されている方（源泉徴収票に含まれていない控除を追加する方を除く）</li>
+                <li>前年中の収入が給与のみで、勤務先から給与支払報告書が区に提出されている方</li>
               </ul>
               <p>
                 売電の収入は給与ではないので、売電の所得がある方で、所得税の確定申告をしない場合は、区への住民税の申告が必要です。問い合わせ先は、葛飾区 税務課（課税第一係・課税第二係・課税第三係）03-5654-8550 です。
@@ -245,7 +245,6 @@ export default function Page() {
         verified.ntaTemporaryIncomeCircular,
         verified.ntaTemporaryIncome,
         verified.katsushikaResidentTax,
-        verified.katsushikaResidentTaxFaq,
         verified.tokyoTaxDepreciable,
         verified.tokyoTaxAssetTable,
       ]}

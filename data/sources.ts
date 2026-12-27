@@ -36,8 +36,7 @@ export const sources = {
   katsushikaQa: src("katsushika-qa", "municipality", "葛飾区「かつしかエコ助成金 よくあるご質問」", "https://www.city.katsushika.lg.jp/_res/projects/default_project/_page_/001/035/385/r8qa.pdf", "2026-10-02"),
   katsushikaEcoIndex: src("katsushika-eco-index", "municipality", "葛飾区公式サイト「かつしかエコ助成金」", "https://www.city.katsushika.lg.jp/kurashi/1000062/1023018/1035385/index.html", "2026-10-02"),
   katsushikaNoticePeriod: src("katsushika-notice-period", "municipality", "葛飾区公式サイト「かつしかエコ助成金 交付額確定通知書発送までの目安期間」", "https://www.city.katsushika.lg.jp/kurashi/1000062/1023018/1035385/1041425.html", "2026-12-14"),
-  katsushikaResidentTax: src("katsushika-resident-tax", "municipality", "葛飾区公式サイト「令和8年度住民税の申告をお願いします」", "https://www.city.katsushika.lg.jp/kurashi/1000047/1001463/1022540.html", "2026-10-05"),
-  katsushikaResidentTaxFaq: src("katsushika-resident-tax-faq", "municipality", "葛飾区 よくある質問「住民税の申告の対象者を知りたいのですが。」", "https://www.city.katsushika.lg.jp/faq/1030270/1007655/1007969/1008032.html", "2026-10-05"),
+  katsushikaResidentTax: src("katsushika-resident-tax", "municipality", "葛飾区公式サイト「令和8年度住民税の申告をお願いします」", "https://www.city.katsushika.lg.jp/kurashi/1000047/1001463/1022540.html", "2026-12-27"),
   katsushikaPublicSolar: src("katsushika-public-solar", "municipality", "葛飾区公式サイト「助成金を活用した太陽光発電システムの導入」", "https://www.city.katsushika.lg.jp/kurashi/1000062/1023018/1032675.html", "2026-10-02"),
 
   katsushikaHighInsulation: src("katsushika-high-insulation", "municipality", "葛飾区公式サイト「（個人住宅用）高断熱住宅」", "https://www.city.katsushika.lg.jp/kurashi/1000062/1023018/1035385/1036257/1036377.html", "2026-12-18"),
