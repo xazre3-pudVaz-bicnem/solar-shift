@@ -8,7 +8,7 @@ import { Phrase } from "@/components/ui/Phrase";
  */
 export function SubsidyExampleTable({ result, label }: { result: SimulationResult; label: string }) {
   return (
-    <ProseTable label={label}>
+    <ProseTable label={label} cards={["制度・メニュー", "計算式", "想定額"]}>
       <thead>
         <tr>
           <th>自治体</th>
@@ -22,7 +22,7 @@ export function SubsidyExampleTable({ result, label }: { result: SimulationResul
           a.lines.map((l) => (
             <tr key={l.subsidy.id}>
               <td>{a.label}</td>
-              <td>{l.subsidy.name}</td>
+              <th scope="row">{l.subsidy.name}</th>
               <td>{l.skippedReason ?? l.formula}</td>
               <td>
                 {l.amount === null ? "—" : `${l.amount.toLocaleString("ja-JP")}円`}

@@ -123,8 +123,8 @@ export default async function TokyoSubsidyPage() {
           <p className="mt-2 max-w-3xl text-base leading-[1.9] text-ink-2">
             容量区分の単価は容量全体に適用されます。たとえば既存住宅の4kWは「4kW × 12万円」で、3.75kWまでを15万円で計算するわけではありません。この表は制度のルールをそのまま計算した概算です。
           </p>
-          <TableScroll className="mt-6" label="太陽光：容量別の想定助成額" hintBelow="sm">
-            <table className="w-full min-w-[36rem] border-collapse text-[14px]">
+          <TableScroll className="mt-6" label="太陽光：容量別の想定助成額" cards>
+            <table className="w-full border-collapse text-[14px] sm:min-w-[36rem]">
               <thead>
                 <tr className="bg-green-600 text-left text-white">
                   <th className="border border-green-700 px-3 py-2.5 whitespace-nowrap">容量</th>
@@ -158,8 +158,8 @@ export default async function TokyoSubsidyPage() {
           <p className="mt-2 max-w-3xl text-base leading-[1.9] text-ink-2">
             蓄電容量 × 10万円で計算します。DR実証に参加しない場合は原則上限120万円/戸で、助成対象経費（税抜）が上限です。実際の費用がこれを下回る場合は費用が上限になります。
           </p>
-          <TableScroll className="mt-6" label="蓄電池：容量別の想定助成額" hintBelow="sm">
-            <table className="w-full min-w-[30rem] border-collapse text-[14px]">
+          <TableScroll className="mt-6" label="蓄電池：容量別の想定助成額" cards>
+            <table className="w-full border-collapse text-[14px] sm:min-w-[30rem]">
               <thead>
                 <tr className="bg-green-600 text-left text-white">
                   <th className="border border-green-700 px-3 py-2.5 whitespace-nowrap">蓄電容量</th>

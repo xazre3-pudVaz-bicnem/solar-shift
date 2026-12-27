@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Element, ElementContent, Root, RootContent } from "hast";
 import { Phrase } from "@/components/ui/Phrase";
+import { cardLabels, tableHead } from "@/lib/table-cards";
 
 /** 記事の途中の入口（inlineCta）を、何番目の大見出しの前に差し込むか。大見出しがこれより少ない記事には出さない */
 const INLINE_CTA_BEFORE_HEADING = 3;
@@ -80,11 +81,18 @@ export function ArticleBody({ markdown, inlineCta }: { markdown: string; inlineC
             );
           },
           // 表は横スクロールできる枠で包む（キーボードでもスクロールできるようにフォーカス可能にする）
-          table: ({ children }) => (
-            <div className="table-scroll" role="group" aria-label="表" tabIndex={0}>
-              <table>{children}</table>
-            </div>
-          ),
+          // 4列以上の表は、スマホでは1行を1枚のカードに組み替える（右の列が画面の外に隠れないように）
+          table: ({ children, node }) => {
+            const head = tableHead(node);
+            const cards = head.length >= 4;
+            return (
+              <div className="table-scroll" role="group" aria-label="表" tabIndex={0}>
+                <table className={cards ? "table-cards" : undefined} style={cards ? cardLabels(head.slice(1)) : undefined}>
+                  {children}
+                </table>
+              </div>
+            );
+          },
           // チェックリスト（- [ ]）のチェックボックスは操作できない飾りなので、名前だけ付けておく
           input: ({ type, checked, disabled }) => <input type={type} checked={checked} disabled={disabled} readOnly aria-label={checked ? "チェック済み" : "未チェック"} />,
           // 本文内の h1 は見出し階層を壊すので h2 に落とす（id は rehypeSections が付けたものを引き継ぐ）

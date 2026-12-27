@@ -305,6 +305,58 @@ main {
     }
   }
   .prose-ss tbody th { background: var(--color-cream); font-weight: 700; color: var(--color-navy-900); }
+  /*
+    スマホでは、4列以上の表を「1行＝1枚のカード」に組み替える（2026-12-27）。
+    それまでは横に送って読む作りで、「上限」「事前手続き」「受付状況」の列が、画面の外に隠れていた。
+    2列目からの見出しは、table の style に --c2・--c3 … として渡す（lib/table-cards.ts の cardLabels）。
+    行の見出し（th）は、1列目に無くても題名として出す（「葛飾区」＋「太陽光発電」のように、前の列は題名の上に小さく添える）。
+    余白・罫線は Tailwind のユーティリティより優先させるため !important を付けている。
+  */
+  @media (max-width: 47.99rem) {
+    table.table-cards { position: relative; display: block; min-width: 0 !important; font-size: 0.875rem; }
+    table.table-cards tbody { display: block; }
+    table.table-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table.table-cards tbody tr { display: grid; grid-template-columns: 1fr 1fr; border: 0 !important; background: #fff !important; }
+    table.table-cards tbody tr > * {
+      display: flow-root;
+      grid-column: 1 / -1;
+      width: auto !important;
+      min-width: 0 !important;
+      padding: 0.55rem 1rem 0.55rem calc(1rem + 7.5em) !important;
+      border: 0 !important;
+      border-top: 1px dotted var(--color-line-2) !important;
+      background: none !important;
+      white-space: normal !important;
+    }
+    table.table-cards tbody tr > :not(:first-child)::before {
+      float: left;
+      width: 7em;
+      margin-left: -7.5em;
+      color: var(--color-ink-3);
+      font-weight: 400;
+      white-space: normal;
+    }
+    table.table-cards tbody tr > :first-child,
+    table.table-cards tbody tr > th {
+      padding: 0.7rem 1rem !important;
+      border-top: 0 !important;
+      background: var(--color-cream) !important;
+      color: var(--color-navy-900);
+      font-size: 0.9375rem;
+      font-weight: 700;
+    }
+    table.table-cards tbody tr > td:first-child:has(+ th) { padding-bottom: 0 !important; color: var(--color-accent-text); font-size: 0.8125rem; line-height: 1.5; }
+    table.table-cards tbody tr > td:first-child + th { padding-top: 0.1rem !important; }
+    table.table-cards tbody tr > td[colspan] { padding-left: 1rem !important; }
+    /* 短い値を2つ横に並べる（事前手続き・受付状況など） */
+    table.table-cards tbody tr > .card-half { grid-column: auto; padding-left: 1rem !important; }
+    table.table-cards tbody tr > .card-half::before { float: none !important; display: block; width: auto !important; margin: 0 0 0.15rem !important; font-size: 0.75rem; }
+    table.table-cards tbody tr > td:nth-child(2):not([colspan])::before { content: var(--c2); }
+    table.table-cards tbody tr > td:nth-child(3)::before { content: var(--c3); }
+    table.table-cards tbody tr > td:nth-child(4)::before { content: var(--c4); }
+    table.table-cards tbody tr > td:nth-child(5)::before { content: var(--c5); }
+    table.table-cards tbody tr > td:nth-child(6)::before { content: var(--c6); }
+  }
   .prose-ss hr { border: 0; border-top: 1px solid var(--color-line); margin: 2.5rem 0; }
   .prose-ss input[type="checkbox"] {
     width: 1.1em;

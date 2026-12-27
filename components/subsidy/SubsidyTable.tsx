@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/Badge";
 import { TableScroll } from "@/components/ui/TableScroll";
 import { SourceNote } from "@/components/ui/SourceNote";
 import { Phrase } from "@/components/ui/Phrase";
+import { cardLabels } from "@/lib/table-cards";
 
 function StatusBadge({ subsidy }: { subsidy: Subsidy }) {
   const status = statusOn(subsidy);
@@ -33,8 +34,11 @@ export function SubsidyTable({
 }) {
   return (
     <>
-      <TableScroll label={caption ?? "補助金の一覧表"} bordered>
-        <table className="w-full min-w-[44rem] border-collapse text-[14px]">
+      <TableScroll label={caption ?? "補助金の一覧表"} bordered cards>
+        <table
+          className="table-cards w-full min-w-[44rem] border-collapse text-[14px]"
+          style={cardLabels([...(showArea ? ["対象機器"] : []), "助成額", "上限", "事前手続き", "受付状況"])}
+        >
           {caption && <caption className="px-4 pt-3 pb-1 text-left text-[12px] text-ink-3">{caption}</caption>}
           <thead>
             <tr className="bg-green-600 text-left whitespace-nowrap text-white">
@@ -55,8 +59,8 @@ export function SubsidyTable({
                 </th>
                 <td className="px-3 py-3 font-bold whitespace-pre-line text-accent-text">{m.amount}</td>
                 <td className="px-3 py-3">{m.maxAmount}</td>
-                <td className="px-3 py-3">{m.preApplicationRequired ? "必要" : "不要"}</td>
-                <td className="px-3 py-3">
+                <td className="card-half px-3 py-3">{m.preApplicationRequired ? "必要" : "不要"}</td>
+                <td className="card-half px-3 py-3">
                   <StatusBadge subsidy={m} />
                 </td>
               </tr>

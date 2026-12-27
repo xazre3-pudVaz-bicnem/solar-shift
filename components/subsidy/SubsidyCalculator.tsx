@@ -15,6 +15,7 @@ import { SubsidyBars } from "@/components/subsidy/SubsidyBars";
 import { TimingCheck } from "@/components/subsidy/TimingCheck";
 import { timingParam, type TimingRules } from "@/lib/timing";
 import { TableScroll } from "@/components/ui/TableScroll";
+import { cardLabels } from "@/lib/table-cards";
 
 /**
  * 補助金簡易シミュレーター（client）。
@@ -252,8 +253,8 @@ export function SubsidyCalculator({ infoDate, today, timing }: { infoDate: strin
             {a.lines.length === 0 ? (
               <p className="rounded-2xl bg-beige px-4 py-3 text-[14px] text-ink-2">この条件で計算できる制度はありません。</p>
             ) : (
-              <TableScroll label={`${a.label}の内訳`}>
-                <table className="w-full min-w-[40rem] border-collapse text-[14px]">
+              <TableScroll label={`${a.label}の内訳`} cards>
+                <table className="table-cards w-full min-w-[40rem] border-collapse text-[14px]" style={cardLabels(["計算式", "想定額", "上限", "状況"])}>
                   <thead>
                     <tr className={`text-left ${ai === 0 ? "bg-orange-500 text-navy-900" : "bg-green-600 text-white"}`}>
                       <th className="px-3 py-2.5 font-bold whitespace-nowrap">制度名</th>

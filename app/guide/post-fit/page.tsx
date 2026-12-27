@@ -60,7 +60,7 @@ export default function Page() {
           body: (
             <>
               <p>卒FIT後の選択肢は、大きく次の4つです。組み合わせることもできます。</p>
-              <ProseTable>
+              <ProseTable cards={["内容", "初期費用", "向いている家"]}>
                 <thead>
                   <tr>
                     <th>選択肢</th>

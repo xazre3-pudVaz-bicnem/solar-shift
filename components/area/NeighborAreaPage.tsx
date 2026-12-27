@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { KeyPoints } from "@/components/ui/KeyPoints";
 import { Toc } from "@/components/ui/Toc";
 import { TableScroll } from "@/components/ui/TableScroll";
+import { cardLabels } from "@/lib/table-cards";
 import { DefinitionList } from "@/components/ui/DefinitionList";
 import { Steps } from "@/components/ui/Steps";
 import { Callout } from "@/components/ui/Callout";
@@ -94,8 +95,8 @@ export function wardCompareRows(): WardCompareRow[] {
 export function WardCompareTable({ current, className = "" }: { current?: string; className?: string }) {
   const rows = wardCompareRows();
   return (
-    <TableScroll className={className} label="区ごとの補助金の違い" hintBelow="md">
-      <table className="w-full min-w-[40rem] border-collapse text-[14px] sm:text-[15px]">
+    <TableScroll className={className} label="区ごとの補助金の違い" cards>
+      <table className="table-cards w-full min-w-[40rem] border-collapse text-[14px] sm:text-[15px]" style={cardLabels(["申請の時期", "太陽光発電", "蓄電池"])}>
         <caption className="sr-only">葛飾区・足立区・墨田区・江戸川区の、太陽光発電と蓄電池の補助金の違い</caption>
         <thead>
           <tr className="bg-green-600 text-left text-white">
@@ -327,8 +328,8 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
             <p className={LEAD}>
               制度の名前は「{w.programName}」です。{formatDateJa(verifiedAt)}に、{area.name}の公式ページで確認しました（区のページの更新日は{formatDateJa(w.pageUpdatedAt)}）。
             </p>
-            <TableScroll className="mt-6" label={`${area.name}の補助金の一覧`} hintBelow="md">
-              <table className="w-full min-w-[40rem] border-collapse text-[14px] sm:text-[15px]">
+            <TableScroll className="mt-6" label={`${area.name}の補助金の一覧`} cards>
+              <table className="table-cards w-full min-w-[40rem] border-collapse text-[14px] sm:text-[15px]" style={cardLabels(["金額の決まり方", "上限など", "機器の条件"])}>
                 <caption className="sr-only">
                   {area.name}の補助金（{w.fiscalYear}）の対象・金額・上限
                 </caption>
