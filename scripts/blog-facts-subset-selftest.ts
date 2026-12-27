@@ -44,7 +44,7 @@ import { topics, type Topic } from "../lib/blog-generator/topics";
 import { blogCategories } from "../data/blog-categories";
 import { guides } from "../data/guides";
 import { formatDateJa } from "../lib/seo";
-import { endedPrograms, todayFacts } from "../lib/today-facts";
+import { endedPrograms, endedProgramsIn, todayFacts } from "../lib/today-facts";
 import { SUBSIDY_INFO_DATE } from "../data/subsidies";
 
 // 本物の API・設定に触れない（作り物のクライアントだけを使う）
@@ -209,6 +209,12 @@ const base = FACT_GROUPS.find((g) => g.always)!;
   const jan = todayFacts(facts, "2027-01-02");
   check("今日の日付と、終わった制度の出典つきの節が入る", jan.includes("今日は2027年1月2日です") && jan.includes("### 受付が終わっている制度：みらいエコ住宅2026事業") && jan.includes("申請の受付は、2026年12月31日で終わっています"));
   check("題材の事実シートに出典が無い制度は、挙げない", !todayFacts("（関係のない事実）", "2027-01-02").includes("受付が終わっている制度"));
+  const mirai = [{ url: "https://mirai-eco2026.mlit.go.jp/" }, { url: "https://www.city.katsushika.lg.jp/" }];
+  check(
+    "記事の冒頭の案内：期限の翌日から、出典にある制度だけを、名前ごとに1つ出す",
+    endedProgramsIn(mirai, "2026-12-31").length === 0 && json(endedProgramsIn(mirai, "2027-01-01")) === json([{ programName: "みらいエコ住宅2026事業", end: "2026-12-31" }]) && endedProgramsIn([mirai[1], { url: "https://zehweb.jp/registration/battery/" }], "2027-01-10").length === 0,
+    json(endedProgramsIn(mirai, "2027-01-01")),
+  );
   check("今日の日付は、記事の数値の根拠にならない（出典の無い節に置く）", parseFacts(jan)[0]?.sources.length === 0 && parseFacts(jan).slice(1).every((s) => s.sources.length === 1), json(parseFacts(jan).map((s) => s.sources.length)));
 }
 

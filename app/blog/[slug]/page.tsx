@@ -3,10 +3,11 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buildMetadata, ogImagePath } from "@/lib/seo";
+import { buildMetadata, formatDateJa, ogImagePath } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { getAllPosts, getPost, getRelatedPosts, getAdjacentPosts, isCategoryIndexable } from "@/lib/blog";
 import { getCategory } from "@/data/blog-categories";
+import { endedProgramsIn } from "@/lib/today-facts";
 import { findPageLabel } from "@/lib/page-labels";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
@@ -80,6 +81,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   ];
   const mentionsSubsidy = SUBSIDY_CATEGORIES.has(post.category) || /補助金|助成/.test(post.body);
   const headings = articleHeadings(post.body);
+  const ended = endedProgramsIn(post.sources);
   // そのテーマの固定ページ（表示名が登録されているものだけ）
   const pillars = (category?.pillarLinks ?? []).map((href) => ({ href, label: findPageLabel(href) })).filter((p): p is { href: string; label: string } => Boolean(p.label));
 
@@ -99,6 +101,29 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <p className="mt-4 text-base leading-[1.9] text-ink-2">{post.description}</p>
           <LastUpdated updatedAt={post.updatedAt} publishedAt={post.publishedAt} className="mt-5" />
         </header>
+
+        {/* 記事に出てくる国の制度の、受付が終わったとき（期限の翌日から、自動で出る。lib/today-facts.ts） */}
+        {ended.length > 0 && (
+          <div role="note" className="mt-8 rounded-2xl border border-line bg-white px-5 py-4 text-base leading-[1.9] text-ink-2">
+            <p className="font-bold text-navy-900">
+              <Phrase>この記事に出てくる国の制度は、受付が終わりました</Phrase>
+            </p>
+            <ul className="mt-1">
+              {ended.map((p) => (
+                <li key={p.programName}>
+                  {p.programName}：<span className="inline-block">{formatDateJa(p.end)}まで</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1">
+              この制度の金額と条件は、受付をしていたときの内容です。国の次の制度は、
+              <Link href="/subsidy/national" className="font-bold text-navy-600 underline underline-offset-4">
+                国の補助制度のページ
+              </Link>
+              をご覧ください。
+            </p>
+          </div>
+        )}
 
         <Toc items={headings} title="この記事の内容" className="mt-8" />
 

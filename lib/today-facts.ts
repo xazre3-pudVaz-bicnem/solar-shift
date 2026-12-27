@@ -15,22 +15,38 @@ import { formatDateJa } from "./seo";
  */
 export interface EndedProgram {
   name: string;
+  /** 制度の名前だけ（メニュー名・かっこの中を除く） */
+  programName: string;
   /** 受付の最後の日（YYYY-MM-DD） */
   end: string;
   sourceName: string;
   sourceUrl: string;
+  /** この制度の公式ページ（記事の出典と照らし合わせる） */
+  pages: string[];
 }
 
 /** 国の制度のうち、期限の日付が過ぎて、受付が終わったもの（データで「受付終了」になっている制度は、事実シートにもそう書いてあるので入れない） */
 export function endedPrograms(today = todayJst()): EndedProgram[] {
-  const menus = nationalCurrentPrograms
-    .flatMap((p) => p.menus)
-    .filter((m) => m.status === "open" && statusOn(m, today) === "closed")
-    .map((m) => ({ name: `${m.programName}（${m.name}）`, end: m.applicationEnd!, sourceName: m.sourceName, sourceUrl: m.sourceUrl }));
+  const menus = nationalCurrentPrograms.flatMap((p) =>
+    p.menus
+      .filter((m) => m.status === "open" && statusOn(m, today) === "closed")
+      .map((m) => ({ name: `${m.programName}（${m.name}）`, programName: m.programName, end: m.applicationEnd!, sourceName: m.sourceName, sourceUrl: m.sourceUrl, pages: [p.sourceUrl, m.sourceUrl] })),
+  );
   const zeh = zehPrograms
     .filter((p) => p.level === "国" && today > p.validUntil)
-    .map((p) => ({ name: p.name, end: p.validUntil, sourceName: p.sources[0].name, sourceUrl: p.sources[0].url }));
+    .map((p) => ({ name: p.name, programName: p.name.replace(/（.*$/, ""), end: p.validUntil, sourceName: p.sources[0].name, sourceUrl: p.sources[0].url, pages: p.sources.map((s) => s.url) }));
   return [...menus, ...zeh];
+}
+
+/**
+ * 記事の出典に載っている国の制度のうち、受付が終わったもの（記事の冒頭の案内に使う。期限の翌日から、自動で出る）。
+ * 制度の専用サイト（パスが / の公式ページ）は、そのサイトのどのページが出典でも、その制度の記事とみなす。ほかは、同じ URL のときだけ
+ * （SII の zehweb.jp は、蓄電池の登録製品の検索など、ほかの用のページもあるため）。同じ名前の制度（リフォームと新築）は、1つにまとめる。
+ */
+export function endedProgramsIn(sources: readonly { url: string }[], today = todayJst()): { programName: string; end: string }[] {
+  const cites = (page: string) => sources.some((s) => (new URL(page).pathname === "/" ? s.url.startsWith(page) : s.url === page));
+  const hits = endedPrograms(today).filter((p) => p.pages.some(cites));
+  return hits.filter((p, i) => hits.findIndex((x) => x.programName === p.programName) === i).map(({ programName, end }) => ({ programName, end }));
 }
 
 /** 渡す事実シート（facts）の続き。終わった制度は、facts に出典が載っているものだけを挙げる（題材に関係のない制度を、記事に持ち込ませない） */
