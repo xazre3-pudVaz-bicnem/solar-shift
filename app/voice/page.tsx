@@ -72,7 +72,7 @@ export default function VoicePage() {
               </ul>
             </Callout>
             <p className="mt-6 text-base text-ink-2">
-              SOLAR SHIFT の考え方は<Link href="/reason" className="mx-1 inline-block py-1 font-bold text-navy-600 underline underline-offset-4">大切にしていること</Link>、進め方は<Link href="/flow" className="mx-1 inline-block py-1 font-bold text-navy-600 underline underline-offset-4">導入までの流れ</Link>をご覧ください。
+              SOLAR SHIFT の考え方は<Link href="/reason" className="mx-1 py-1 font-bold text-navy-600 underline underline-offset-4">大切にしていること</Link>、進め方は<Link href="/flow" className="mx-1 inline-block py-1 font-bold text-navy-600 underline underline-offset-4">導入までの流れ</Link>をご覧ください。
             </p>
           </div>
         )}

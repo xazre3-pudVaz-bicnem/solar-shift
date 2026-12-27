@@ -128,20 +128,20 @@ export default async function TokyoSubsidyPage() {
             <table className="w-full border-collapse text-[14px] sm:min-w-[36rem]">
               <thead>
                 <tr className="bg-green-600 text-left text-white">
-                  <th className="border border-green-700 px-3 py-2.5 whitespace-nowrap">容量</th>
-                  <th className="border border-green-700 px-3 py-2.5"><Phrase>既存住宅の想定額</Phrase></th>
-                  <th className="border border-green-700 px-3 py-2.5"><Phrase>新築住宅の想定額</Phrase></th>
+                  <th className="border border-green-700 px-1.5 py-2.5 min-[360px]:px-3 whitespace-nowrap">容量</th>
+                  <th className="border border-green-700 px-1.5 py-2.5 min-[360px]:px-3"><Phrase>既存住宅の想定額</Phrase></th>
+                  <th className="border border-green-700 px-1.5 py-2.5 min-[360px]:px-3"><Phrase>新築住宅の想定額</Phrase></th>
                 </tr>
               </thead>
               <tbody>
                 {solarExamples.map((e, i) => (
                   <tr key={e.kw} className={i % 2 ? "bg-paper-2" : "bg-white"}>
-                    <th scope="row" className="border border-line bg-cream/70 px-3 py-2.5 text-left font-bold whitespace-nowrap text-navy-900">{e.kw}kW</th>
-                    <td className="border border-line px-3 py-2.5">
+                    <th scope="row" className="border border-line bg-cream/70 px-1.5 py-2.5 min-[360px]:px-3 text-left font-bold whitespace-nowrap text-navy-900">{e.kw}kW</th>
+                    <td className="border border-line px-1.5 py-2.5 min-[360px]:px-3">
                       <span className="font-bold text-navy-900">{e.existing.amount?.toLocaleString("ja-JP")}円</span>
                       <span className="ml-2 block text-[12px] text-ink-3 sm:inline">{keepNumbers(e.existing.formula)}</span>
                     </td>
-                    <td className="border border-line px-3 py-2.5">
+                    <td className="border border-line px-1.5 py-2.5 min-[360px]:px-3">
                       <span className="font-bold text-navy-900">{e.newBuild.amount?.toLocaleString("ja-JP")}円</span>
                       <span className="ml-2 block text-[12px] text-ink-3 sm:inline">{keepNumbers(e.newBuild.formula)}</span>
                     </td>
@@ -163,17 +163,17 @@ export default async function TokyoSubsidyPage() {
             <table className="w-full border-collapse text-[14px] sm:min-w-[30rem]">
               <thead>
                 <tr className="bg-green-600 text-left text-white">
-                  <th className="border border-green-700 px-3 py-2.5 whitespace-nowrap">蓄電容量</th>
-                  <th className="border border-green-700 px-3 py-2.5 whitespace-nowrap">計算式</th>
-                  <th className="border border-green-700 px-3 py-2.5"><Phrase>想定額（DR不参加）</Phrase></th>
+                  <th className="border border-green-700 px-1.5 py-2.5 min-[360px]:px-3 whitespace-nowrap">蓄電容量</th>
+                  <th className="border border-green-700 px-1.5 py-2.5 min-[360px]:px-3 whitespace-nowrap">計算式</th>
+                  <th className="border border-green-700 px-1.5 py-2.5 min-[360px]:px-3"><Phrase>想定額（DR不参加）</Phrase></th>
                 </tr>
               </thead>
               <tbody>
                 {batteryExamples.map((e, i) => (
                   <tr key={e.kwh} className={i % 2 ? "bg-paper-2" : "bg-white"}>
-                    <th scope="row" className="border border-line bg-cream/70 px-3 py-2.5 text-left font-bold whitespace-nowrap text-navy-900">{e.kwh}kWh</th>
-                    <td className="border border-line px-3 py-2.5 text-[13px] text-ink-2">{keepNumbers(e.line.formula)}</td>
-                    <td className="border border-line px-3 py-2.5 font-bold text-navy-900">
+                    <th scope="row" className="border border-line bg-cream/70 px-1.5 py-2.5 min-[360px]:px-3 text-left font-bold whitespace-nowrap text-navy-900">{e.kwh}kWh</th>
+                    <td className="border border-line px-1.5 py-2.5 min-[360px]:px-3 text-[13px] text-ink-2">{keepNumbers(e.line.formula)}</td>
+                    <td className="border border-line px-1.5 py-2.5 min-[360px]:px-3 font-bold text-navy-900">
                       {e.line.amount?.toLocaleString("ja-JP")}円{e.line.capped && <span className="ml-1 text-[11px] font-normal text-ink-3">（上限適用）</span>}
                     </td>
                   </tr>

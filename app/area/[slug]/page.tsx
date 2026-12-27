@@ -253,7 +253,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
             />
             <p className="mt-4 text-base leading-[1.8] text-ink-2">
               会社の詳しい情報は
-              <Link href="/company" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
+              <Link href="/company" className={`mx-1 py-1 ${TEXT_LINK}`}>
                 運営会社
               </Link>
               、考え方は
@@ -267,7 +267,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
               {secondaryAreas.map((a, i) => (
                 <span key={a.slug}>
                   {i > 0 && "、"}
-                  <Link href={`/area/${a.slug}`} className={`inline-block py-1 ${TEXT_LINK}`}>
+                  <Link href={`/area/${a.slug}`} className={`py-1 ${TEXT_LINK}`}>
                     {areaPageLabel(a)}
                   </Link>
                 </span>
@@ -300,11 +300,11 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
             </ol>
             <p className="mt-4 max-w-3xl text-base leading-[1.8] text-ink-2">
               見積書の読み方は
-              <Link href="/blog/solar-quote-how-to-read" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
+              <Link href="/blog/solar-quote-how-to-read" className={`mx-1 py-1 ${TEXT_LINK}`}>
                 太陽光の見積書の見方
               </Link>
               、確認点の詳しい説明は
-              <Link href="/blog/katsushika-solar-contractor-checkpoints" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
+              <Link href="/blog/katsushika-solar-contractor-checkpoints" className={`mx-1 py-1 ${TEXT_LINK}`}>
                 太陽光業者の比べ方（4つの確認点）
               </Link>
               {area.slug === "katsushika" && (
@@ -456,7 +456,7 @@ export default async function AreaDetailPage({ params }: { params: Promise<{ slu
             <PublicSolarFigure className="mt-6" />
             <p className="mt-8 text-base leading-[1.8] text-ink-2">
               屋根の条件は
-              <Link href="/guide/roof-conditions" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
+              <Link href="/guide/roof-conditions" className={`mx-1 py-1 ${TEXT_LINK}`}>
                 太陽光に向く屋根の条件
               </Link>
               、停電への備えは

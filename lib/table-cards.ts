@@ -13,9 +13,9 @@ export function cardLabels(labels: string[]): CSSProperties {
   return Object.fromEntries(labels.map((label, i) => [`--c${i + 2}`, JSON.stringify(label)])) as CSSProperties;
 }
 
-/** 数と単位（「40万円」「5分の1」「2026年」）と、それ以外に分ける。奇数番目が数と単位。表の細い列で「40万／円」と折らないために使う */
+/** 数と単位（「40万円」「5分の1」「2026年」）と、それ以外に分ける。奇数番目が数と単位。表の細い列で「40万／円」と折らないために使う。後ろの「）」「、」と「/kW」も一緒にする（かたまりのすぐ後ろで折れて、行の頭に「）」が来るため） */
 export function splitNumbers(text: string): string[] {
-  return text.split(/(\d[\d,.]*(?:分の\d+|(?:万|億|千)?(?:円|ポイント|台|年度|年|か月|カ月|月|日|時間|分|秒|割|倍|人|枚|戸|回|階|級|号|歳|週間|か所|畳|坪|㎡|m²|kWh|kW|mm|cm|m|L|kg|%|％)))/);
+  return text.split(/(\d[\d,.]*(?:分の\d+|(?:万|億|千)?(?:円|ポイント|台|年度|年|か月|カ月|月|日|時間|分|秒|割|倍|人|枚|戸|回|階|級|号|歳|週間|か所|畳|坪|㎡|m²|kWh|kW|mm|cm|m|L|kg|%|％)(?:[/／](?:kWh|kW|台|戸|年|月|日|回|㎡|m²|畳))?)[）」』、。，．・：]{0,2})/);
 }
 
 type Node = { tagName?: string; value?: string; children?: Node[] };

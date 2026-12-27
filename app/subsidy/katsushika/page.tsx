@@ -448,23 +448,23 @@ export default async function KatsushikaSubsidyPage() {
 
             <h3 className="mt-10 text-[19px] leading-[1.5] font-black text-navy-900 sm:text-[21px]"><Phrase>蓄電池：助成対象経費ごとの計算</Phrase></h3>
             <TableScroll className="mt-4" label="蓄電池の助成対象経費ごとの計算（葛飾区）" hintBelow="sm">
-              <table className="w-full min-w-[21rem] border-collapse bg-white text-base">
+              <table className="w-full border-collapse bg-white text-[14px] min-[390px]:text-base">
                 <caption className="sr-only">蓄電池の助成対象経費ごとの、葛飾区の助成額の計算</caption>
                 <thead>
                   <tr>
-                    <th scope="col" className="bg-green-600 px-3 py-3 text-left text-[14px] font-bold text-white sm:px-5"><Phrase>助成対象経費</Phrase></th>
-                    <th scope="col" className="border-l border-green-700 bg-green-600 px-3 py-3 text-left text-[14px] font-bold text-white sm:px-5">計算</th>
-                    <th scope="col" className="border-l border-green-700 bg-green-600 px-3 py-3 text-right text-[14px] font-bold text-white sm:px-5"><Phrase>葛飾区の助成額</Phrase></th>
+                    <th scope="col" className="bg-green-600 px-2 py-3 text-left text-[14px] font-bold text-white min-[390px]:px-3 sm:px-5"><Phrase>助成対象経費</Phrase></th>
+                    <th scope="col" className="border-l border-green-700 bg-green-600 px-2 py-3 text-left text-[14px] font-bold text-white min-[390px]:px-3 sm:px-5">計算</th>
+                    <th scope="col" className="border-l border-green-700 bg-green-600 px-2 py-3 text-right text-[14px] font-bold text-white min-[390px]:px-3 sm:px-5"><Phrase>葛飾区の助成額</Phrase></th>
                   </tr>
                 </thead>
                 <tbody>
                   {batteryByCost.map(({ cost, line }) => (
                     <tr key={cost} className="odd:bg-white even:bg-green-50/60">
-                      <th scope="row" className="border-t border-line px-3 py-3 text-left font-bold whitespace-nowrap text-navy-900 sm:px-5">{cost / 10000}万円のとき</th>
-                      <td className="border-t border-l border-line px-3 py-3 text-[14px] text-ink-2 sm:px-5">
+                      <th scope="row" className="border-t border-line px-2 py-3 text-left font-bold whitespace-nowrap text-navy-900 min-[390px]:px-3 sm:px-5">{cost / 10000}万円のとき</th>
+                      <td className="border-t border-l border-line px-2 py-3 text-[14px] text-ink-2 min-[390px]:px-3 sm:px-5">
                         {cost / 10000}万円 × {battery.rule?.kind === "rate" ? battery.rule.rateLabel : ""}
                       </td>
-                      <td className="border-t border-l border-line px-3 py-3 text-right whitespace-nowrap sm:px-5">
+                      <td className="border-t border-l border-line px-2 py-3 text-right whitespace-nowrap min-[390px]:px-3 sm:px-5">
                         <span className="num-xl text-[18px] text-navy-900 sm:text-[21px]">{line.amount === null ? "—" : (line.amount / 10000).toLocaleString("ja-JP")}</span>
                         <span className="ml-0.5 text-[13px] font-bold text-ink-2">万円</span>
                         {line.capped && <span className="ml-1 text-[12px] font-bold text-accent-text">上限</span>}

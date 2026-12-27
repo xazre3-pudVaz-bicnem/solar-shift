@@ -36,6 +36,8 @@ const EXAMPLES = [
   "見える化と｜制御の｜しくみ",
   "令和8年度の｜補助金",
   "間に合いますか？",
+  "窓口へ｜行かないと｜いけませんか？",
+  "家庭用蓄電池は｜いらない？",
 ];
 for (const e of EXAMPLES) {
   const got = phrases(e.replaceAll("｜", "")).join("｜");

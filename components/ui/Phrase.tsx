@@ -41,28 +41,54 @@ export function PhraseItems({ children }: { children: ReactNode }) {
   return <>{out}</>;
 }
 
+/** 行の終わりに置かない、かっこの始まり */
+const OPEN = "（(「『【〔";
+/** 行の頭に置かない、かっこの終わりと句読点 */
+const CLOSE = "）)」』】〕、。，．？！％…・：；";
+/** 折れることのある所：かっこ・句読点のすぐ後ろ（Safari）、数の範囲の途中（Chrome） */
+const SLIPS = new RegExp(`[${OPEN}${CLOSE}].|[0-9][〜～-][0-9]`);
+/** 長い文節の中で、離さない組：数の範囲／かっこの始まりと次の2文字／文字と、その後ろの句読点・かっこの終わり（ひらがなが続けば、1文字まで） */
+const GLUE = new RegExp(`[0-9]+[〜～-][0-9]+|[${OPEN}]+.{1,2}[${CLOSE}ー]*|.[${CLOSE}ー]*[${CLOSE}][ぁ-ん]?`);
+
 /**
- * かっこの始まり（「（2026年度）」）と、数の範囲（「25〜40㎡」）が入った短い文節は、1行に保つ。
- * keep-all でも、Safari は「（」のすぐ後ろで、Chrome は「〜」と数字の間で折るため。
- * 長い文節は、全部を1行に保つと狭い画面ではみ出すので、「（」と、その後ろの2文字だけをつなげる。
+ * かっこ・句読点（「（2026年度）」「20万円」、」）と、数の範囲（「25〜40㎡」）が入った短い文節は、1行に保つ。
+ * keep-all でも、Safari は全角のかっこ・句読点のすぐ後ろならどこでも折り（「上限20万円」／、都は」と、読点が行の頭に来る）、
+ * Chrome は「〜」と数字の間で折るため（「行の頭に置かない」決まり＝line-break: strict は、keep-all の間は効かない）。
+ * 長い文節は、全部を1行に保つと狭い画面ではみ出すので、離れてはいけない組だけをつなげる。
  */
 function oneLine(part: string, key: string): ReactNode {
-  const open = /[（(「『【]+.{1,2}/.exec(part);
-  if (width(part) <= MAX && (open || /[0-9][〜～-][0-9]/.test(part))) {
-    return (
-      <span key={key} className="whitespace-nowrap">
-        {part}
-      </span>
-    );
-  }
-  if (!open) return part;
+  if (width(part) > MAX) return <Fragment key={key}>{glued(part)}</Fragment>;
+  if (!SLIPS.test(part)) return part;
   return (
-    <Fragment key={key}>
-      {part.slice(0, open.index)}
-      <span className="whitespace-nowrap">{open[0]}</span>
-      {oneLine(part.slice(open.index + open[0].length), "rest")}
-    </Fragment>
+    <span key={key} className="whitespace-nowrap">
+      {part}
+    </span>
   );
+}
+
+/** 離さない組だけを、1行に保つ */
+function glued(part: string): ReactNode {
+  const glue = GLUE.exec(part);
+  if (!glue) return part;
+  return (
+    <>
+      {part.slice(0, glue.index)}
+      <span className="whitespace-nowrap">{glue[0]}</span>
+      {glued(part.slice(glue.index + glue[0].length))}
+    </>
+  );
+}
+
+/** 隣り合う文字と数（{区名}（{制度の名前}）など）を、1つの文字列にまとめる。かっこと中の文字が分かれていると、離さない組を見分けられない */
+function joinText(node: ReactNode): ReactNode[] {
+  const out: ReactNode[] = [];
+  Children.forEach(node, (child) => {
+    const last = out[out.length - 1];
+    if (typeof child !== "string" && typeof child !== "number") out.push(child);
+    else if (typeof last === "string") out[out.length - 1] = last + child;
+    else out.push(String(child));
+  });
+  return out;
 }
 
 type Host = ReactElement<{ children?: ReactNode }, string>;
@@ -102,7 +128,7 @@ function withBreaks(children: ReactNode): ReactNode {
   let pos = 0;
   const emit = (node: ReactNode): ReactNode[] => {
     const out: ReactNode[] = [];
-    Children.forEach(node, (child, i) => {
+    Children.forEach(joinText(node), (child, i) => {
       if (typeof child === "string" || typeof child === "number") {
         const s = String(child);
         let from = 0;

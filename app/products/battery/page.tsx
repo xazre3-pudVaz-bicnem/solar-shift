@@ -104,7 +104,7 @@ export default function ProductsBatteryPage() {
             />
             <p className="mt-4 text-base leading-[1.8] text-ink-2">
               種類の違いは
-              <Link href="/guide/battery-how-to-choose" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
+              <Link href="/guide/battery-how-to-choose" className={`mx-1 py-1 ${TEXT_LINK}`}>
                 全負荷型と特定負荷型の違い
               </Link>
               、選び方の全体は

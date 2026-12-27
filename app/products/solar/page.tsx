@@ -98,7 +98,7 @@ export default function ProductsSolarPage() {
             />
             <p className="mt-4 text-base leading-[1.8] text-ink-2">
               屋根の条件は
-              <Link href="/guide/roof-conditions" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
+              <Link href="/guide/roof-conditions" className={`mx-1 py-1 ${TEXT_LINK}`}>
                 太陽光に向く屋根の条件
               </Link>
               、補助金の条件は

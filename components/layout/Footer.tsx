@@ -74,10 +74,10 @@ export function Footer() {
                   ))}
                   {secondaryAreas.length > 0 && (
                     <>
-                      （周辺：
+                      <wbr />
                       {secondaryAreas.map((area, i) => (
-                        <span key={area.slug}>
-                          {i > 0 && "・"}
+                        <span key={area.slug} className="inline-block">
+                          {i === 0 && "（周辺："}
                           {areasWithPage.some((a) => a.slug === area.slug) ? (
                             <Link href={`/area/${area.slug}`} className="underline decoration-white/30 underline-offset-4 hover:text-white">
                               <Phrase>{area.name}</Phrase>
@@ -85,9 +85,9 @@ export function Footer() {
                           ) : (
                             area.name
                           )}
+                          {i < secondaryAreas.length - 1 ? "・" : "）"}
                         </span>
                       ))}
-                      ）
                     </>
                   )}
                 </dd>

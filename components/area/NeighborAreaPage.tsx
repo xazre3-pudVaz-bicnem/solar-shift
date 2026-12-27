@@ -274,7 +274,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
                 </ul>
                 <p className="mt-4 text-base leading-[1.8] text-ink-2">
                   会社の詳しい情報は
-                  <Link href="/company" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
+                  <Link href="/company" className={`mx-1 py-1 ${TEXT_LINK}`}>
                     運営会社
                   </Link>
                   、拠点のある葛飾区での進め方は
@@ -492,7 +492,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
                 </div>
                 <p className="mt-8 text-base leading-[1.8] text-ink-2">
                   停電への備えは
-                  <Link href="/guide/blackout" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
+                  <Link href="/guide/blackout" className={`mx-1 py-1 ${TEXT_LINK}`}>
                     停電時の太陽光・蓄電池
                   </Link>
                   、屋根の条件は
@@ -524,7 +524,7 @@ export function NeighborAreaPage({ area, program: w }: { area: Area; program: Wa
                 </ol>
                 <p className="mt-4 max-w-3xl text-base leading-[1.8] text-ink-2">
                   見積書の読み方は
-                  <Link href="/blog/solar-quote-how-to-read" className={`mx-1 inline-block py-1 ${TEXT_LINK}`}>
+                  <Link href="/blog/solar-quote-how-to-read" className={`mx-1 py-1 ${TEXT_LINK}`}>
                     太陽光の見積書の見方
                   </Link>
                   、東京都の助成の条件は

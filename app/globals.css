@@ -167,6 +167,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-wrap: anywhere;
+  /* 行の頭に「ー」と小さい仮名（ャ・ッ など）を置かない（本文が「ペ／ージ」「終わ／った」と折れないように） */
+  line-break: strict;
   font-feature-settings: "palt";
 }
 
@@ -276,6 +278,16 @@ main {
     vertical-align: top;
     min-width: 7rem;
     background: #fff;
+  }
+  /* 幅の狭いスマホでは、列の最小の幅を外す（3列の表が枠より広くなり、右の列の端が隠れていた。2026-12-27） */
+  @media (max-width: 24.4rem) {
+    .prose-ss th, .prose-ss td { min-width: 0; padding-inline: 0.6rem; }
+    .prose-ss tr > :first-child { min-width: calc(5.4em + 1.2rem); } /* 1列目が、1文字ずつの縦書きのようにならないように */
+  }
+  @media (max-width: 22.4rem) {
+    .prose-ss table { font-size: 0.875rem; }
+    .prose-ss th, .prose-ss td { padding-inline: 0.45rem; }
+    .prose-ss tr > :first-child { min-width: calc(5.4em + 0.9rem); }
   }
   .prose-ss thead th { background: var(--color-green-600); color: #fff; font-weight: 700; border-color: var(--color-green-700); }
   /*

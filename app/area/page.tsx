@@ -157,7 +157,7 @@ export default function AreaIndexPage() {
 
         <p className="mx-auto mt-10 max-w-5xl text-[14px] leading-[1.9] text-ink-2">
           区・都・国の補助金の全体像は
-          <Link href="/subsidy" className="mx-1 inline-block py-1 text-navy-600 underline underline-offset-4">
+          <Link href="/subsidy" className="mx-1 py-1 text-navy-600 underline underline-offset-4">
             補助金の総合ページ
           </Link>
           、太陽光パネルがある建物の割合は

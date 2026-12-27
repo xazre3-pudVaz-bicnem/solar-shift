@@ -31,8 +31,8 @@ interface Row {
 function Cell({ line, tone }: { line?: LineResult; tone: "k" | "t" }) {
   const amount = line?.amount ?? null;
   return (
-    <td className={`px-2 py-2.5 text-center whitespace-nowrap sm:px-4 ${tone === "t" ? "bg-green-50" : "bg-white"}`}>
-      {line?.isCapOnly && <span className="mr-0.5 text-[12px] font-bold text-ink-2">上限</span>}
+    <td className={`px-1 py-2.5 text-center whitespace-nowrap min-[360px]:px-2 sm:px-4 ${tone === "t" ? "bg-green-50" : "bg-white"}`}>
+      {line?.isCapOnly && <span className="mr-0.5 text-[12px] font-bold text-ink-2 max-[359px]:block max-[359px]:leading-[1.2]">上限</span>}
       <span className={`num-xl text-[17px] sm:text-[22px] ${tone === "t" ? "text-green-700" : "text-accent-text"}`}>{amount === null ? "—" : amount.toLocaleString("ja-JP")}</span>
       <span className="ml-0.5 text-[12px] font-bold text-ink-2">円</span>
     </td>
@@ -71,7 +71,7 @@ function MatrixTable() {
   });
   return (
     <TableScroll label="容量別の想定助成額（既存住宅）" hintBelow="sm">
-      <table className="w-full min-w-[21rem] border-collapse text-[14px] sm:text-[15px]">
+      <table className="w-full border-collapse text-[14px] sm:text-[15px]">
         <caption className="sr-only">容量別の想定助成額（既存住宅・葛飾区と東京都。合算はしていません）</caption>
         <thead>
           <tr>

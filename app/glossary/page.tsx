@@ -101,11 +101,11 @@ export default function GlossaryPage() {
 
           <p className="mt-8 text-[14px] leading-[1.9] text-ink-2">
             制度の全体像は
-            <Link href="/subsidy" className="mx-1 inline-block py-1 font-bold text-navy-600 underline underline-offset-4">
+            <Link href="/subsidy" className="mx-1 py-1 font-bold text-navy-600 underline underline-offset-4">
               補助金の総合ページ
             </Link>
             、導入前に知っておきたいことは
-            <Link href="/guide" className="mx-1 inline-block py-1 font-bold text-navy-600 underline underline-offset-4">
+            <Link href="/guide" className="mx-1 py-1 font-bold text-navy-600 underline underline-offset-4">
               導入ガイド
             </Link>
             、個別の疑問は

@@ -38,6 +38,9 @@ const SOFT_STARTS = [
   "しない", "する", "します", "なる", "なります", "ある", "よい", "いい", "いけません",
 ];
 
+/** 長い文節を区切るとき、助詞のすぐ後ろの、この語の前でも区切ってよい（辞書は「行かない｜とい｜けません」「蓄電池｜はい｜らない」と読み違える） */
+const AFTER_PARTICLE = /(?<=[はがをにとでも])(?=いらない|いりません|いけない|いけません)/g;
+
 /** 途中で区切らない語（辞書だけでは見分けられないもの） */
 const KEEP = [
   "お問い合わせ", "問い合わせ", "お見積もり", "見積もり", "見積書", "後付け", "取り付け", "取り外し", "取り替え", "切り替え", "買い替え", "組み合わせ", "申し込み", "引き渡し", "引渡し",
@@ -61,9 +64,14 @@ export function phrases(text: string): string[] {
 
   // 2段目：長すぎる文節を、もう一段だけ細かくする（「シミュレーターについて」→「シミュレーター」「について」）
   const extra: number[] = [];
+  const afterParticle = [...text.matchAll(AFTER_PARTICLE)].map((m) => m.index).filter((at) => !inKeep(at));
   const splitLong = (from: number, to: number) => {
     if (width(text.slice(from, to)) <= MAX) return;
     let best: { at: number; score: number } | null = null;
+    for (const at of afterParticle) {
+      const score = Math.abs(at - (from + to) / 2);
+      if (at > from + 1 && at < to - 1 && (!best || score < best.score)) best = { at, score };
+    }
     for (let i = 1; i < segs.length; i++) {
       const at = segs[i].index;
       if (at <= from + 1 || at >= to - 1 || inKeep(at)) continue;
@@ -81,6 +89,9 @@ export function phrases(text: string): string[] {
     splitLong(from, best.at);
     splitLong(best.at, to);
   };
+  // 漢字の語に長いカタカナ語が続くもの（「補助金｜シミュレーター」）は、10文字以内でも区切る（フッターの2列の幅に入らず「シミュレータ／ー」と折れていた）
+  for (const m of text.matchAll(/(?<=[一-鿿]{3})(?=[ァ-ヺー]{6})/g)) if (!inKeep(m.index)) extra.push(m.index);
+
   const first = [0, ...cuts, text.length];
   for (let i = 0; i + 1 < first.length; i++) splitLong(first[i], first[i + 1]);
 
